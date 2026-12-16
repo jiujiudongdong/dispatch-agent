@@ -1,0 +1,30 @@
+"""业务化异常：携带 trace_id 与原始异常，禁止向上抛裸异常。"""
+
+from __future__ import annotations
+
+
+class AgentKitError(Exception):
+    """所有业务异常的基类。"""
+
+    def __init__(
+        self,
+        message: str,
+        trace_id: str | None = None,
+        cause: BaseException | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.message = message
+        self.trace_id = trace_id
+        self.cause = cause
+
+    def __str__(self) -> str:
+        parts = [self.message]
+        if self.trace_id:
+            parts.append(f"trace_id={self.trace_id}")
+        if self.cause is not None:
+            parts.append(f"cause={type(self.cause).__name__}: {self.cause}")
+        return " | ".join(parts)
+
+
+class ParseError(AgentKitError):
+    """文档解析失败（PDF/DOCX 读取、解码、结构异常）。"""

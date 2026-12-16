@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import Any
 
 
 @dataclass
@@ -12,7 +12,7 @@ class RetrievalResult:
 
     content: str
     score: float
-    doc_id: Optional[str] = None
+    doc_id: str | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
@@ -20,10 +20,10 @@ class RetrievalResult:
 class RunResult:
     """Result of a full spec_qa invocation."""
 
-    answer: Optional[str] = None
+    answer: str | None = None
     docs: list[RetrievalResult] = field(default_factory=list)
-    prompt_id: Optional[str] = None
-    trace_id: Optional[str] = None
+    prompt_id: str | None = None
+    trace_id: str | None = None
     elapsed_ms: int = 0
     token_usage: dict[str, int] = field(default_factory=dict)
 

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import os
 import sqlite3
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterator, Optional
 
 
 def _resolve_path(path: str) -> str:
@@ -20,7 +20,7 @@ def _resolve_path(path: str) -> str:
 
 
 @contextmanager
-def get_db(path: Optional[str] = None) -> Iterator[sqlite3.Connection]:
+def get_db(path: str | None = None) -> Iterator[sqlite3.Connection]:
     """Context manager yielding a sqlite3.Connection with auto commit/rollback/close."""
     if path is None:
         path = os.environ.get("SQLITE_PATH", "data/app.db")

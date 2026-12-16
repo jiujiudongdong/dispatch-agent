@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
-from typing import Optional
 
 try:
     from dotenv import load_dotenv
@@ -14,7 +13,7 @@ except ImportError:
     pass
 
 
-def _env(name: str, default: Optional[str] = None) -> Optional[str]:
+def _env(name: str, default: str | None = None) -> str | None:
     return os.environ.get(name, default)
 
 
@@ -55,7 +54,7 @@ class RunConfig:
     prompt_version: str = field(default_factory=lambda: _env("PROMPT_VERSION", "v1"))
 
     # tracing
-    trace_id: Optional[str] = field(default_factory=lambda: _env("TRACE_ID", None))
+    trace_id: str | None = field(default_factory=lambda: _env("TRACE_ID", None))
 
     # local-lightweight paths (swap for prod services later)
     ollama_base_url: str = field(

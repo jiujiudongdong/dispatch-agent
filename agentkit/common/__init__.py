@@ -1,9 +1,10 @@
-"""Common module: config, result, trace, db."""
+"""Common module: config, result, trace, db, errors."""
 
 from .config import RunConfig
-from .result import RunResult, RetrievalResult
-from .trace import TraceLogger, generate_trace_id
 from .db import get_db
+from .errors import AgentKitError, ParseError
+from .result import RetrievalResult, RunResult
+from .trace import TraceLogger, generate_trace_id
 
 __all__ = [
     "RunConfig",
@@ -12,4 +13,6 @@ __all__ = [
     "TraceLogger",
     "generate_trace_id",
     "get_db",
+    "AgentKitError",
+    "ParseError",
 ]

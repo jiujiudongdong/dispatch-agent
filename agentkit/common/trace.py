@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import time
 import uuid
-from typing import Any, Optional, TextIO
+from typing import Any, TextIO
 
 
 def generate_trace_id() -> str:
@@ -21,16 +21,16 @@ class TraceLogger:
 
     def __init__(
         self,
-        trace_id: Optional[str] = None,
+        trace_id: str | None = None,
         node: str = "",
-        output: Optional[TextIO] = None,
+        output: TextIO | None = None,
     ) -> None:
         self.trace_id = trace_id or generate_trace_id()
         self.node = node
         self._start = time.perf_counter()
         self._output = output
 
-    def _emit(self, level: str, message: str, extra: Optional[dict[str, Any]] = None) -> None:
+    def _emit(self, level: str, message: str, extra: dict[str, Any] | None = None) -> None:
         elapsed_ms = int((time.perf_counter() - self._start) * 1000)
         record: dict[str, Any] = {
             "trace_id": self.trace_id,
@@ -58,6 +58,6 @@ class TraceLogger:
     def error(self, message: str, **extra: Any) -> None:
         self._emit("ERROR", message, extra)
 
-    def child(self, node: str) -> "TraceLogger":
+    def child(self, node: str) -> TraceLogger:
         """Create a child node logger sharing the same trace_id."""
         return TraceLogger(trace_id=self.trace_id, node=node, output=self._output)
