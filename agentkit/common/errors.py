@@ -40,3 +40,7 @@ class TagError(AgentKitError):
 
 class QualityError(AgentKitError):
     """质量打分失败（输入非法、规则执行异常等）。"""
+
+
+class IndexBuildError(AgentKitError):
+    """索引构建失败（向量化异常、写入异常等）。"""

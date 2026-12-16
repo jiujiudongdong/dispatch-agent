@@ -52,6 +52,10 @@ class RunConfig:
     # model / prompt
     model_name: str = field(default_factory=lambda: _env("MODEL_NAME", "qwen2.5:7b-instruct"))
     prompt_version: str = field(default_factory=lambda: _env("PROMPT_VERSION", "v1"))
+    embedding_model: str = field(
+        default_factory=lambda: _env("EMBEDDING_MODEL", "nomic-embed-text")
+    )
+    embed_batch_size: int = field(default_factory=lambda: _env_int("EMBED_BATCH_SIZE", 32))
 
     # chunking（父块 / 子块 / 子块重叠，单位：token 估算值）
     parent_chunk_size: int = field(default_factory=lambda: _env_int("PARENT_CHUNK_SIZE", 800))
@@ -80,6 +84,8 @@ class RunConfig:
             "SEED": str(self.seed),
             "MODEL_NAME": self.model_name,
             "PROMPT_VERSION": self.prompt_version,
+            "EMBEDDING_MODEL": self.embedding_model,
+            "EMBED_BATCH_SIZE": str(self.embed_batch_size),
             "PARENT_CHUNK_SIZE": str(self.parent_chunk_size),
             "CHILD_CHUNK_SIZE": str(self.child_chunk_size),
             "CHUNK_OVERLAP": str(self.chunk_overlap),
