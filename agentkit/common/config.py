@@ -53,6 +53,11 @@ class RunConfig:
     model_name: str = field(default_factory=lambda: _env("MODEL_NAME", "qwen2.5:7b-instruct"))
     prompt_version: str = field(default_factory=lambda: _env("PROMPT_VERSION", "v1"))
 
+    # chunking（父块 / 子块 / 子块重叠，单位：token 估算值）
+    parent_chunk_size: int = field(default_factory=lambda: _env_int("PARENT_CHUNK_SIZE", 800))
+    child_chunk_size: int = field(default_factory=lambda: _env_int("CHILD_CHUNK_SIZE", 200))
+    chunk_overlap: int = field(default_factory=lambda: _env_int("CHUNK_OVERLAP", 50))
+
     # tracing
     trace_id: str | None = field(default_factory=lambda: _env("TRACE_ID", None))
 
@@ -72,6 +77,9 @@ class RunConfig:
             "SEED": str(self.seed),
             "MODEL_NAME": self.model_name,
             "PROMPT_VERSION": self.prompt_version,
+            "PARENT_CHUNK_SIZE": str(self.parent_chunk_size),
+            "CHILD_CHUNK_SIZE": str(self.child_chunk_size),
+            "CHUNK_OVERLAP": str(self.chunk_overlap),
             "OLLAMA_BASE_URL": self.ollama_base_url,
             "QDRANT_PATH": self.qdrant_path,
             "SQLITE_PATH": self.sqlite_path,

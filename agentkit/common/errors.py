@@ -28,3 +28,7 @@ class AgentKitError(Exception):
 
 class ParseError(AgentKitError):
     """文档解析失败（PDF/DOCX 读取、解码、结构异常）。"""
+
+
+class ChunkError(AgentKitError):
+    """分块失败（结构异常、参数非法等）。"""
