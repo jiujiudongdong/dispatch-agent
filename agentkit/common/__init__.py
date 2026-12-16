@@ -5,10 +5,13 @@ from .db import get_db
 from .errors import (
     AgentKitError,
     ChunkError,
+    EvalCaseError,
     IndexBuildError,
+    MetricsError,
     ParseError,
     QualityError,
     RetrievalError,
+    RunnerError,
     TagError,
     VersionError,
 )
@@ -24,10 +27,13 @@ __all__ = [
     "get_db",
     "AgentKitError",
     "ChunkError",
+    "EvalCaseError",
     "IndexBuildError",
+    "MetricsError",
     "ParseError",
     "QualityError",
     "RetrievalError",
+    "RunnerError",
     "TagError",
     "VersionError",
 ]

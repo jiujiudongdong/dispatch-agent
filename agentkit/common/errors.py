@@ -52,3 +52,15 @@ class VersionError(AgentKitError):
 
 class RetrievalError(AgentKitError):
     """检索失败（向量库访问、embedding 异常等）。"""
+
+
+class EvalCaseError(AgentKitError):
+    """评测用例加载/校验失败（字段缺失、重复 case_id、文件格式不支持等）。"""
+
+
+class RunnerError(AgentKitError):
+    """跑批失败（配置非法、续跑文件损坏等）。"""
+
+
+class MetricsError(AgentKitError):
+    """指标计算失败（输入不匹配等）。"""
