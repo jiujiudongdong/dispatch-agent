@@ -1,0 +1,13 @@
+title = "dispatch-agent gitleaks config"
+
+[extend]
+useDefault = true
+
+# 已知安全占位：Ollama 本地 OpenAI 兼容接口不需要鉴权，
+# "ollama" 仅为 SDK 要求非空 api_key 的占位值，不是真实凭据。
+[allowlist]
+description = "known safe placeholders"
+regexTarget = "match"
+regexes = [
+  '''api_key\s*=\s*"ollama"''',
+]
