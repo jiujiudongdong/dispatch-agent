@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import time
 from pathlib import Path
 
 import pytest
@@ -11,6 +10,7 @@ from fastapi.testclient import TestClient
 from qdrant_client import QdrantClient
 
 import api.main as api_main
+from agentkit.data_platform.parser import Block, ParsedDoc
 from tests.fakes import FakeLLM, empty_retriever, fake_retriever
 
 
@@ -18,17 +18,18 @@ def _fake_embedder(texts: list[str]) -> list[list[float]]:
     return [[float(len(t) % 13), 0.1, 0.5] for t in texts]
 
 
-def _read_bytes_with_retry(path: Path, attempts: int = 5) -> bytes:
-    """本机安全代理会间歇性拦截文件读取，读失败时短暂重试。"""
-    last: Exception | None = None
-    for _ in range(attempts):
-        try:
-            return path.read_bytes()
-        except OSError as exc:
-            last = exc
-            time.sleep(0.2)
-    assert last is not None
-    raise last
+def _fake_parse(path, config) -> ParsedDoc:
+    """替身解析：API 测试聚焦接口契约，解析正确性由 test_parser 覆盖。"""
+    return ParsedDoc(
+        text="第一章 总则\n第一条 示例要求。\n本文件规定了合成测试数据的基本要求。",
+        blocks=[
+            Block(kind="heading", text="第一章 总则", level=1),
+            Block(kind="heading", text="第一条 示例要求。", level=3),
+            Block(kind="paragraph", text="本文件规定了合成测试数据的基本要求。"),
+        ],
+        tables=[],
+        meta={"source": str(path), "format": "docx"},
+    )
 
 
 @pytest.fixture()
@@ -43,6 +44,7 @@ def client(tmp_path, monkeypatch):
 
     monkeypatch.setattr(api_main, "make_config", _cfg)
     monkeypatch.setattr(api_main, "make_upload_dir", lambda: tmp_path / "uploads")
+    monkeypatch.setattr(api_main, "parse_document", _fake_parse)
     monkeypatch.setattr(api_main, "make_llm", lambda config: FakeLLM())
     monkeypatch.setattr(api_main, "make_embedder", lambda config: _fake_embedder)
     monkeypatch.setattr(api_main, "make_qdrant", lambda config: QdrantClient(":memory:"))
@@ -50,24 +52,12 @@ def client(tmp_path, monkeypatch):
     return TestClient(api_main.app)
 
 
-def test_ingest_docx_returns_version_and_chunks(client, tmp_path):
-    from scripts.gen_synthetic_data import generate
-
-    path = generate(tmp_path / "src", count=1, seed=5)[0]
-    content = _read_bytes_with_retry(path)
-
-    resp = None
-    for _ in range(10):
-        resp = client.post(
-            "/ingest",
-            files={"file": (path.name, content, "application/octet-stream")},
-            data={"tenant": "tenant_demo"},
-        )
-        if resp.status_code == 200:
-            break
-        time.sleep(0.5)
-
-    assert resp is not None
+def test_ingest_docx_returns_version_and_chunks(client):
+    resp = client.post(
+        "/ingest",
+        files={"file": ("spec_001.docx", b"fake-docx-bytes", "application/octet-stream")},
+        data={"tenant": "tenant_demo"},
+    )
     assert resp.status_code == 200, resp.text
     body = resp.json()
     assert body["chunks"] > 0
