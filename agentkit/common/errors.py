@@ -44,3 +44,11 @@ class QualityError(AgentKitError):
 
 class IndexBuildError(AgentKitError):
     """索引构建失败（向量化异常、写入异常等）。"""
+
+
+class VersionError(AgentKitError):
+    """索引版本管理失败（重复注册、版本不存在、无回滚历史等）。"""
+
+
+class RetrievalError(AgentKitError):
+    """检索失败（向量库访问、embedding 异常等）。"""

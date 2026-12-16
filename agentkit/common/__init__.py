@@ -8,7 +8,9 @@ from .errors import (
     IndexBuildError,
     ParseError,
     QualityError,
+    RetrievalError,
     TagError,
+    VersionError,
 )
 from .result import RetrievalResult, RunResult
 from .trace import TraceLogger, generate_trace_id
@@ -25,5 +27,7 @@ __all__ = [
     "IndexBuildError",
     "ParseError",
     "QualityError",
+    "RetrievalError",
     "TagError",
+    "VersionError",
 ]
