@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import time
 
-import pytest
-
 from scripts.gen_synthetic_data import generate
 
 
