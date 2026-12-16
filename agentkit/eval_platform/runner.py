@@ -95,6 +95,7 @@ def run_cases(
     qps: float | None = None,
     resume_path: str | Path | None = None,
     sleeper: Callable[[float], None] = time.sleep,
+    clock: Callable[[], float] = time.perf_counter,
 ) -> list[CaseRun]:
     """批量执行用例，返回全部 CaseRun（含续跑恢复的部分）。"""
     logger = TraceLogger(trace_id=config.trace_id, node="runner")
@@ -116,14 +117,14 @@ def run_cases(
             continue
 
         if interval and last_start:
-            wait = interval - (time.monotonic() - last_start)
+            wait = interval - (clock() - last_start)
             if wait > 0:
                 sleeper(wait)
-        last_start = time.monotonic()
+        last_start = clock()
 
         trace_id = generate_trace_id()
         case_config = replace(config, trace_id=trace_id)
-        started = time.perf_counter()
+        started = clock()
         result: RunResult | None = None
         error: str | None = None
         try:
@@ -131,7 +132,7 @@ def run_cases(
         except Exception as exc:  # noqa: BLE001 - 失败隔离，单条异常不中断整批
             error = f"{type(exc).__name__}: {exc}"
             logger.warning("case failed", case_id=case.case_id, error=error)
-        elapsed_ms = int((time.perf_counter() - started) * 1000)
+        elapsed_ms = int((clock() - started) * 1000)
 
         run = CaseRun(
             case_id=case.case_id,

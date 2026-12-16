@@ -206,3 +206,35 @@ def compute_metrics(
         p95_latency_ms=_p95([r.elapsed_ms for r in success]),
         case_evals=evals,
     )
+
+
+def compute_category_metrics(
+    case_runs: list[CaseRun],
+    cases: list[EvalCase],
+    *,
+    judge: Judge | None = None,
+) -> dict[str, MetricsResult]:
+    """按 category 分组计算六项指标（键按字母序）。"""
+    run_by_id = {r.case_id: r for r in case_runs}
+    grouped: dict[str, list[EvalCase]] = {}
+    for case in cases:
+        grouped.setdefault(case.category, []).append(case)
+
+    result: dict[str, MetricsResult] = {}
+    for category in sorted(grouped):
+        subset = grouped[category]
+        subset_runs = [run_by_id[c.case_id] for c in subset if c.case_id in run_by_id]
+        result[category] = compute_metrics(subset_runs, subset, judge=judge)
+    return result
+
+
+def metrics_to_dict(metrics: MetricsResult) -> dict[str, float]:
+    """导出六项指标数值（供门禁/JSON 落盘）。"""
+    return {
+        "recall_at_k": metrics.recall_at_k,
+        "context_precision": metrics.context_precision,
+        "citation_accuracy": metrics.citation_accuracy,
+        "hallucination_rate": metrics.hallucination_rate,
+        "refusal_accuracy": metrics.refusal_accuracy,
+        "p95_latency_ms": metrics.p95_latency_ms,
+    }
