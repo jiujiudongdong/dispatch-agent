@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from datetime import datetime
 
 from agentkit.common.config import RunConfig
@@ -101,11 +102,24 @@ def test_bad_case_layer_attribution():
     assert "| r1 | 拒答 | 应拒答未拒答 |" in text
 
 
+def _read_with_retry(path, attempts: int = 5) -> str:
+    """本机安全代理会间歇性拦截文件读取，读失败时短暂重试。"""
+    last: Exception | None = None
+    for _ in range(attempts):
+        try:
+            return path.read_text(encoding="utf-8")
+        except OSError as exc:
+            last = exc
+            time.sleep(0.2)
+    assert last is not None
+    raise last
+
+
 def test_write_report(tmp_path):
     cases, runs = _dataset()
     metrics = compute_metrics(runs, cases)
     out = write_report(metrics, cases, runs, RunConfig(), tmp_path / "reports" / "eval.md")
     assert out.exists()
-    content = out.read_text(encoding="utf-8")
+    content = _read_with_retry(out)
     assert "## 指标总表" in content
     assert "- prompt_version：" in content

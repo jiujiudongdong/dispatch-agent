@@ -64,3 +64,7 @@ class RunnerError(AgentKitError):
 
 class MetricsError(AgentKitError):
     """指标计算失败（输入不匹配等）。"""
+
+
+class PromptError(AgentKitError):
+    """提示词模板加载失败（文件缺失、version 不匹配等）。"""
