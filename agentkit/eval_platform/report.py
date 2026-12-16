@@ -29,8 +29,11 @@ _METRIC_LABELS: tuple[tuple[str, str], ...] = (
 )
 
 
+_P95_KEY = "p95_latency_ms"
+
+
 def _fmt(key: str, value: float) -> str:
-    return f"{value:.0f}" if key == "p95_latency_ms" else f"{value:.2%}"
+    return f"{value:.0f}" if key == _P95_KEY else f"{value:.2%}"
 
 
 def attribute_bad_case(case: EvalCase, run: CaseRun, ev: CaseEval) -> str:
