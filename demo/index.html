@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>spec_qa 演示</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --ok: #22c55e; --bad: #ef4444; --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  header { padding: 18px 24px; border-bottom: 1px solid var(--border); }
+  header h1 { margin: 0; font-size: 18px; }
+  header p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+  main {
+    display: grid; gap: 16px; padding: 16px 24px;
+    grid-template-columns: 1fr 1.4fr 1fr; flex: 1;
+  }
+  section {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 320px;
+  }
+  section h2 { margin: 0; font-size: 14px; color: var(--accent); }
+  label, button, input, textarea { font: inherit; }
+  input[type="text"], textarea, input[type="file"] {
+    width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border);
+    background: #0b1220; color: var(--text);
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  button {
+    padding: 8px 12px; border: 0; border-radius: 6px; cursor: pointer;
+    background: var(--accent); color: #04293a; font-weight: 600;
+  }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  pre, .stream {
+    margin: 0; padding: 10px; border-radius: 6px; background: #0b1220;
+    border: 1px solid var(--border); font-family: Consolas, monospace;
+    font-size: 12px; white-space: pre-wrap; word-break: break-word;
+    overflow: auto; flex: 1;
+  }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+  .badge.ok { background: rgba(34,197,94,.15); color: var(--ok); }
+  .badge.bad { background: rgba(239,68,68,.15); color: var(--bad); }
+  .hint { color: var(--muted); font-size: 12px; margin: 0; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>spec_qa 演示</h1>
+  <p>上传文档 → 流式问答 → 跑评测出报告（本地 Ollama / Qdrant 本地模式）</p>
+</header>
+<main>
+  <section>
+    <h2>1. 上传入库</h2>
+    <input id="file" type="file" accept=".pdf,.docx" />
+    <input id="tenant" type="text" value="default" placeholder="tenant（租户）" />
+    <button id="btn-ingest">上传并入库</button>
+    <p class="hint">仅支持 PDF / DOCX；返回 index_version 与 chunk 数。</p>
+    <pre id="ingest-out">等待上传…</pre>
+  </section>
+
+  <section>
+    <h2>2. 问答（SSE 流式）</h2>
+    <textarea id="question" placeholder="输入问题，例如：查询 GB/T 19001-2016 的要求？"></textarea>
+    <button id="btn-chat">提问</button>
+    <div class="stream" id="chat-out">等待提问…</div>
+  </section>
+
+  <section>
+    <h2>3. 评测报告</h2>
+    <input id="cases" type="text" value="data/eval/cases.json" placeholder="测试集路径（JSON/Excel）" />
+    <button id="btn-eval">跑评测</button>
+    <p class="hint">返回报告路径与门禁结果。</p>
+    <div id="eval-badge"></div>
+    <pre id="eval-out">等待评测…</pre>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  $("btn-ingest").addEventListener("click", async () => {
+    const fileInput = $("file");
+    if (!fileInput.files.length) {
+      $("ingest-out").textContent = "请先选择文件";
+      return;
+    }
+    const form = new FormData();
+    form.append("file", fileInput.files[0]);
+    form.append("tenant", $("tenant").value || "default");
+    $("ingest-out").textContent = "上传中…";
+    try {
+      const resp = await fetch("/ingest", { method: "POST", body: form });
+      const body = await resp.json();
+      $("ingest-out").textContent = JSON.stringify(body, null, 2);
+    } catch (err) {
+      $("ingest-out").textContent = "请求失败：" + err;
+    }
+  });
+
+  $("btn-chat").addEventListener("click", async () => {
+    const question = $("question").value.trim();
+    if (!question) {
+      $("chat-out").textContent = "请输入问题";
+      return;
+    }
+    const out = $("chat-out");
+    out.textContent = "";
+    const resp = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, session_id: "demo-session" }),
+    });
+    if (!resp.ok || !resp.body) {
+      out.textContent = "请求失败：" + resp.status;
+      return;
+    }
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buffer = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let idx;
+      while ((idx = buffer.indexOf("\n\n")) >= 0) {
+        const rawEvent = buffer.slice(0, idx);
+        buffer = buffer.slice(idx + 2);
+        const lines = rawEvent.split("\n");
+        let event = "message";
+        let data = "";
+        for (const line of lines) {
+          if (line.startsWith("event: ")) event = line.slice(7).trim();
+          else if (line.startsWith("data: ")) data += line.slice(6);
+        }
+        if (!data) continue;
+        let payload = {};
+        try { payload = JSON.parse(data); } catch (_) {}
+        if (event === "node") {
+          out.textContent += `[节点] ${payload.node} ${payload.elapsed_ms}ms\n`;
+        } else if (event === "answer") {
+          out.textContent += payload.delta || "";
+        } else if (event === "done") {
+          out.textContent += `\n\n[trace_id] ${payload.trace_id}\n[route] ${payload.route}\n`;
+        } else if (event === "error") {
+          out.textContent += `\n[错误] ${payload.message} (trace_id=${payload.trace_id})\n`;
+        }
+        out.scrollTop = out.scrollHeight;
+      }
+    }
+  });
+
+  $("btn-eval").addEventListener("click", async () => {
+    $("eval-out").textContent = "评测中（可能需要一段时间）…";
+    try {
+      const resp = await fetch("/eval/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cases_path: $("cases").value.trim() }),
+      });
+      const body = await resp.json();
+      if (body.error) {
+        $("eval-out").textContent = JSON.stringify(body, null, 2);
+        return;
+      }
+      const badge = body.gate_passed ? '<span class="badge ok">GATE PASS</span>'
+                                     : '<span class="badge bad">GATE FAIL</span>';
+      $("eval-badge").innerHTML = badge;
+      $("eval-out").textContent = JSON.stringify(body, null, 2);
+    } catch (err) {
+      $("eval-out").textContent = "请求失败：" + err;
+    }
+  });
+</script>
+</body>
+</html>

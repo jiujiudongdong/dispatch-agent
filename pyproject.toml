@@ -12,6 +12,7 @@ authors = [{ name = "dispatch-agent dev" }]
 license = { text = "MIT" }
 dependencies = [
     "fastapi>=0.110",
+    "python-multipart>=0.0.9",
     "uvicorn[standard]>=0.29",
     "pydantic>=2.6",
     "langgraph>=0.2",
