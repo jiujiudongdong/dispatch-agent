@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     data = json.loads(Path(args.metrics).read_text(encoding="utf-8"))
-    values = {k: float(v) for k, v in data.items() if isinstance(v, (int, float))}
+    values = {k: float(v) for k, v in data.items() if isinstance(v, int | float)}
     result = check_gate(values, _parse_overrides(args.threshold))
 
     if result.passed:
