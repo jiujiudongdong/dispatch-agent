@@ -36,3 +36,7 @@ class ChunkError(AgentKitError):
 
 class TagError(AgentKitError):
     """打标失败（输入非法、规则执行异常等）。"""
+
+
+class QualityError(AgentKitError):
+    """质量打分失败（输入非法、规则执行异常等）。"""

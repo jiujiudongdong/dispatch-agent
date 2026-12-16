@@ -58,6 +58,9 @@ class RunConfig:
     child_chunk_size: int = field(default_factory=lambda: _env_int("CHILD_CHUNK_SIZE", 200))
     chunk_overlap: int = field(default_factory=lambda: _env_int("CHUNK_OVERLAP", 50))
 
+    # quality（总分低于该值标记 rejected，不阻断入库）
+    quality_threshold: int = field(default_factory=lambda: _env_int("QUALITY_THRESHOLD", 60))
+
     # tracing
     trace_id: str | None = field(default_factory=lambda: _env("TRACE_ID", None))
 
@@ -80,6 +83,7 @@ class RunConfig:
             "PARENT_CHUNK_SIZE": str(self.parent_chunk_size),
             "CHILD_CHUNK_SIZE": str(self.child_chunk_size),
             "CHUNK_OVERLAP": str(self.chunk_overlap),
+            "QUALITY_THRESHOLD": str(self.quality_threshold),
             "OLLAMA_BASE_URL": self.ollama_base_url,
             "QDRANT_PATH": self.qdrant_path,
             "SQLITE_PATH": self.sqlite_path,
