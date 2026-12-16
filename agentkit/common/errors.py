@@ -32,3 +32,7 @@ class ParseError(AgentKitError):
 
 class ChunkError(AgentKitError):
     """分块失败（结构异常、参数非法等）。"""
+
+
+class TagError(AgentKitError):
+    """打标失败（输入非法、规则执行异常等）。"""

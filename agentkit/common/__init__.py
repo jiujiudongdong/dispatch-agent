@@ -2,7 +2,7 @@
 
 from .config import RunConfig
 from .db import get_db
-from .errors import AgentKitError, ChunkError, ParseError
+from .errors import AgentKitError, ChunkError, ParseError, TagError
 from .result import RetrievalResult, RunResult
 from .trace import TraceLogger, generate_trace_id
 
@@ -16,4 +16,5 @@ __all__ = [
     "AgentKitError",
     "ChunkError",
     "ParseError",
+    "TagError",
 ]
