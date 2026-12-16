@@ -3,11 +3,11 @@
 > 基于 **RAG + LangGraph** 的规范文档智能问答与自动化评测系统：文档解析与清洗、父子分块、混合召回、多节点 Agent 编排、六项指标评测与质量门禁，全部本地轻量可跑通。
 
 <p align="center">
+  <a href="https://github.com/jiujiudongdong/dispatch-agent/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/jiujiudongdong/dispatch-agent/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <img alt="Python" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-0.110%2B-009688?logo=fastapi&logoColor=white">
   <img alt="LangGraph" src="https://img.shields.io/badge/LangGraph-1.x-ff6b6b">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-green">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-155%20passed-brightgreen">
 </p>
 
 > **定位声明**：本项目用于 AI Agent、RAG 知识库与自动化评测的技术研究与求职作品展示。
@@ -52,9 +52,10 @@
 
 ## 3. 项目效果展示
 
-> **截图占位（有意留空）**：本仓库未提交运行截图，避免任何可能含本机路径或个人环境的图片进入公开历史。
-> 本地启动后访问 `http://localhost:8000/demo` 可看到三个区域：上传入库 / SSE 流式问答 / 评测报告与门禁。
-> 如需补充截图：保存到 `docs/images/` 并以相对路径引用；截图中**不得**出现真实资料、个人信息或本机路径。
+> 截图取自仓库内 `demo/index.html`（单页静态 Demo；本地启动后访问 `http://localhost:8000/demo` 即为同一页面，含上传入库 / SSE 流式问答 / 评测报告三个区域）。
+> 页面中展示的问答内容与评测数值为 **Mock 合成数据**，仅用于呈现界面结构，**非真实模型输出**；所有示例文档均为脚本生成的虚构规范文本。
+
+![demo-overview](docs/images/demo-overview.png)
 
 ---
 
@@ -218,7 +219,7 @@ data/              # 运行期数据（gitignore）
 
 ```powershell
 # Windows PowerShell
-git clone <repository-url> dispatch-agent
+git clone https://github.com/jiujiudongdong/dispatch-agent.git
 cd dispatch-agent
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
@@ -226,7 +227,7 @@ python -m venv .venv
 
 ```bash
 # Linux / macOS
-git clone <repository-url> dispatch-agent
+git clone https://github.com/jiujiudongdong/dispatch-agent.git
 cd dispatch-agent
 python3 -m venv .venv
 source .venv/bin/activate
