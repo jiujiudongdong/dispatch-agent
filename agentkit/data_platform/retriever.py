@@ -52,9 +52,7 @@ def retrieve(
         version = index_version or active_version(config)
         must = [FieldCondition(key="tenant", match=MatchValue(value=tenant))]
         if version:
-            must.append(
-                FieldCondition(key="index_version", match=MatchValue(value=version))
-            )
+            must.append(FieldCondition(key="index_version", match=MatchValue(value=version)))
         for key, value in (filters or {}).items():
             must.append(FieldCondition(key=key, match=MatchValue(value=value)))
         query_filter = Filter(must=must)

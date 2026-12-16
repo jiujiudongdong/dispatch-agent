@@ -170,9 +170,7 @@ def chat(request: Request, req: ChatRequest):
 
     def event_stream():
         try:
-            graph = build_graph(
-                make_llm(config), config, retriever=make_retriever()
-            )
+            graph = build_graph(make_llm(config), config, retriever=make_retriever())
             result = graph.invoke(
                 initial_state(req.question, trace_id=trace_id),
                 graph_config(req.session_id),

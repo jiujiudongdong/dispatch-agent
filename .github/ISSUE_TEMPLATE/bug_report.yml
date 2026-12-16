@@ -1,0 +1,50 @@
+name: Bug 报告
+description: 报告一个可复现的问题
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请确认：**不要贴真实业务数据、个人信息、内网地址或任何密钥**。
+        请尽量提供最小复现（合成数据即可）。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述
+      description: 发生了什么？期望行为是什么？
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 命令、输入（合成数据）、完整报错与 trace_id
+      placeholder: |
+        1. python scripts/gen_synthetic_data.py --out data/synthetic --count 1
+        2. ...
+        报错（含 trace_id）：
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / 提交
+      placeholder: 例如 0.1.0 或 commit hash
+  - type: dropdown
+    id: area
+    attributes:
+      label: 影响模块
+      options:
+        - 文档解析 parser
+        - 分块 chunker
+        - 打标 / 质量
+        - 索引 / 检索
+        - Agent 编排 / 节点
+        - 评测中台
+        - API / Demo
+        - 其他
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      placeholder: 例如 Windows 11 / Python 3.12 / Ollama 0.x / Qdrant 本地模式

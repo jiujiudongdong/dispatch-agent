@@ -40,9 +40,7 @@ def load_prompt(name: str, expected_version: str | None = None) -> PromptTemplat
         raise PromptError(f"提示词模板缺少 version 头: {path.name}")
     version = match.group(1).strip()
     if expected_version and version != expected_version:
-        raise PromptError(
-            f"提示词版本不匹配: {path.name} 期望 {expected_version} 实际 {version}"
-        )
+        raise PromptError(f"提示词版本不匹配: {path.name} 期望 {expected_version} 实际 {version}")
     body = text[match.end() :].strip()
     return PromptTemplate(name=name, version=version, body=body)
 
@@ -50,9 +48,7 @@ def load_prompt(name: str, expected_version: str | None = None) -> PromptTemplat
 def render(template: PromptTemplate | str, **variables: str) -> str:
     """把 {{变量}} 替换为给定值；未提供的占位符保持原样。"""
     body = template.body if isinstance(template, PromptTemplate) else template
-    return _PLACEHOLDER_RE.sub(
-        lambda m: str(variables.get(m.group(1), m.group(0))), body
-    )
+    return _PLACEHOLDER_RE.sub(lambda m: str(variables.get(m.group(1), m.group(0))), body)
 
 
 def template_sections(template: PromptTemplate | str) -> list[str]:

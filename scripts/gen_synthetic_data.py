@@ -42,8 +42,7 @@ def generate(out_dir: str | Path, count: int = 30, seed: int = 42) -> list[Path]
         doc_type = rng.choice(DOC_TYPES)
         title = f"{topic}{doc_type}"
         doc_no = (
-            f"{rng.choice(STANDARD_PREFIXES)} "
-            f"{rng.randint(1000, 99999)}-{rng.randint(2015, 2025)}"
+            f"{rng.choice(STANDARD_PREFIXES)} {rng.randint(1000, 99999)}-{rng.randint(2015, 2025)}"
         )
 
         document = Document()

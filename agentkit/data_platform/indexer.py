@@ -41,7 +41,13 @@ class OllamaEmbedder:
         if self._client is None:
             from openai import OpenAI
 
-            self._client = OpenAI(base_url=self._config.ollama_base_url, api_key="ollama")
+            # Ollama 本地服务无需鉴权，"ollama" 仅为 OpenAI SDK 要求的占位值
+            self._client = OpenAI(
+                base_url=self._config.ollama_base_url,
+                api_key="ollama",
+                timeout=self._config.llm_timeout_s,
+                max_retries=0,
+            )
         resp = self._client.embeddings.create(
             model=self._config.embedding_model,
             input=texts,

@@ -76,9 +76,7 @@ def register_version(
         raise
     except Exception as exc:  # noqa: BLE001 - 统一转换为业务异常
         logger.error("register_version failed", version=version, error=repr(exc))
-        raise VersionError(
-            f"注册版本失败: {version}", trace_id=logger.trace_id, cause=exc
-        ) from exc
+        raise VersionError(f"注册版本失败: {version}", trace_id=logger.trace_id, cause=exc) from exc
     logger.info("version registered", version=version)
     return VersionInfo(version=version, created_at=created)
 
@@ -107,9 +105,7 @@ def activate_version(
         raise
     except Exception as exc:  # noqa: BLE001 - 统一转换为业务异常
         logger.error("activate_version failed", version=version, error=repr(exc))
-        raise VersionError(
-            f"激活版本失败: {version}", trace_id=logger.trace_id, cause=exc
-        ) from exc
+        raise VersionError(f"激活版本失败: {version}", trace_id=logger.trace_id, cause=exc) from exc
     logger.info("version activated", version=version)
 
 
@@ -161,7 +157,6 @@ def list_versions(config: RunConfig) -> list[VersionInfo]:
     with get_db(config.sqlite_path) as conn:
         _ensure_schema(conn)
         rows = conn.execute(
-            "SELECT version, created_at, activated_at FROM index_versions "
-            "ORDER BY created_at ASC"
+            "SELECT version, created_at, activated_at FROM index_versions ORDER BY created_at ASC"
         ).fetchall()
     return [_to_info(r) for r in rows]

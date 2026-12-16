@@ -138,9 +138,7 @@ def compute_metrics(
 
         result = run.result
         refused = _is_refused(result)
-        refusal_ok = (case.should_refuse and refused) or (
-            not case.should_refuse and not refused
-        )
+        refusal_ok = (case.should_refuse and refused) or (not case.should_refuse and not refused)
 
         if case.should_refuse:
             evals.append(
@@ -170,12 +168,7 @@ def compute_metrics(
             if judge is not None and not hallucination:
                 hallucination = bool(judge(case, result))
 
-        passed = bool(
-            refusal_ok
-            and recall_hit
-            and citation_ok
-            and (hallucination is False)
-        )
+        passed = bool(refusal_ok and recall_hit and citation_ok and (hallucination is False))
         evals.append(
             CaseEval(
                 case_id=case.case_id,
@@ -197,9 +190,7 @@ def compute_metrics(
 
     return MetricsResult(
         recall_at_k=_mean([1.0 if e.recall_hit else 0.0 for e in nonrefuse]),
-        context_precision=_mean(
-            [e.precision for e in nonrefuse if e.precision is not None]
-        ),
+        context_precision=_mean([e.precision for e in nonrefuse if e.precision is not None]),
         citation_accuracy=_mean([1.0 if e.citation_ok else 0.0 for e in nonrefuse]),
         hallucination_rate=_mean([1.0 if e.hallucination else 0.0 for e in answered]),
         refusal_accuracy=_mean([1.0 if e.refusal_ok else 0.0 for e in evals]),

@@ -33,8 +33,7 @@ def test_full_chain_and_node_durations(capsys):
 
     # 打印各节点耗时与 token 估算（验收要求可见）
     lines = [
-        f"{h['node']}: {h['elapsed_ms']}ms tokens={h['token_usage']}"
-        for h in result["history"]
+        f"{h['node']}: {h['elapsed_ms']}ms tokens={h['token_usage']}" for h in result["history"]
     ]
     print("\n节点耗时:\n" + "\n".join(lines))
     assert all("elapsed_ms" in h and "token_usage" in h for h in result["history"])
@@ -91,14 +90,10 @@ def test_three_runs_identical_output():
 
 def test_high_risk_interrupts_for_human_confirmation():
     llm = FakeLLM(intent='{"intent": "danger_op", "confidence": 0.9, "risk": "high"}')
-    graph = build_graph(
-        llm, CFG, retriever=fake_retriever, checkpointer=MemorySaver()
-    )
+    graph = build_graph(llm, CFG, retriever=fake_retriever, checkpointer=MemorySaver())
     config = graph_config("session-human")
 
-    result = graph.invoke(
-        initial_state("高风险示例操作？", trace_id="trace-human"), config
-    )
+    result = graph.invoke(initial_state("高风险示例操作？", trace_id="trace-human"), config)
     assert "__interrupt__" in result
 
     resumed = graph.invoke(Command(resume="approved"), config)

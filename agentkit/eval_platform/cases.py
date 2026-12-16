@@ -62,7 +62,9 @@ def _to_case(raw: dict) -> EvalCase:
         case_id=str(raw["case_id"]).strip(),
         category=str(raw["category"]).strip(),
         question=str(raw["question"]).strip(),
-        expected_answer=(str(raw["expected_answer"]).strip() if raw.get("expected_answer") else None),
+        expected_answer=(
+            str(raw["expected_answer"]).strip() if raw.get("expected_answer") else None
+        ),
         expected_sources=_parse_sources(raw.get("expected_sources")),
         should_refuse=_parse_bool(raw.get("should_refuse")),
     )
