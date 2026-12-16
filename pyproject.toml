@@ -47,7 +47,7 @@ select = [
     "B",   # flake8-bugbear
     "UP",  # pyupgrade
 ]
-ignore = ["E501"]  # 行长度由 ruff format 控制
+ignore = ["E501", "E902"]  # E501: 行长度由 ruff format 控制；E902: ruff 0.17.7 Windows + 本机环境底层 io bug（Python tokenizer 可正常解析，后续升级 ruff 后可移除）
 
 [tool.ruff.format]
 quote-style = "double"

@@ -1,9 +1,4 @@
-"""
-运行时配置。
-
-所有字段通过环境变量或构造参数注入，禁止在函数体写死。
-生产环境切换时，仅需替换 .env / 环境变量值，接口保持不变。
-"""
+"""Runtime config: all fields injected via env vars or constructor args."""
 
 from __future__ import annotations
 
@@ -16,12 +11,10 @@ try:
 
     load_dotenv()
 except ImportError:
-    # python-dotenv 未安装时跳过 .env 加载，仍可通过系统环境变量注入
     pass
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
-    """读取环境变量，缺失时返回 default。"""
     return os.environ.get(name, default)
 
 
@@ -44,39 +37,35 @@ def _env_bool(name: str, default: bool = False) -> bool:
 
 @dataclass
 class RunConfig:
-    """一次检索 / 问答调用的完整配置。
+    """Full config for a retrieval / QA call.
 
-    所有字段均可通过 .env 覆盖；构造函数直接传参时以参数为准。
+    All fields can be overridden via .env or constructor kwargs.
     """
 
-    # —— 检索参数 ——
+    # retrieval
     top_k: int = field(default_factory=lambda: _env_int("TOP_K", 5))
     threshold: float = field(default_factory=lambda: _env_float("THRESHOLD", 0.5))
 
-    # —— 生成参数 ——
+    # generation
     temperature: float = field(default_factory=lambda: _env_float("TEMPERATURE", 0.7))
     seed: int = field(default_factory=lambda: _env_int("SEED", 42))
 
-    # —— 模型 / 提示词 ——
+    # model / prompt
     model_name: str = field(default_factory=lambda: _env("MODEL_NAME", "qwen2.5:7b-instruct"))
     prompt_version: str = field(default_factory=lambda: _env("PROMPT_VERSION", "v1"))
 
-    # —— 追踪 ——
+    # tracing
     trace_id: Optional[str] = field(default_factory=lambda: _env("TRACE_ID", None))
 
-    # —— 本地轻量模式路径（生产替换为服务端地址） ——
+    # local-lightweight paths (swap for prod services later)
     ollama_base_url: str = field(
         default_factory=lambda: _env("OLLAMA_BASE_URL", "http://localhost:11434/v1")
     )
-    qdrant_path: str = field(
-        default_factory=lambda: _env("QDRANT_PATH", "data/qdrant")
-    )
-    sqlite_path: str = field(
-        default_factory=lambda: _env("SQLITE_PATH", "data/app.db")
-    )
+    qdrant_path: str = field(default_factory=lambda: _env("QDRANT_PATH", "data/qdrant"))
+    sqlite_path: str = field(default_factory=lambda: _env("SQLITE_PATH", "data/app.db"))
 
     def as_env_dict(self) -> dict[str, str]:
-        """导出为可打印的环境变量字典（不含敏感信息）。"""
+        """Export as printable env var dict (no secrets)."""
         return {
             "TOP_K": str(self.top_k),
             "THRESHOLD": str(self.threshold),

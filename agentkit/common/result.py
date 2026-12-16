@@ -1,8 +1,4 @@
-"""
-运行结果数据类。
-
-RunResult 提供 answer 属性以兼容旧调用方（直接返回字符串）。
-"""
+"""RunResult and RetrievalResult dataclasses."""
 
 from __future__ import annotations
 
@@ -12,7 +8,7 @@ from typing import Any, Optional
 
 @dataclass
 class RetrievalResult:
-    """单条检索文档。"""
+    """A single retrieved document."""
 
     content: str
     score: float
@@ -22,24 +18,22 @@ class RetrievalResult:
 
 @dataclass
 class RunResult:
-    """一次完整的 spec_qa 调用结果。"""
+    """Result of a full spec_qa invocation."""
 
     answer: Optional[str] = None
     docs: list[RetrievalResult] = field(default_factory=list)
     prompt_id: Optional[str] = None
     trace_id: Optional[str] = None
     elapsed_ms: int = 0
-    token_usage: dict[str, int] = field(default_factory=dict)  # 如 {"prompt": 123, "completion": 45}
+    token_usage: dict[str, int] = field(default_factory=dict)
 
-    # —— 兼容：允许直接把 RunResult 当字符串用 ——
+    # backward-compat: allow str(result)
     def __str__(self) -> str:
         return self.answer or ""
 
     def __bool__(self) -> bool:
         return bool(self.answer)
 
-    # —— 可选的旧接口别名 ——
     @property
     def text(self) -> str:
-        """旧调用方可能使用 .text 字段，这里做一次别名。"""
         return self.answer or ""
