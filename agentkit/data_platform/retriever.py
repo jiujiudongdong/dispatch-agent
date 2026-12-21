@@ -141,3 +141,6 @@ def retrieve(
     except Exception as exc:  # noqa: BLE001 - 统一转换为业务异常
         logger.error("retrieve failed", error=repr(exc))
         raise RetrievalError("检索失败", trace_id=logger.trace_id, cause=exc) from exc
+    finally:
+        if client is None:
+            qdrant.close()

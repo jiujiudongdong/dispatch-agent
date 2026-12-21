@@ -160,7 +160,17 @@ def compute_metrics(
         matched = _matched_docs(case, result)
         recall_hit = bool(matched)
         precision = (len(matched) / len(result.docs)) if result.docs else 0.0
-        citation_ok = recall_hit
+        # 旧评测入口以 docs 表示引用集。API 则显式区分召回与最终回答的引用。
+        citation_ok = (
+            recall_hit
+            if result.citations is None
+            else any(
+                _match_source(citation.strip(), doc)
+                for citation in result.citations
+                if citation.strip()
+                for doc in matched
+            )
+        )
 
         hallucination: bool | None = None
         if not refused:

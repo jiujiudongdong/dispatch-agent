@@ -8,7 +8,8 @@ from typing import Any
 
 from agentkit.common.config import RunConfig
 from agentkit.common.result import RetrievalResult
-from app.nodes.common import docs_to_state, history_entry, node_logger
+from agentkit.risk_platform import check_text
+from app.nodes.common import context_from_docs, docs_to_state, history_entry, node_logger
 
 Retriever = Callable[..., list[RetrievalResult]]
 
@@ -39,6 +40,7 @@ def retrieve_node(
         docs = []
 
     docs_state: list[dict[str, Any]] = docs_to_state(docs)
+    check_text(context_from_docs(docs_state, limit=len(docs_state)))
     route = "generate" if docs_state else "fallback"
 
     elapsed = int((time.perf_counter() - started) * 1000)

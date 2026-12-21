@@ -33,6 +33,7 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
         load_prompt("verify", run_config.prompt_version),
         question=question,
         answer=answer,
+        citations=str(state.get("citations") or []),
         context=context,
     )
     raw = ""
@@ -41,7 +42,7 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     try:
         raw = llm(prompt) or ""
         payload = parse_json_object(raw)
-        passed = bool(payload.get("pass", False))
+        passed = payload.get("pass") is True
         reason = str(payload.get("reason") or "")
     except Exception as exc:  # noqa: BLE001 - 自检失败按不通过处理
         logger.warning("verify llm failed, treat as not passed", error=repr(exc))
@@ -49,6 +50,15 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     usage = token_usage(prompt, raw)
     elapsed = int((time.perf_counter() - started) * 1000)
 
+    # 即使模型声称自检通过，也要求逐条引用可追溯到本轮检索结果。
+    citations = state.get("citations") or []
+    sources = set()
+    for doc in state.get("docs") or []:
+        metadata = doc.get("metadata") or {}
+        sources.update([doc.get("doc_id"), metadata.get("file"), *(metadata.get("nums") or [])])
+    if not citations or any(not c or c not in sources for c in citations):
+        passed = False
+        reason = "缺少可验证的来源"
     if passed:
         logger.info("node done", elapsed_ms=elapsed, token_usage=usage, passed=True)
         return {
@@ -75,6 +85,7 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
         "verify_passed": False,
         "verify_reason": reason,
         "answer": degraded_answer or None,
+        "citations": [],
         "degraded": True,
         "route": "done",
         "history": [history_entry("verify", elapsed, usage, degraded=True)],

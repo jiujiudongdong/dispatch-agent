@@ -81,7 +81,11 @@ def test_generate_error_routes_fallback():
 
 
 def test_verify_passed():
-    out = verify_node(_state(answer="答案"), llm=FakeLLM(), run_config=CFG)
+    out = verify_node(
+        _state(answer="答案", docs=[doc_dict()], citations=["GB/T 19001-2016"]),
+        llm=FakeLLM(),
+        run_config=CFG,
+    )
     assert out["verify_passed"] is True
     assert out["route"] == "done"
 

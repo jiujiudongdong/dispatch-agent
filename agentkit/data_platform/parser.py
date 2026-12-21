@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
@@ -251,18 +252,18 @@ def parse_pages(
     return doc
 
 
-def parse_pdf(path: str | Path, config: RunConfig) -> ParsedDoc:
+def parse_pdf(path: str | Path, config: RunConfig, *, content: bytes | None = None) -> ParsedDoc:
     """解析 PDF 文件。"""
     from pypdf import PdfReader
 
     p = Path(path)
     logger = TraceLogger(trace_id=config.trace_id, node="parser.pdf")
-    if not p.exists():
+    if content is None and not p.exists():
         err = FileNotFoundError(str(p))
         logger.error("pdf not found", path=str(p), error=repr(err))
         raise ParseError(f"文件不存在: {p}", trace_id=logger.trace_id, cause=err) from err
     try:
-        reader = PdfReader(str(p))
+        reader = PdfReader(BytesIO(content) if content is not None else str(p))
         pages = [
             PageText(page_no=idx, lines=(page.extract_text() or "").splitlines())
             for idx, page in enumerate(reader.pages, start=1)
@@ -297,18 +298,18 @@ def _docx_style_level(paragraph: Any) -> int | None:
     return int(m.group(1)) if m else None
 
 
-def parse_docx(path: str | Path, config: RunConfig) -> ParsedDoc:
+def parse_docx(path: str | Path, config: RunConfig, *, content: bytes | None = None) -> ParsedDoc:
     """解析 DOCX 文件（按正文阅读顺序处理段落与表格）。"""
     from docx import Document
 
     p = Path(path)
     logger = TraceLogger(trace_id=config.trace_id, node="parser.docx")
-    if not p.exists():
+    if content is None and not p.exists():
         err = FileNotFoundError(str(p))
         logger.error("docx not found", path=str(p), error=repr(err))
         raise ParseError(f"文件不存在: {p}", trace_id=logger.trace_id, cause=err) from err
     try:
-        document = Document(str(p))
+        document = Document(BytesIO(content) if content is not None else str(p))
         blocks: list[Block] = []
         tables: list[Table] = []
         dropped = 0
@@ -356,13 +357,15 @@ def parse_docx(path: str | Path, config: RunConfig) -> ParsedDoc:
     return doc
 
 
-def parse_document(path: str | Path, config: RunConfig) -> ParsedDoc:
+def parse_document(
+    path: str | Path, config: RunConfig, *, content: bytes | None = None
+) -> ParsedDoc:
     """按扩展名分发解析器。"""
     suffix = Path(path).suffix.lower()
     if suffix == ".pdf":
-        return parse_pdf(path, config)
+        return parse_pdf(path, config, content=content)
     if suffix == ".docx":
-        return parse_docx(path, config)
+        return parse_docx(path, config, content=content)
     if suffix == ".doc":
         logger = TraceLogger(trace_id=config.trace_id, node="parser")
         err = ValueError(f"unsupported suffix: {suffix}")

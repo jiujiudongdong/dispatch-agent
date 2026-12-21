@@ -27,6 +27,8 @@ class RunResult:
     elapsed_ms: int = 0
     token_usage: dict[str, int] = field(default_factory=dict)
 
+    citations: list[str] | None = None  # 旧入口仅返回 docs 时为 None
+
     # backward-compat: allow str(result)
     def __str__(self) -> str:
         return self.answer or ""

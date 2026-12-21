@@ -56,6 +56,7 @@ def _deserialize(raw: dict) -> CaseRun:
         result = RunResult(
             answer=data.get("answer"),
             docs=docs,
+            citations=data.get("citations"),
             prompt_id=data.get("prompt_id"),
             trace_id=data.get("trace_id"),
             elapsed_ms=int(data.get("elapsed_ms") or 0),

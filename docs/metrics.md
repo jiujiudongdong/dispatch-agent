@@ -50,7 +50,7 @@ CitationAccuracy = |{ c ∈ C_nonrefuse : cited_ok(c) }| / |C_nonrefuse|
 cited_ok(c) = ∃ d ∈ docs(c), ∃ s ∈ S(c) : match(s, d)
 ```
 
-- `docs(c)` 即被测答案引用的文档列表；为空视为引用错误。
+- API 评测以最终回答的 citations 为准。至少一项引用须能对应命中期望来源的召回文档，空引用判错。旧入口未提供 citations 时仍按 docs 作为引用集。
 - 用途：答案给出的引用是否指向期望来源；与 Recall 区分——Recall 看检索结果，引用看最终答案挂的引用。
 
 ## 4. 幻觉率（Hallucination Rate）

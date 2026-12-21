@@ -54,3 +54,17 @@ htmlcov/
 .DS_Store
 Thumbs.db
 pytest-cache-files-*/
+
+# 现场素材、名单仅保留在受控环境
+*.webm
+*.mp4
+*.mov
+*.wav
+*.m4a
+*registry*.json
+*watchlist*.json
+captures/
+
+# 发布验证环境与生成结果
+.release-*/
+*.y4m

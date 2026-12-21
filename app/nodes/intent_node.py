@@ -36,6 +36,8 @@ def intent_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     if confidence < CONFIDENCE_FLOOR:
         intent_type = "unknown"
     risk = str(payload.get("risk") or "normal")
+    if risk != "normal":
+        risk = "high"
 
     usage = token_usage(prompt, raw)
     elapsed = int((time.perf_counter() - started) * 1000)

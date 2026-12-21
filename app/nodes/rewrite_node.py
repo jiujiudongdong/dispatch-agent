@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 
 from agentkit.common.config import RunConfig
+from agentkit.risk_platform import check_text
 from app.llm import LLM
 from app.nodes.common import history_entry, node_logger, token_usage
 from app.prompts.loader import load_prompt, render
@@ -26,6 +27,7 @@ def rewrite_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     if not rewritten:
         rewritten = question
 
+    check_text(rewritten)
     usage = token_usage(prompt, rewritten)
     elapsed = int((time.perf_counter() - started) * 1000)
     logger.info("node done", elapsed_ms=elapsed, token_usage=usage)

@@ -4,13 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dispatch-agent"
-version = "0.1.0"
-description = "spec_qa 智能问答骨架 — 数据中台 + 评测中台 + LangGraph 编排"
+version = "0.2.0a1"
+description = "AR 现场记录与线索核验原型、规范检索问答及评测"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "dispatch-agent dev" }]
 license = { text = "MIT" }
 dependencies = [
+    "pillow>=11",
+    "winrt-Windows.Media.Ocr; sys_platform=='win32'",
+    "winrt-Windows.Graphics.Imaging; sys_platform=='win32'",
+    "winrt-Windows.Globalization; sys_platform=='win32'",
+    "winrt-Windows.Foundation; sys_platform=='win32'",
+    "winrt-Windows.Foundation.Collections; sys_platform=='win32'",
+    "winrt-Windows.Storage.Streams; sys_platform=='win32'",
+    "httpx>=0.27",
     "fastapi>=0.110",
     "python-multipart>=0.0.9",
     "uvicorn[standard]>=0.29",
@@ -27,16 +35,20 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+ocr = ["rapidocr-onnxruntime>=1.4.4,<2","onnxruntime>=1.20,<2","opencv-python>=4.10,<5"]
 dev = [
     "pytest>=8.0",
     "pytest-cov>=5.0",
     "ruff>=0.4",
-    "httpx>=0.27",
 ]
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["agentkit*", "app*", "api*", "scripts*"]
+
+[tool.setuptools.package-data]
+"api" = ["platform.html","index.html"]
+"app.prompts" = ["*.md"]
 
 [tool.ruff]
 line-length = 100
@@ -51,7 +63,7 @@ select = [
     "B",   # flake8-bugbear
     "UP",  # pyupgrade
 ]
-ignore = ["E501", "E902"]  # E501: 行长度由 ruff format 控制；E902: ruff 0.17.7 Windows + 本机环境底层 io bug（Python tokenizer 可正常解析，后续升级 ruff 后可移除）
+ignore = ["E501"]  # E501: 行长度由 ruff format 控制；E902: ruff 0.17.7 Windows + 本机环境底层 io bug（Python tokenizer 可正常解析，后续升级 ruff 后可移除）
 
 [tool.ruff.format]
 quote-style = "double"

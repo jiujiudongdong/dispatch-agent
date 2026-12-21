@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>现场协作 · AR 记录台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c151d;color:#eaf1f5;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;--mint:#70e4ce;--border:#2a3c47}
+header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;max-width:1500px;margin:auto;padding:22px 3%}
+h1{display:flex;align-items:center;gap:12px;font-size:21px;margin:0}h1 svg{color:var(--mint)}small,.muted{color:#a7bbc6;font-size:13px}
+a{color:#b4c8d4;text-decoration:none}a:hover{color:var(--mint)}header a{margin-left:18px}
+.badge{border:1px solid #37525a;font-size:12px;color:var(--mint);padding:3px 10px;border-radius:20px}
+main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(360px,1fr);gap:18px;max-width:1500px;padding:0 3%;margin:auto;align-items:start}
+section{border:1px solid var(--border);background:#14212c;border-radius:16px;overflow:hidden}
+.stage{position:relative;aspect-ratio:16/10;background:radial-gradient(ellipse at center,#142831,#081115);display:grid;place-items:center;overflow:hidden;min-height:275px}
+video,img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#empty{text-align:center;max-width:84%}#empty svg{display:block;margin:0 auto 14px;color:#7aafbc}
+#empty strong{display:block;font-size:19px;margin-bottom:5px}
+#hud{position:absolute;top:15px;left:16px;padding:5px 12px;background:#0c1721eb;border-radius:6px;font:14px monospace;color:#cee4e9}
+#hud.live{color:#ff9185}.controls,.pad{padding:18px 20px}button,input,select,textarea,.btn{font:inherit;color:inherit;border-radius:9px;border:1px solid #405361;background:#1b2d39;padding:10px 14px}
+button,.btn{cursor:pointer;font-weight:550;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{border-color:var(--mint)}button:disabled{opacity:.43;cursor:default}.primary{background:var(--mint);color:#06281f;border-color:transparent}.record{color:#ffaea4}.record.live{color:white;background:#b53e3e}
+#notice{margin:12px 0 3px;min-height:24px;color:#afc8d7;overflow-wrap:anywhere}
+nav{border-bottom:1px solid var(--border);padding:8px 20px 0;gap:26px}nav button{padding:12px 0;border:0;background:none;border-radius:0;color:#acc1cd}
+nav button[aria-pressed=true]{color:var(--mint);border-bottom:2px solid}
+h2{font-size:17px;margin:3px 0 6px}p{margin:6px 0 16px}label.block{display:block;margin:14px 0 6px;font-size:14px;color:#bcd0db}
+select,input:not([type=checkbox]),textarea{display:block;width:100%;min-width:0;background:#0d1a24}
+input[type=checkbox]{accent-color:var(--mint);width:17px;height:17px;vertical-align:middle}
+#lookup,#ask{width:100%;margin:16px 0 0}.rule{border-top:1px solid var(--border);margin:22px 0}
+#result,#answer,.note{overflow-wrap:anywhere;white-space:pre-wrap;padding:14px 16px;border-radius:9px;background:#0f1a23;margin-top:14px;color:#bbcdd7}
+#result[data-hit=yes]{color:#ffcc84;background:#3b3021}#candidates button{color:var(--mint);margin:8px 4px 0 0;font:15px monospace}
+#files{border-top:1px solid var(--border);padding:14px 20px}#files a{display:block;cursor:pointer;color:var(--mint)}
+#files .item{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;padding:10px 0}
+footer{max-width:1500px;margin:auto;padding:20px 3%;font-size:13px;color:#96adba}
+[hidden]{display:none!important}@media(max-width:940px){main{grid-template-columns:1fr}header{gap:12px}.stage{aspect-ratio:16/9}.controls,.pad{padding:15px}header a{margin:0 12px 0 0}}
+</style>
+<header><h1><svg viewBox="0 0 40 40" width="35" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 16V6h10m12 0h10v10M4 24v10h10m12 0h10V24"/><circle cx="20" cy="20" r="7"/></svg>现场协作 <span class="badge">AR 浏览器原型</span></h1>
+<div><a href="/demo/">文档与评测</a><a href="/platform">中台记录 ↗</a></div></header>
+<main>
+<div>
+<section>
+<div class="stage">
+<div id="empty"><svg viewBox="0 0 68 54" width="68" stroke="currentColor" fill="none" stroke-width="2"><path d="M8 12h12l5-8h18l5 8h12a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4Z"/><circle cx="34" cy="29" r="12"/></svg>
+<strong>等待采集</strong><span class="muted">连接摄像头，或从本机选择一张合成照片</span></div>
+<video id="cam" autoplay playsinline muted hidden></video><img id="still" alt="待核对的采集画面" hidden>
+<span id="hud">● 待机</span></div>
+<div class="controls">
+<div class="row"><button class="primary" id="start">开启相机</button><button id="snap" disabled>拍照</button><button id="record" class="record" disabled>● 开始录像</button><label class="btn">导入照片<input id="file" type="file" accept="image/jpeg,image/png" hidden></label><button id="back" hidden>返回实时</button></div>
+<p id="notice" role="status">默认静音录像，最高 720p，单段最长 60 秒。录像不会上传。</p>
+<label><input type="checkbox" id="mic"> 开启相机时同时请求麦克风</label>
+</div>
+<div id="files"><strong>本次采集</strong>　<small>请及时保存，关闭页面后临时文件会丢失。</small>
+<div id="items"></div></div>
+</section>
+</div>
+<section>
+<nav><button id="checkTab" aria-pressed="true">线索核验</button><button id="qaTab" aria-pressed="false">规范问答</button></nav>
+<div class="pad" id="checks">
+<div class="row"><h2>核对原始标识</h2><span id="source" class="badge">检查名单来源中</span></div>
+<p id="help" class="muted">仅按编号或车牌精确比对，不根据外貌判断人员。</p>
+<button id="scan" disabled>识别当前照片</button>
+<label><input type="checkbox" id="vision"> 本机视觉增强</label>
+<div id="candidates"></div><div id="scanInfo" role="status" class="muted"></div>
+<div class="rule"></div>
+<label class="block" for="kind">核验对象</label><select id="kind"><option value="person">人员编号</option><option value="vehicle">车辆号牌</option></select>
+<label class="block" for="value">人工录入或修正候选</label>
+<input id="value" autocomplete="off" maxlength="32" placeholder="输入编号">
+<p><label><input type="checkbox" id="confirm"> 我已核对原始编号及本次查询授权</label></p>
+<button id="lookup" class="primary" disabled>提交核验</button>
+<div id="result" role="status">等待人工核对。系统不自动作出处置决定。</div>
+</div>
+<div class="pad" id="qa" hidden>
+<h2>规范查阅与问答</h2><p class="muted">仅输入通用业务问题，不要粘贴现场身份标识。照片、录像及名单内容不会自动附加到问答。</p>
+<p class="muted">离线操作帮助</p><div id="guides" class="row"><button>如何拍照</button><button>如何保存录像</button><button>如何核验车牌</button><button>如何核验人员编号</button></div><br>
+<label class="block" for="mode">查询方式</label>
+<select id="mode"><option value="chat">已入库规范问答</option><option value="local">单份文件查原文 · 离线</option></select>
+<div id="local" hidden>
+<label class="block" for="reference">选择 PDF 文字版或 DOCX</label>
+<input id="reference" type="file" accept=".pdf,.docx">
+<small>单次查询发到本机，文件不入知识库。查找正文段落，最多显示前 5 处，不含表格。请对照原件。</small>
+</div>
+<label class="block" id="prompt" for="question">问题</label>
+<textarea id="question" rows="3" placeholder="例如，示例规范对记录留存有何要求？"></textarea>
+<button class="primary" id="ask">查询依据</button>
+<div id="answer" role="status">回答会显示可核对的来源。</div>
+</div>
+</section>
+</main>
+<footer>本机演示环境 · 请使用合成数据。采集文件留在浏览器内存中，点识别后才向本机发送静帧。记录摘要不能代替正式执法取证系统。</footer>
+<script>
+const $=id=>document.getElementById(id);
+const say=t=>$("notice").textContent=t;
+let stream,rec,timer,picture,preview,capture=null,revision=0,scanning=false,requestId=0,opening=false,cameraRequest=0;
+const active=()=>rec&&rec.state!=="inactive";
+function invalidate(){
+ requestId++;$("confirm").checked=false;$("lookup").disabled=true;
+ $("result").dataset.hit="";$("result").textContent="请确认原始标识及查询授权。";
+}
+function buttons(){
+ $("snap").disabled=opening||!stream||!!picture;
+ $("record").disabled=opening||!stream||!!picture||!window.MediaRecorder||!!(rec&&!active());
+ $("start").disabled=!!rec||opening;$("file").disabled=!!rec||opening;
+ $("mic").disabled=!!stream||opening;$("start").textContent=stream?"关闭相机":"开启相机";
+ $("scan").disabled=!picture||scanning;$("back").hidden=!picture;$("back").textContent=stream?"返回实时":"清除静帧";
+ $("cam").hidden=!stream||!!picture;$("still").hidden=!picture;$("empty").hidden=!!stream||!!picture;
+ $("hud").textContent=picture?(stream?"● 静帧 · 相机仍开启":"● 静帧核验"):stream?"● 实时预览":"● 待机";
+}
+function changePicture(file){
+ if(preview)URL.revokeObjectURL(preview);
+ picture=file;capture=null;revision++;invalidate();$("value").value="";
+ $("scanInfo").textContent="";$("candidates").replaceChildren();
+ if(file){preview=URL.createObjectURL(file);$("still").src=preview;say("请核对画面后识别或手动录入。")}
+ else{$("still").removeAttribute("src");$("file").value="";say(stream?"实时预览中":"相机已关闭")}
+ buttons()
+}
+function closeCam(){
+ cameraRequest++;opening=false;
+ if(active())rec.stop();
+ const previous=stream;stream=null;
+ previous?.getTracks().forEach(track=>{track.onended=null;track.stop()});
+ $("cam").srcObject=null;buttons()
+}
+$("start").onclick=async()=>{
+ if(stream){closeCam();say("相机已关闭");return}
+ if(opening||rec)return;
+ const attempt=++cameraRequest;
+ opening=true;buttons();say("正在请求设备权限…");
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error("相机需要 localhost 或 HTTPS");
+  const source=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280,max:1280},height:{ideal:720,max:720},frameRate:{ideal:24,max:30}},audio:$("mic").checked});
+  if(attempt!==cameraRequest){source.getTracks().forEach(t=>t.stop());return}
+  stream=source;
+  $("cam").srcObject=stream;
+  for(const track of stream.getTracks())track.onended=()=>{
+   if(stream!==source)return;
+   closeCam();say("采集设备已断开，请重新开启或导入图片。")
+  };
+  changePicture(null);await $("cam").play();
+  if(attempt!==cameraRequest)return;
+  if(!source.active)throw new DOMException("连接中断","AbortError");
+  say(source.getAudioTracks().length?"已开启相机和麦克风":"已开启相机，未采集声音")
+ }catch(e){
+  if(attempt!==cameraRequest)return;
+  const reason={NotAllowedError:"相机或麦克风授权未通过",NotFoundError:"没有找到可用的相机或麦克风",NotReadableError:"设备被占用或启动失败",OverconstrainedError:"设备不支持当前采集参数",AbortError:"设备启动中断"};
+  closeCam();say((reason[e.name]||"无法使用相机，请检查设备和浏览器权限")+"。仍可导入图片。")
+ }
+ finally{if(attempt===cameraRequest){opening=false;buttons()}}
+};
+async function post(url,payload){
+ const opts=payload instanceof FormData?{body:payload}:{body:JSON.stringify(payload),headers:{"Content-Type":"application/json"}};
+ const res=await fetch(url,{method:"POST",...opts}),body=await res.json();
+ if(!res.ok)throw Error(body.error?.message||"请求失败，请检查输入");
+ return body
+}
+async function save(blob,type,ext){
+ if(!blob?.size){say("没有录制到有效内容，请重试");return}
+ const row=document.createElement("div"),a=document.createElement("a"),info=document.createElement("small");
+ if(type==="photo"){const inspect=document.createElement("button");inspect.textContent="核对照片";
+ inspect.onclick=()=>{if(rec)return say("请先完成当前录像");changePicture(blob)};row.append(inspect)}
+ row.className="item";a.href=URL.createObjectURL(blob);a.download="field-"+Date.now()+ext;
+ a.textContent=(type==="photo"?"保存照片":"保存录像")+" · "+(blob.size/1048576).toFixed(2)+" MB";
+ row.append(a,info);$("items").prepend(row);
+ try{
+  const hash=[...new Uint8Array(await crypto.subtle.digest("SHA-256",await blob.arrayBuffer()))].map(v=>v.toString(16).padStart(2,"0")).join("");
+  const r=await post("/field/receipts",{sha256:hash,size:blob.size,kind:type});
+  info.textContent="本机登记 "+r.trace_id.slice(0,8)+" · SHA-256 "+hash.slice(0,10)+"…";info.title=hash
+ }catch{info.textContent="摘要未登记，请先保存文件"}
+}
+$("snap").onclick=()=>{
+ const v=$("cam"),c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
+ if(!c.width)return say("等待摄像头就绪");
+ c.getContext("2d").drawImage(v,0,0);
+ c.toBlob(b=>{if(b){if(!rec)changePicture(b);else say("录像中已拍照，可在本次采集中保存");save(b,"photo",".jpg")}},"image/jpeg",.94);
+};
+$("record").onclick=()=>{
+ if(rec){if(active())rec.stop();$("record").disabled=true;return}
+ try{
+  const chunks=[];let bytes=0,now=Date.now(),failed=false;
+  const preferred=stream.getAudioTracks().length?"video/webm;codecs=vp8,opus":"video/webm;codecs=vp8";
+  const options={videoBitsPerSecond:2500000};
+  if(MediaRecorder.isTypeSupported?.(preferred))options.mimeType=preferred;
+  const source=stream;
+  rec=new MediaRecorder(source,options);
+  rec.onerror=()=>{failed=true;say("录制发生异常，请检查摄像头和可用内存。")};
+  rec.ondataavailable=e=>{if(e.data.size){chunks.push(e.data);bytes+=e.data.size;if(bytes>100*1048576&&active())rec.stop()}};
+  rec.onstop=()=>{
+   clearInterval(timer);const mime=chunks[0]?.type||rec.mimeType;
+   rec=null;$("record").classList.remove("live");$("hud").classList.remove("live");$("record").textContent="● 开始录像";
+   const interrupted=failed||stream!==source||!source.active;
+   buttons();
+   if(!bytes){say("未录到有效内容，请检查设备并重试。");return}
+   say(interrupted?"采集设备或录制中断，请保存并核查已录片段。":"录制已停止，请在下方保存文件。");
+   save(new Blob(chunks,{type:mime}),"video",mime.includes("mp4")?".mp4":".webm")
+  };
+  rec.start(1000);buttons();$("record").textContent="■ 停止录像";$("record").classList.add("live");$("hud").classList.add("live");
+  const tick=()=>{const sec=Math.floor((Date.now()-now)/1000);$("hud").textContent="● REC  "+sec+" / 60 s";if(sec>=60&&active())rec.stop()};
+  tick();timer=setInterval(tick,250)
+ }catch{rec=null;buttons();say("当前浏览器不支持此录像方式。")}
+};
+window.onpagehide=()=>closeCam();
+window.onbeforeunload=e=>{if(active()){e.preventDefault();e.returnValue=""}};
+$("file").onchange=()=>{const f=$("file").files[0];if(!f)return;if(f.size>10485760)return say("照片不能超过 10 MiB");if(stream)closeCam();changePicture(f)};
+$("back").onclick=()=>changePicture(null);
+$("scan").onclick=async()=>{
+ const snap=revision,form=new FormData();form.append("file",picture,picture.type==="image/png"?"frame.png":"frame.jpg");form.append("use_vision",$("vision").checked);
+ scanning=true;buttons();invalidate();capture=null;$("value").value="";$("candidates").replaceChildren();$("scanInfo").textContent="正在识别…";
+ try{
+  const data=await post("/field/scan",form);if(snap!==revision)return;
+  capture=data.trace_id;
+  $("scanInfo").textContent=(data.candidates.length?"点击候选并对照现场原件":"没有可靠候选，请手工录入")+(data.layout?" · "+data.layout.kind+" / "+data.layout.quality:"");
+  for(const item of data.candidates){
+   const b=document.createElement("button");b.textContent=item.value;b.onclick=()=>{invalidate();$("kind").value=item.kind;$("value").value=item.value};$("candidates").append(b)
+  }
+ }catch(e){if(snap===revision)$("scanInfo").textContent=e.message}
+ finally{scanning=false;buttons()}
+};
+fetch("/field/status").then(r=>r.json()).then(d=>{
+ const demo=d.source==="synthetic-v1";$("source").textContent=demo?"合成名单":"本地名单";
+ if(demo)$("help").textContent="演示编号 P-TEST，演示车牌 京A12345。仅查精确匹配，不判断外貌。"
+}).catch(()=>$("source").textContent="服务异常");
+$("value").oninput=$("kind").onchange=invalidate;
+$("confirm").onchange=()=>{$("lookup").disabled=!$("confirm").checked||!$("value").value.trim()};
+$("lookup").onclick=async()=>{
+ const id=++requestId;$("lookup").disabled=true;$("result").textContent="核验中…";
+ try{
+  const data=await post("/field/check",{kind:$("kind").value,value:$("value").value,confirmed:$("confirm").checked,capture_id:capture});
+  if(id!==requestId)return;
+  $("result").textContent=data.message;$("result").dataset.hit=data.status==="pending_review"?"yes":"no"
+ }catch(e){if(id===requestId)$("result").textContent=e.message}
+ finally{if(id===requestId)$("confirm").checked=false}
+};
+for(const tab of ["check","qa"])$(tab+"Tab").onclick=()=>{
+ $("checks").hidden=tab!=="check";$("qa").hidden=tab!=="qa";
+ $("checkTab").setAttribute("aria-pressed",tab==="check");$("qaTab").setAttribute("aria-pressed",tab==="qa")
+};
+function modeChanged(){
+ const local=$("mode").value==="local";
+ $("local").hidden=!local;
+ $("prompt").textContent=local?"关键词 · 同一段内同时出现":"问题";
+ $("question").placeholder=local?"例如，录像 保存":"例如，示例规范对记录留存有何要求？";
+ $("question").value="";$("ask").textContent=local?"查找原文":"查询依据";
+ $("answer").textContent=local?"输入关键词查看原文出处。":"回答会显示可核对的来源。"
+}
+$("mode").onchange=modeChanged;
+$("reference").onchange=()=>{$("answer").textContent="输入关键词查看原文出处。"};
+for(const b of document.querySelectorAll("#guides button")) b.onclick=()=>{
+ if(!$("ask").disabled){$("mode").value="chat";modeChanged();$("question").value=b.textContent;$("ask").click()}
+};
+$("ask").onclick=async()=>{
+ const question=$("question").value.trim();if(!question)return;
+ const local=$("mode").value==="local",file=$("reference").files[0];
+ if(local&&(!file||file.size>10485760)){$("answer").textContent="请选择 10 MiB 以内的 PDF 或 DOCX。";return}
+ $("mode").disabled=$("reference").disabled=$("question").disabled=$("ask").disabled=true;
+ $("answer").textContent=local?"正在查找原文…":"正在查询已入库规范…";
+ try{
+  if(local){
+   const form=new FormData();form.append("file",file);form.append("keywords",question);
+   const data=await post("/field/reference",form);
+   const parts=data.matches.map(m=>[m.page?"第 "+m.page+" 页":"", "解析段落 "+m.block].filter(Boolean).join(" · ")+"\n"+(m.text||"段落较长，请回到原件查看完整上下文。"));
+   $("answer").textContent=file.name+"\n\n"+(parts.join("\n\n")||"未找到同时包含这些关键词的正文段落。请更换关键词或核对原件。");
+   return
+  }
+  const r=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question})});
+  if(!r.ok)throw Error((await r.json()).error?.message||"提问失败");
+  let answer="";
+  for(const block of (await r.text()).split("\n\n")){
+   const [name,line]=block.split("\n");if(!line)continue;const data=JSON.parse(line.slice(6));
+   if(name==="event: answer")answer+=data.delta;
+   if(name==="event: error")answer=data.message;
+   if(name==="event: done"){
+    if(data.route==="pending_review")answer="此问题需要人工核验。";
+    if(data.citations?.length)answer+="\n\n来源  "+data.citations.join(" · ")
+   }
+  }
+  $("answer").textContent=answer||"没有可用依据。"
+ }catch(e){$("answer").textContent=e.message}finally{$("mode").disabled=$("reference").disabled=$("question").disabled=$("ask").disabled=false}
+};
+</script></html>

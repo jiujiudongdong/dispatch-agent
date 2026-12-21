@@ -22,7 +22,7 @@ def human_node(state: dict, *, run_config: RunConfig) -> dict:
         "question": state.get("question", ""),
         "intent": state.get("intent") or {},
     }
-    logger.info("awaiting human confirmation", payload=payload)
+    logger.info("awaiting human confirmation")
     decision = interrupt(payload)
 
     elapsed = int((time.perf_counter() - started) * 1000)

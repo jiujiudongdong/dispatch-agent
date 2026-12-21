@@ -3,15 +3,11 @@ title = "dispatch-agent gitleaks config"
 [extend]
 useDefault = true
 
-# 已知误报/占位：
-# 1) Ollama 本地服务不需要鉴权，"ollama" 仅为 OpenAI SDK 要求非空 api_key 的占位值；
-# 2) report.py 的历史提交中 `key == "p95_latency_ms"` 被 generic-api-key 规则
-#    误判为密钥赋值（纯指标键名，无凭据）；HEAD 已改为常量比较，此处豁免历史提交。
+# 精确排除指标名误报，其他文件内容保持扫描。
 [allowlist]
-description = "known false positives (no real credentials)"
-paths = [
-  '''agentkit/eval_platform/report\.py''',
-]
+description = "metric labels, not credentials"
+regexTarget = "match"
 regexes = [
+  '''(?:key\s*==|_P95_KEY\s*=)\s*"p95_latency_ms"''',
   '''api_key\s*=\s*"ollama"''',
 ]

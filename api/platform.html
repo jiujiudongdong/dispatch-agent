@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent 运行中心</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#172e40;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1140px;margin:auto;padding:40px 4%}header,form,nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h1{font-size:26px;margin:4px 0}header{justify-content:space-between}small,#status{color:#516779}
+input,button,.panel{border:1px solid #d6e0e6;border-radius:10px;background:white;padding:10px 14px;color:inherit;font:inherit}
+button{cursor:pointer}button:hover{border-color:#15756b}form{margin-top:22px}form button{background:#14655f;color:white}
+nav{margin:24px 0 16px}nav button{flex:1;min-width:170px;text-align:left;padding:20px}nav button[aria-pressed=true]{border-color:#13695e;box-shadow:inset 0 3px #13695e}
+b{display:block;font:600 32px system-ui}h2{font-size:17px}.panel{overflow:auto;padding:6px 20px 24px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:12px 8px;border-bottom:1px solid #e5ecef}
+th,td:first-child{white-space:nowrap}th{color:#536b7c}td{vertical-align:top}td:last-child{white-space:pre-line;overflow-wrap:anywhere;min-width:210px}
+td button{border:none;padding:0;font:13px monospace;color:#116b70}td[data-alert=true]{color:#ad4615;font-weight:600}
+</style>
+<main>
+<header><div><small id="agent">AGENT</small><h1>中台运行记录</h1></div><div><a href="/">返回工作台</a>　<a href="/docs">接口文档 ↗</a></div></header>
+<form><input id="trace" maxlength="64" placeholder="按 trace_id 查询" aria-label="追踪编号"><input id="key" type="password" placeholder="读取密钥（按需）" aria-label="读取密钥" autocomplete="off"><button>查询 / 刷新</button><button type="button" id="reset">查看全部</button></form>
+<p id="status" role="status"></p><nav></nav>
+<section class="panel"><h2>最近记录</h2><table><thead><tr><th>本地时间</th><th>操作</th><th>状态</th><th>追踪编号</th><th>摘要</th></tr></thead><tbody></tbody></table></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const titles={data:"数据中台",eval:"评测中台",risk:"安全风控中台"};
+const labels={reference:"单份文件查原文",found:"已找到",matches:"返回段落数",field:"现场核验",field_scan:"静帧识别",local_photo:"本机照片",local_video:"本机录像",declared:"浏览器申报",check_person:"人员编号核验",check_vehicle:"车辆核验",no_match:"未命中",candidates:"候选数",line_count:"识别行数",elapsed_ms:"处理耗时（毫秒）",engine:"识别引擎",vision_model:"视觉模型",width:"宽",height:"高",accepted:"已入库",review:"需复核",passed:"门禁通过",failed:"门禁未通过",blocked:"已拦截",allowed:"放行",masked:"已脱敏",error:"执行异常",review_drawing:"审图",ingest:"文档入库",chat:"问答",evaluate:"评测",tool:"工具调用",code:"原因码",metrics:"指标",total:"样本数",failures:"未达标项",indexed:"已索引",rejected:"低质量块",quality:"质量分",version:"版本",source:"来源",record_id:"记录编号",missing:"缺失字段",needs_review:"需要复核",errors:"异常数",thresholds:"门槛",reasons:"原因",size:"字节数",sha256:"内容指纹"};
+let data,active="data";
+function add(parent,tag,value){
+ const node=document.createElement(tag);node.textContent=value;parent.append(node);return node
+}
+function render(){
+ $("nav").replaceChildren();$("tbody").replaceChildren();
+ for(const [domain,title] of Object.entries(titles)){
+  const item=data[domain],tab=add($("nav"),"button",title);
+  tab.setAttribute("aria-pressed",active===domain);tab.onclick=()=>{active=domain;render()};
+  add(tab,"b",item.total);
+  add(tab,"small",Object.entries(item.counts).map(([k,n])=>(labels[k]||k)+" "+n).join(" · ")||"暂无记录")
+ }
+ const records=data[active].recent;
+ $("h2").textContent=titles[active]+" · 最近 "+records.length+" 条";
+ for(const item of records){
+  const row=add($("tbody"),"tr","");
+  add(row,"td",new Date(item.created_at.replace(" ","T")+"Z").toLocaleString());
+  add(row,"td",labels[item.operation]||item.operation);
+  add(row,"td",labels[item.outcome]||item.outcome).dataset.alert=["review","failed","blocked","error"].includes(item.outcome);
+  const link=add(add(row,"td",""),"button",item.trace_id);
+  link.onclick=()=>{$("#trace").value=item.trace_id;load()};
+  add(row,"td",Object.entries(item.summary).map(([k,v])=>(labels[k]||k)+"  "+(typeof v==="object"?JSON.stringify(v):v)).join("\n"))
+ }
+}
+async function load(){
+ $("#status").textContent="正在加载…";$("nav").replaceChildren();$("tbody").replaceChildren();$("h2").textContent="最近记录";
+ try{
+  const url=new URL("/platform/overview",location.origin);
+  if($("#trace").value)url.searchParams.set("trace_id",$("#trace").value);
+  const res=await fetch(url,{cache:"no-store",headers:{"X-Platform-Key":$("#key").value}});
+  if(!res.ok)throw Error(res.status===403?"请检查读取密钥或使用本机地址访问":"查询失败，请检查服务");
+  data=await res.json();$("#agent").textContent=data.agent;
+  $("#status").textContent="统计全部匹配记录，每类显示最新 10 条。点击追踪编号可查看关联记录。";render()
+ }catch(e){$("#status").textContent=e.message}
+}
+$("form").onsubmit=e=>{e.preventDefault();load()};
+$("#reset").onclick=()=>{$("#trace").value="";load()};load()
+</script></html>
