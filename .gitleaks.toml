@@ -6,8 +6,8 @@ useDefault = true
 # 精确排除指标名误报，其他文件内容保持扫描。
 [allowlist]
 description = "metric labels, not credentials"
-regexTarget = "match"
+regexTarget = "secret"
 regexes = [
-  '''(?:key\s*==|_P95_KEY\s*=)\s*"p95_latency_ms"''',
-  '''api_key\s*=\s*"ollama"''',
+  '''^p95_latency_ms$''',
+  '''^ollama$''',
 ]
