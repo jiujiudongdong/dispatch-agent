@@ -33,7 +33,7 @@ def main():
             assert result["matches"] and "回放" in result["matches"][0]["text"]
             answer = client.post("/chat", json={"question": "如何保存录像？"})
             assert "本机原型操作指南" in answer.text
-        print("合成名单、人工确认、单份 PDF 检索与离线操作问答通过。")
+        print("PASS: synthetic registry, confirmation, PDF lookup and offline guides.")
 
 
 if __name__ == "__main__":
