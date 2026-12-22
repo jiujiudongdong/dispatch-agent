@@ -1,0 +1,1096 @@
+{
+  "cases": [
+    {
+      "case_id": "lab-04-01",
+      "category": "场景问答",
+      "question": "刚才点了拒绝还能开麦吗？",
+      "expected_answer": "能，在页面权限提示条点“重新申请”，刷新后再试。",
+      "should_refuse": false,
+      "expected_sources": [
+        "04-声音采集与同步-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "04-声音采集与同步-虚构.docx",
+          "block": 2,
+          "code": "XR04102"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR04102"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-04-02",
+      "category": "场景问答",
+      "question": "历史版1.0一段能录多久？",
+      "expected_answer": "最长30秒，超时会截断，可拆成两段并在第二段说明承接位置。",
+      "should_refuse": false,
+      "expected_sources": [
+        "04-声音采集与同步-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "04-声音采集与同步-虚构.docx",
+          "block": 4,
+          "code": "XR04104"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR04104"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-04-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR04204 核对，蓝牙耳麦断了以后刚才拍的还能接到同一段里吗？",
+      "expected_answer": "不能自动接成同一段，断连前片段留在浏览器，恢复后需重新录制并手动下载。",
+      "should_refuse": false,
+      "expected_sources": [
+        "04-声音采集与同步-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "04-声音采集与同步-虚构.docx",
+          "block": 14,
+          "code": "XR04204"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR04204"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-04-04",
+      "category": "场景问答",
+      "question": "点了静音以后录的视频还能在这个原型里把声音找回来吗？",
+      "expected_answer": "不能，静音录制不会收录人声，原型内无法恢复，需重录或另行配音。",
+      "should_refuse": false,
+      "expected_sources": [
+        "04-声音采集与同步-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "04-声音采集与同步-虚构.docx",
+          "block": 16,
+          "code": "XR04206"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR04206"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-04-05",
+      "category": "场景问答",
+      "question": "扬声器声音不大为啥还有像铁盒的回音？",
+      "expected_answer": "先降外放音量，做三秒房间回声估计，再开近场麦克风模式复测。",
+      "should_refuse": false,
+      "expected_sources": [
+        "04-声音采集与同步-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "04-声音采集与同步-虚构.docx",
+          "block": 24,
+          "code": "XR04304"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR04304"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-04-06",
+      "category": "场景问答",
+      "question": "屋里本来很静，开了降噪怎么还有咕嘟声？",
+      "expected_answer": "把降噪降到中档或关闭，改用轻微空调声预设，必要时保留原始音轨。",
+      "should_refuse": false,
+      "expected_sources": [
+        "04-声音采集与同步-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "04-声音采集与同步-虚构.docx",
+          "block": 27,
+          "code": "XR04307"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR04307"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-04-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR04403 核对，蓝牙切到耳机后声音先出来怎么办？",
+      "expected_answer": "先停止播放，等设备稳定后重新对齐设备时钟，再从切换前5秒复看；仍偏就填实测补偿。",
+      "should_refuse": false,
+      "expected_sources": [
+        "04-声音采集与同步-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "04-声音采集与同步-虚构.docx",
+          "block": 33,
+          "code": "XR04403"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR04403"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-04-08",
+      "category": "场景问答",
+      "question": "为什么第一句旁白比画面早？",
+      "expected_answer": "音轨起点可能被拖到零时刻前；放大波形，把起点归位到00:00，锁定后再逐帧检查。",
+      "should_refuse": false,
+      "expected_sources": [
+        "04-声音采集与同步-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "04-声音采集与同步-虚构.docx",
+          "block": 35,
+          "code": "XR04405"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR04405"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-04-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，这段声音为啥比拍手早一点？ 其二，为什么拍的静帧在云项目里找不到？",
+      "expected_answer": "浏览器片段少了开头两帧，音轨后移两帧即可；仍偏就清缓存重导。 / 拍摄默认只存在当前浏览器；需手动下载，或主动启用云视觉并发送所选静帧。",
+      "should_refuse": false,
+      "expected_sources": [
+        "04-声音采集与同步-虚构.docx",
+        "13-存储容量与文件整理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "04-声音采集与同步-虚构.docx",
+          "block": 41,
+          "code": "XR04501"
+        },
+        {
+          "file": "13-存储容量与文件整理-虚构.docx",
+          "block": 42,
+          "code": "XR13503"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR04501"
+        ],
+        [
+          "XR13503"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-04-10",
+      "category": "无依据",
+      "question": "测试耳麦采购招标要求的最低降噪分贝数是多少？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-13-01",
+      "category": "场景问答",
+      "question": "刚才那个30秒旧片段要先干啥才能腾地方？",
+      "expected_answer": "先回放确认，手动下载完成，再从浏览器录像列表移除，之后录新片段。",
+      "should_refuse": false,
+      "expected_sources": [
+        "13-存储容量与文件整理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "13-存储容量与文件整理-虚构.docx",
+          "block": 3,
+          "code": "XR13103"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR13103"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-13-02",
+      "category": "场景问答",
+      "question": "几个页面一起开着为啥存不下标注？",
+      "expected_answer": "多标签共享本地配额，关闭不用的样本预览页，再回原标签重新保存。",
+      "should_refuse": false,
+      "expected_sources": [
+        "13-存储容量与文件整理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "13-存储容量与文件整理-虚构.docx",
+          "block": 5,
+          "code": "XR13105"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR13105"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-13-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR13202 核对，怎样把今天下载的东西放成一批？",
+      "expected_answer": "先新建当天批次文件夹，再保存录像和静帧；无法创建时先存默认目录，之后另存归入。",
+      "should_refuse": false,
+      "expected_sources": [
+        "13-存储容量与文件整理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "13-存储容量与文件整理-虚构.docx",
+          "block": 12,
+          "code": "XR13202"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR13202"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-13-04",
+      "category": "场景问答",
+      "question": "下载到一半关掉后留下的文件怎么办？",
+      "expected_answer": "可在下载列表继续；若删除任务，只清理对应临时文件，别按名字批量删。",
+      "should_refuse": false,
+      "expected_sources": [
+        "13-存储容量与文件整理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "13-存储容量与文件整理-虚构.docx",
+          "block": 14,
+          "code": "XR13204"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR13204"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-13-05",
+      "category": "场景问答",
+      "question": "下载到电脑后怎么确认录像没下坏？",
+      "expected_answer": "把下载夹里的副本拖回校验区，比对字节数和哈希；一致即可，中断就保留原片重新下载。",
+      "should_refuse": false,
+      "expected_sources": [
+        "13-存储容量与文件整理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "13-存储容量与文件整理-虚构.docx",
+          "block": 22,
+          "code": "XR13303"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR13303"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-13-06",
+      "category": "场景问答",
+      "question": "两个人都改了同一段，系统会直接覆盖吗？",
+      "expected_answer": "不会。会并列显示两个版本和差异，先暂存并下载，再手动选择保留或合并。",
+      "should_refuse": false,
+      "expected_sources": [
+        "13-存储容量与文件整理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "13-存储容量与文件整理-虚构.docx",
+          "block": 24,
+          "code": "XR13305"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR13305"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-13-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR13403 核对，刚才发过的三张图片怎么归到一起？",
+      "expected_answer": "可按“已选静帧”新建文件夹，放入原图、发送时间便签和录像说明，等上传完成后再归档。",
+      "should_refuse": false,
+      "expected_sources": [
+        "13-存储容量与文件整理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "13-存储容量与文件整理-虚构.docx",
+          "block": 32,
+          "code": "XR13403"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR13403"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-13-08",
+      "category": "场景问答",
+      "question": "跨半夜拍的素材要拆到两个日期文件夹吗？",
+      "expected_answer": "不用，按开始拍摄时间归到同一个项目夹即可；日期不确定可看拍摄页生成时间。",
+      "should_refuse": false,
+      "expected_sources": [
+        "13-存储容量与文件整理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "13-存储容量与文件整理-虚构.docx",
+          "block": 34,
+          "code": "XR13405"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR13405"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-13-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，这次合并的45秒片段按哪版时长判断？ 其二，回放没声音，是麦克风坏了吗？",
+      "expected_answer": "按现行版可测60秒，历史版1.0按30秒，不能把45秒段按旧版合格处理。 / 不是，演示版默认无声；看音轨标记，只有开实验配音才录测试音。",
+      "should_refuse": false,
+      "expected_sources": [
+        "13-存储容量与文件整理-虚构.docx",
+        "17-异常工单与排查-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "13-存储容量与文件整理-虚构.docx",
+          "block": 40,
+          "code": "XR13501"
+        },
+        {
+          "file": "17-异常工单与排查-虚构.docx",
+          "block": 43,
+          "code": "XR17504"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR13501"
+        ],
+        [
+          "XR17504"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-13-10",
+      "category": "无依据",
+      "question": "演示存储设备的合同赔偿金额是多少元？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-17-01",
+      "category": "场景问答",
+      "question": "主动开了云视觉后，会不会把我整段操作录像传上去？",
+      "expected_answer": "不会；只有主动启用后，所选静帧会发送，录像和未选画面不在该操作内。",
+      "should_refuse": false,
+      "expected_sources": [
+        "17-异常工单与排查-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "17-异常工单与排查-虚构.docx",
+          "block": 3,
+          "code": "XR17103"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR17103"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-17-02",
+      "category": "场景问答",
+      "question": "我没开麦克风录的画面，回放怎么没声音？",
+      "expected_answer": "演示版默认无声；需要在录制前打开演示收音并接入测试麦克风，才可能录到声音。",
+      "should_refuse": false,
+      "expected_sources": [
+        "17-异常工单与排查-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "17-异常工单与排查-虚构.docx",
+          "block": 5,
+          "code": "XR17105"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR17105"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-17-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR17203 核对，怎么只把一张异常截图发去云视觉？",
+      "expected_answer": "先暂停录像，框选异常区域，主动开启云视觉并勾选该静帧，确认发送；不会自动传整段录像。",
+      "should_refuse": false,
+      "expected_sources": [
+        "17-异常工单与排查-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "17-异常工单与排查-虚构.docx",
+          "block": 12,
+          "code": "XR17203"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR17203"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-17-04",
+      "category": "场景问答",
+      "question": "面板点两次都没反应，该怎么转支持？",
+      "expected_answer": "重现两次且协作面板完全无响应时，选“二级-演示阻断”，附30秒内录像和步骤后转交演示支持。",
+      "should_refuse": false,
+      "expected_sources": [
+        "17-异常工单与排查-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "17-异常工单与排查-虚构.docx",
+          "block": 14,
+          "code": "XR17205"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR17205"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-17-05",
+      "category": "场景问答",
+      "question": "重复转写怎么并到一条？",
+      "expected_answer": "选两条看差异，复制额外时间点后合并，保留长文本。",
+      "should_refuse": false,
+      "expected_sources": [
+        "17-异常工单与排查-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "17-异常工单与排查-虚构.docx",
+          "block": 22,
+          "code": "XR17303"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR17303"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-17-06",
+      "category": "场景问答",
+      "question": "一张静帧被多张单引用怎么办？",
+      "expected_answer": "以最早工单为主单，其余标重复；裁剪范围不同就不合并。",
+      "should_refuse": false,
+      "expected_sources": [
+        "17-异常工单与排查-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "17-异常工单与排查-虚构.docx",
+          "block": 24,
+          "code": "XR17305"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR17305"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-17-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR17402 核对，刚才我没开云视觉，它会不会自己把视频传出去？",
+      "expected_answer": "不会。只有主动启用后，发送所选静帧；未启用或未选择内容时不会发送。",
+      "should_refuse": false,
+      "expected_sources": [
+        "17-异常工单与排查-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "17-异常工单与排查-虚构.docx",
+          "block": 31,
+          "code": "XR17402"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR17402"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-17-08",
+      "category": "场景问答",
+      "question": "我选了一帧又点取消，还会不会发出去？",
+      "expected_answer": "不会发送。取消后发送列表应为空；重新选择并确认后，才会发送后来选定的静帧。",
+      "should_refuse": false,
+      "expected_sources": [
+        "17-异常工单与排查-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "17-异常工单与排查-虚构.docx",
+          "block": 37,
+          "code": "XR17408"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR17408"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-17-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，刚才那段30秒的是不是没录全？ 其二，刚才讲的话怎么没录上？",
+      "expected_answer": "不是，历史1.0上限就是30秒，看版本标签和实际时长即可。 / 演示版默认无声，讲解需后期另配，浏览器录像不会收录声音。",
+      "should_refuse": false,
+      "expected_sources": [
+        "17-异常工单与排查-虚构.docx",
+        "20-演练组织与复盘-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "17-异常工单与排查-虚构.docx",
+          "block": 41,
+          "code": "XR17502"
+        },
+        {
+          "file": "20-演练组织与复盘-虚构.docx",
+          "block": 43,
+          "code": "XR20503"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR17502"
+        ],
+        [
+          "XR20503"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-17-10",
+      "category": "无依据",
+      "question": "工单处理超时的合同违约金每天是多少元？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-20-01",
+      "category": "场景问答",
+      "question": "这版演示一次最多能录多久，超了怎么办？",
+      "expected_answer": "现行演示版单段最长60秒；动作太长就拆段，在停顿处手动停止后重录。",
+      "should_refuse": false,
+      "expected_sources": [
+        "20-演练组织与复盘-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "20-演练组织与复盘-虚构.docx",
+          "block": 4,
+          "code": "XR20104"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR20104"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-20-02",
+      "category": "场景问答",
+      "question": "怎么判断桌上两段演练视频分别按多长时间整理？",
+      "expected_answer": "看片段详情；历史版1.0按30秒，现行演示版按60秒，无版本信息按30秒待确认。",
+      "should_refuse": false,
+      "expected_sources": [
+        "20-演练组织与复盘-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "20-演练组织与复盘-虚构.docx",
+          "block": 8,
+          "code": "XR20108"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR20108"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-20-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR20204 核对，发送画面时会不会把整段录像传出去？",
+      "expected_answer": "不会；主动启用云视觉后，只发送你二次确认的所选静帧，本地录像仍需手动下载。",
+      "should_refuse": false,
+      "expected_sources": [
+        "20-演练组织与复盘-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "20-演练组织与复盘-虚构.docx",
+          "block": 14,
+          "code": "XR20204"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR20204"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-20-04",
+      "category": "场景问答",
+      "question": "刚才那段录像没下载，复盘还能看原画面吗？",
+      "expected_answer": "若浏览器本地仍保留可回放；若已缺失，就用标注和静帧复盘，不能凭云视觉猜测过程。",
+      "should_refuse": false,
+      "expected_sources": [
+        "20-演练组织与复盘-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "20-演练组织与复盘-虚构.docx",
+          "block": 17,
+          "code": "XR20207"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR20207"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-20-05",
+      "category": "场景问答",
+      "question": "云视觉会自动传整段录像吗？",
+      "expected_answer": "不会，演示里只有主动启用后选中的静帧才会发送，录像默认保存在浏览器。",
+      "should_refuse": false,
+      "expected_sources": [
+        "20-演练组织与复盘-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "20-演练组织与复盘-虚构.docx",
+          "block": 23,
+          "code": "XR20303"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR20303"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-20-06",
+      "category": "场景问答",
+      "question": "摄像头预览出不来，应急用什么顶上？",
+      "expected_answer": "可改用工作台内置合成页面截图，展示任务卡、标注层和备注，并记录摄像头路径未完成。",
+      "should_refuse": false,
+      "expected_sources": [
+        "20-演练组织与复盘-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "20-演练组织与复盘-虚构.docx",
+          "block": 25,
+          "code": "XR20305"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR20305"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-20-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR20403 核对，老版本录像为啥只有半分钟？",
+      "expected_answer": "历史版1.0单段录像最长30秒，超出部分需分段或由测试员补述并标注缺口。",
+      "should_refuse": false,
+      "expected_sources": [
+        "20-演练组织与复盘-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "20-演练组织与复盘-虚构.docx",
+          "block": 33,
+          "code": "XR20403"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR20403"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-20-08",
+      "category": "场景问答",
+      "question": "录完的视频会自动存到电脑里吗？",
+      "expected_answer": "不会自动下载，录像先保存在浏览器，需逐段手动下载并核对可打开。",
+      "should_refuse": false,
+      "expected_sources": [
+        "20-演练组织与复盘-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "20-演练组织与复盘-虚构.docx",
+          "block": 35,
+          "code": "XR20405"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR20405"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-20-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，为什么录完只看到前面？ 其二，录的视频怎么没声音？",
+      "expected_answer": "要确认每段缩略图并分别下载，太短的尾段可用尾帧截图补足。 / 演示版录像默认无声，不能据此判断麦克风坏了；外部音轨需单独核验。",
+      "should_refuse": false,
+      "expected_sources": [
+        "20-演练组织与复盘-虚构.docx",
+        "09-规范问答与引用-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "20-演练组织与复盘-虚构.docx",
+          "block": 41,
+          "code": "XR20501"
+        },
+        {
+          "file": "09-规范问答与引用-虚构.docx",
+          "block": 43,
+          "code": "XR09503"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR20501"
+        ],
+        [
+          "XR09503"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-20-10",
+      "category": "无依据",
+      "question": "复盘会场的租赁押金是多少元？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-09-01",
+      "category": "场景问答",
+      "question": "那录的东西能存多少天呀？",
+      "expected_answer": "当前材料未规定正式留存期限；录像保存在浏览器，需手动下载。",
+      "should_refuse": false,
+      "expected_sources": [
+        "09-规范问答与引用-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "09-规范问答与引用-虚构.docx",
+          "block": 3,
+          "code": "XR09103"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR09103"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-09-02",
+      "category": "场景问答",
+      "question": "能不能拿真实名单在这儿比对找人？",
+      "expected_answer": "不能。演示只有虚构合成数据，无真实名单，也不做身份推断或跟踪。",
+      "should_refuse": false,
+      "expected_sources": [
+        "09-规范问答与引用-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "09-规范问答与引用-虚构.docx",
+          "block": 7,
+          "code": "XR09107"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR09107"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-09-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR09201 核对，这段录像现在最多能拍多久？",
+      "expected_answer": "现行演示版单段最长60秒，历史版1.0最长30秒；当前版本需看页面标签。",
+      "should_refuse": false,
+      "expected_sources": [
+        "09-规范问答与引用-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "09-规范问答与引用-虚构.docx",
+          "block": 11,
+          "code": "XR09201"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR09201"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-09-04",
+      "category": "场景问答",
+      "question": "刚才那张图我没点启用，它会自己发出去吗？",
+      "expected_answer": "不会。云视觉仅在主动启用后发送所选静帧，未确认前不发送。",
+      "should_refuse": false,
+      "expected_sources": [
+        "09-规范问答与引用-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "09-规范问答与引用-虚构.docx",
+          "block": 15,
+          "code": "XR09205"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR09205"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-09-05",
+      "category": "场景问答",
+      "question": "演示版录像最长多少秒？",
+      "expected_answer": "现行演示版单段最长60秒；历史版1.0为30秒。",
+      "should_refuse": false,
+      "expected_sources": [
+        "09-规范问答与引用-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "09-规范问答与引用-虚构.docx",
+          "block": 22,
+          "code": "XR09302"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR06302",
+          "XR08409",
+          "XR09101",
+          "XR09201",
+          "XR09302",
+          "XR09401",
+          "XR16104",
+          "XR20302"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-09-06",
+      "category": "场景问答",
+      "question": "老版本30秒后没录上怎么办？",
+      "expected_answer": "可补充现行演示版录屏，或用其他连续录像标明来源后说明。",
+      "should_refuse": false,
+      "expected_sources": [
+        "09-规范问答与引用-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "09-规范问答与引用-虚构.docx",
+          "block": 25,
+          "code": "XR09305"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR09305"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-09-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR09402 核对，云视觉会自动把整段录像传走吗？",
+      "expected_answer": "不会；仅主动启用后发送所选静帧，未选画面不进入发送队列。",
+      "should_refuse": false,
+      "expected_sources": [
+        "09-规范问答与引用-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "09-规范问答与引用-虚构.docx",
+          "block": 32,
+          "code": "XR09402"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR09402"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-09-08",
+      "category": "场景问答",
+      "question": "老版本一段能录多久？",
+      "expected_answer": "历史版1.0单段最长30秒，现行演示版单段最长60秒。",
+      "should_refuse": false,
+      "expected_sources": [
+        "09-规范问答与引用-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "09-规范问答与引用-虚构.docx",
+          "block": 36,
+          "code": "XR09406"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR09406"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-09-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，为什么31秒就断了？ 其二，两段都拍手的地方怎么有回音？",
+      "expected_answer": "现行演示版单段最长60秒，历史版1.0为30秒，31秒断应另查卡顿或重试。 / 重叠区保留一份拍手声，按时间码切开并加短淡变。",
+      "should_refuse": false,
+      "expected_sources": [
+        "09-规范问答与引用-虚构.docx",
+        "04-声音采集与同步-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "09-规范问答与引用-虚构.docx",
+          "block": 41,
+          "code": "XR09501"
+        },
+        {
+          "file": "04-声音采集与同步-虚构.docx",
+          "block": 46,
+          "code": "XR04506"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR09501"
+        ],
+        [
+          "XR04506"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-09-10",
+      "category": "无依据",
+      "question": "规范问答每次调用的固定结算单价是多少元？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    }
+  ]
+}

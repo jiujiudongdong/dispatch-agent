@@ -4,6 +4,12 @@
 
 ![现场工作台](docs/images/workbench.png)
 
+## 智能检索实验
+
+[运行说明与评测口径](retrieval-lab/agentic/README.md) · [原始验收结果](retrieval-lab/agentic/final-report.json) · [规范查阅技能](skills/reference-review/SKILL.md)
+
+独立实验包含 20 份合成文档、150 道开发题与 50 道原留出题。45 道可回答题的严格 Recall@5 从原问向量的 46.67% 提升至混合检索和重排后的 68.89%。二轮补检版本未进一步提升该指标，P95 从 903 ms 增至 1545 ms。克隆后打开 `retrieval-lab/agentic/二轮检索对照.html` 即可查看逐题证据和节点耗时，无需模型。
+
 ## 本地运行
 
 推荐 Python 3.12。在本仓库根目录执行，独立虚拟环境避免与其他项目同名模块冲突。

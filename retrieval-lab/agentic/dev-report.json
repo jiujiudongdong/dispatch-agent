@@ -1,0 +1,165 @@
+{
+  "frozen": {
+    "corpus.py": "59a4d038a76e553c06f4ec7c2b3c3df664d8cd2cd68d30b48b95781905146132",
+    "engine.py": "5e2b2a514c0bca9f946292067d6ddf9c2b8f7869d9030a1a31f664104fd89434",
+    "evaluation.py": "2b1a2ef9de2aa29042eec90ba0052188db4b2ce6cc162cba3c0d53bcd75fdfca",
+    "equivalents.json": "5a37c75c678c8540b5151a8b9f564abf90b40312a1d8e5e58da59b145f3e10ba",
+    "models/docs.npy": "cad917762fb28d8cb00100c8a4bd6b5fbd37c2ac0a36c791c772a8b283c0b46c",
+    "models/rerank.onnx": "6c2513767fb63d008a4377bef7a7a3555433d9436342bb53e35a3a72ffc52d4b",
+    "models/tokenizer.json": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626"
+  },
+  "dataset": "37d808efd60e164933a5ddf4ae4c6092d071ba2bfbf9b1fb9a9de18583e84c21",
+  "shared_questions": null,
+  "overall": {
+    "n": 150,
+    "positive": 135,
+    "negative": 15,
+    "equivalent_cases": 10,
+    "baseline": {
+      "recall": 0.4296,
+      "complete": 0.4148,
+      "mrr": 0.3478
+    },
+    "fusion": {
+      "recall": 0.6741,
+      "complete": 0.6444,
+      "mrr": 0.5942
+    },
+    "strict": {
+      "recall": 0.7185,
+      "complete": 0.6815,
+      "mrr": 0.6511
+    },
+    "equivalent": {
+      "recall": 0.7778,
+      "complete": 0.7407,
+      "mrr": 0.7023
+    },
+    "usable": {
+      "recall": 0.7667,
+      "complete": 0.7333,
+      "mrr": 0.6912
+    },
+    "abstained_negatives": 15,
+    "abstained_positives": 5,
+    "supplements": 33,
+    "p95_ms": 921.71
+  },
+  "categories": {
+    "场景问答": {
+      "n": 90,
+      "positive": 90,
+      "negative": 0,
+      "equivalent_cases": 10,
+      "baseline": {
+        "recall": 0.5111,
+        "complete": 0.5111,
+        "mrr": 0.4143
+      },
+      "fusion": {
+        "recall": 0.6111,
+        "complete": 0.6111,
+        "mrr": 0.4839
+      },
+      "strict": {
+        "recall": 0.6667,
+        "complete": 0.6667,
+        "mrr": 0.5563
+      },
+      "equivalent": {
+        "recall": 0.7556,
+        "complete": 0.7556,
+        "mrr": 0.6331
+      },
+      "usable": {
+        "recall": 0.7444,
+        "complete": 0.7444,
+        "mrr": 0.622
+      },
+      "abstained_negatives": 0,
+      "abstained_positives": 4,
+      "supplements": 13,
+      "p95_ms": 858.64
+    },
+    "无依据": {
+      "n": 15,
+      "positive": 0,
+      "negative": 15,
+      "equivalent_cases": 0,
+      "abstained_negatives": 15,
+      "abstained_positives": 0,
+      "supplements": 15,
+      "p95_ms": 943.47
+    },
+    "编号定位": {
+      "n": 30,
+      "positive": 30,
+      "negative": 0,
+      "equivalent_cases": 0,
+      "baseline": {
+        "recall": 0.3333,
+        "complete": 0.3333,
+        "mrr": 0.2389
+      },
+      "fusion": {
+        "recall": 1.0,
+        "complete": 1,
+        "mrr": 1.0
+      },
+      "strict": {
+        "recall": 1.0,
+        "complete": 1,
+        "mrr": 1.0
+      },
+      "equivalent": {
+        "recall": 1.0,
+        "complete": 1,
+        "mrr": 1.0
+      },
+      "usable": {
+        "recall": 1.0,
+        "complete": 1,
+        "mrr": 1.0
+      },
+      "abstained_negatives": 0,
+      "abstained_positives": 0,
+      "supplements": 0,
+      "p95_ms": 548.66
+    },
+    "跨文件": {
+      "n": 15,
+      "positive": 15,
+      "negative": 0,
+      "equivalent_cases": 0,
+      "baseline": {
+        "recall": 0.1333,
+        "complete": 0,
+        "mrr": 0.1667
+      },
+      "fusion": {
+        "recall": 0.4,
+        "complete": 0.1333,
+        "mrr": 0.4444
+      },
+      "strict": {
+        "recall": 0.4667,
+        "complete": 0.1333,
+        "mrr": 0.5222
+      },
+      "equivalent": {
+        "recall": 0.4667,
+        "complete": 0.1333,
+        "mrr": 0.5222
+      },
+      "usable": {
+        "recall": 0.4333,
+        "complete": 0.1333,
+        "mrr": 0.4889
+      },
+      "abstained_negatives": 0,
+      "abstained_positives": 1,
+      "supplements": 5,
+      "p95_ms": 1269.42
+    }
+  }
+}

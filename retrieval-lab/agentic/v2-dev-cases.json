@@ -1,0 +1,3327 @@
+{
+  "cases": [
+    {
+      "case_id": "lab-01-01",
+      "category": "场景问答",
+      "question": "刚才手滑点了拒绝，怎么把摄像头弄回来？",
+      "expected_answer": "点地址栏左侧权限控件，把相机从阻止改成允许，再回页面重试启动。",
+      "should_refuse": false,
+      "expected_sources": [
+        "01-相机授权与启动-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "01-相机授权与启动-虚构.docx",
+          "block": 3,
+          "code": "XR01103"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR01103"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-01-02",
+      "category": "场景问答",
+      "question": "换了外接模拟镜头后画面没变，要在哪里切？",
+      "expected_answer": "在工作台“相机来源”下拉框选择外接模拟设备，再按提示授权即可。",
+      "should_refuse": false,
+      "expected_sources": [
+        "01-相机授权与启动-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "01-相机授权与启动-虚构.docx",
+          "block": 5,
+          "code": "XR01105"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR01105"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-01-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR01203 核对，摄像头断开后列表里没有画面怎么办？",
+      "expected_answer": "先停止录制，重插演示适配器并重新枚举，选择“演示前摄”；仍为空就重启原型预览会话。",
+      "should_refuse": false,
+      "expected_sources": [
+        "01-相机授权与启动-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "01-相机授权与启动-虚构.docx",
+          "block": 13,
+          "code": "XR01203"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR01203"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-01-04",
+      "category": "场景问答",
+      "question": "两个窗口都要试相机，怎么切到第二个？",
+      "expected_answer": "在第一个窗口选“释放相机并保留草稿”，再到第二个窗口点“申请接管”，看到样例画面即可。",
+      "should_refuse": false,
+      "expected_sources": [
+        "01-相机授权与启动-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "01-相机授权与启动-虚构.docx",
+          "block": 15,
+          "code": "XR01205"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR01205"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-01-05",
+      "category": "场景问答",
+      "question": "前置镜头看字反了，点哪里能让预览里的字正过来？",
+      "expected_answer": "点“镜像预览”开关；开启后预览文字会更接近正常阅读，先确认当前是前置相机。",
+      "should_refuse": false,
+      "expected_sources": [
+        "01-相机授权与启动-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "01-相机授权与启动-虚构.docx",
+          "block": 23,
+          "code": "XR01303"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR01303"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-01-06",
+      "category": "场景问答",
+      "question": "屋里光很暗，前置预览看不清卡片，演示里能怎么处理？",
+      "expected_answer": "可开启“补光模拟”改善预览；它不承诺录像增亮，也不会自动发送画面。",
+      "should_refuse": false,
+      "expected_sources": [
+        "01-相机授权与启动-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "01-相机授权与启动-虚构.docx",
+          "block": 25,
+          "code": "XR01305"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR01305"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-01-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR01404 核对，录到一半摄像头掉了，能不能直接接着录？",
+      "expected_answer": "不能自动续录；先结束并保存旧段，再选合成图片重新开始新片段。",
+      "should_refuse": false,
+      "expected_sources": [
+        "01-相机授权与启动-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "01-相机授权与启动-虚构.docx",
+          "block": 34,
+          "code": "XR01404"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR01404"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-01-08",
+      "category": "场景问答",
+      "question": "换了接口后画面黑了要怎么办？",
+      "expected_answer": "重新授予相机权限，回到启动页应用并启动，再录短片段验证。",
+      "should_refuse": false,
+      "expected_sources": [
+        "01-相机授权与启动-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "01-相机授权与启动-虚构.docx",
+          "block": 36,
+          "code": "XR01406"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR01406"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-01-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，为什么回放一点声音都没有？ 其二，开了云视觉会不会把连拍都发出去？",
+      "expected_answer": "默认无声；在录制设置手动勾选音频并重新授权麦克风，新录像才有音轨。 / 不会自动连发；只发送你主动勾选并确认的那张，队列多张时先清空。",
+      "should_refuse": false,
+      "expected_sources": [
+        "01-相机授权与启动-虚构.docx",
+        "02-静帧拍摄与质量-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "01-相机授权与启动-虚构.docx",
+          "block": 43,
+          "code": "XR01503"
+        },
+        {
+          "file": "02-静帧拍摄与质量-虚构.docx",
+          "block": 44,
+          "code": "XR02504"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR01503"
+        ],
+        [
+          "XR02504"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-01-10",
+      "category": "无依据",
+      "question": "演示摄像头采购合同规定的免费保修期是几个月？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-02-01",
+      "category": "场景问答",
+      "question": "任务卡上的白花花反光挡住字怎么办？",
+      "expected_answer": "关灯、倾斜卡片或转偏振滤镜，让反光离开文字，关键字看清后再拍。",
+      "should_refuse": false,
+      "expected_sources": [
+        "02-静帧拍摄与质量-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "02-静帧拍摄与质量-虚构.docx",
+          "block": 3,
+          "code": "XR02103"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR02103"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-02-02",
+      "category": "场景问答",
+      "question": "暗光里拍出来全是噪点看不清线怎么办？",
+      "expected_answer": "靠近并锁定文字处曝光，加柔光、缩小取景范围，确认清晰后再拍。",
+      "should_refuse": false,
+      "expected_sources": [
+        "02-静帧拍摄与质量-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "02-静帧拍摄与质量-虚构.docx",
+          "block": 5,
+          "code": "XR02105"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR02105"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-02-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR02202 核对，近的字清楚、后面虚掉，该怎么拍？",
+      "expected_answer": "把取景框对准近处铭牌，长按两秒锁焦，微调至文字清晰再拍；移近后模糊就重新锁焦。",
+      "should_refuse": false,
+      "expected_sources": [
+        "02-静帧拍摄与质量-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "02-静帧拍摄与质量-虚构.docx",
+          "block": 12,
+          "code": "XR02202"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR02202"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-02-04",
+      "category": "场景问答",
+      "question": "箱子一直动，怎么拍才不糊？",
+      "expected_answer": "先对轨道中段静止挡板锁焦，等慢速纸箱进入对焦框再拍；被闪光挡住就等下一循环。",
+      "should_refuse": false,
+      "expected_sources": [
+        "02-静帧拍摄与质量-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "02-静帧拍摄与质量-虚构.docx",
+          "block": 16,
+          "code": "XR02206"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR02206"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-02-05",
+      "category": "场景问答",
+      "question": "拍出来的图是倒着的怎么调？",
+      "expected_answer": "打开方向面板逐次旋转，每次转90度，转到文字正向可读后确认即可。",
+      "should_refuse": false,
+      "expected_sources": [
+        "02-静帧拍摄与质量-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "02-静帧拍摄与质量-虚构.docx",
+          "block": 22,
+          "code": "XR02302"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR02302"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-02-06",
+      "category": "场景问答",
+      "question": "正方形裁切后还能改成自由框吗？",
+      "expected_answer": "能，在裁切面板切换为自由裁切，重新拖动边框并应用即可。",
+      "should_refuse": false,
+      "expected_sources": [
+        "02-静帧拍摄与质量-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "02-静帧拍摄与质量-虚构.docx",
+          "block": 24,
+          "code": "XR02304"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR02304"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-02-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR02403 核对，老版本三十秒的片段能截帧吗",
+      "expected_answer": "能。历史版1.0支持30秒内片段截取静帧，超出时长的片段不能作为完整样本。",
+      "should_refuse": false,
+      "expected_sources": [
+        "02-静帧拍摄与质量-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "02-静帧拍摄与质量-虚构.docx",
+          "block": 33,
+          "code": "XR02403"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR02403"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-02-08",
+      "category": "场景问答",
+      "question": "断网时刚复制的临时地址还能用吗",
+      "expected_answer": "断网时不能依赖临时地址打开；已缓存静帧可从拍摄保存列表手动下载，恢复网络后再刷新核验。",
+      "should_refuse": false,
+      "expected_sources": [
+        "02-静帧拍摄与质量-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "02-静帧拍摄与质量-虚构.docx",
+          "block": 35,
+          "code": "XR02405"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR02405"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-02-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，回放没声音是不是坏了？ 其二，我录的那段为啥不在共享文件夹里？",
+      "expected_answer": "不是，演示版默认无声；画面有静音样本标记即可，需另用带音轨样本测旁白通道。 / 录像只先存在浏览器，要选中片段手动下载；若清理过站点数据，需从演练备份包导入。",
+      "should_refuse": false,
+      "expected_sources": [
+        "02-静帧拍摄与质量-虚构.docx",
+        "03-录像片段管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "02-静帧拍摄与质量-虚构.docx",
+          "block": 42,
+          "code": "XR02502"
+        },
+        {
+          "file": "03-录像片段管理-虚构.docx",
+          "block": 45,
+          "code": "XR03505"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR02502"
+        ],
+        [
+          "XR03505"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-02-10",
+      "category": "无依据",
+      "question": "合成静帧照片的商用印刷授权费每张多少元？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-03-01",
+      "category": "场景问答",
+      "question": "录到一半想结束怎么操作，结束后看哪里？",
+      "expected_answer": "点浮窗方形停止键，角标消失，片段卡片显示实际约18秒，可在浏览器预览。",
+      "should_refuse": false,
+      "expected_sources": [
+        "03-录像片段管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "03-录像片段管理-虚构.docx",
+          "block": 3,
+          "code": "XR03103"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR03103"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-03-02",
+      "category": "场景问答",
+      "question": "老版本原型录到多少秒会自己停？",
+      "expected_answer": "历史版1.0模拟环境约30秒自动停止，片段按原时长显示，不会变成60秒。",
+      "should_refuse": false,
+      "expected_sources": [
+        "03-录像片段管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "03-录像片段管理-虚构.docx",
+          "block": 5,
+          "code": "XR03105"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR03105",
+          "XR04209",
+          "XR08409",
+          "XR09302",
+          "XR11206",
+          "XR14404",
+          "XR17107",
+          "XR17206"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-03-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR03201 核对，蓝牙断了刚才录的还在吗，会不会被覆盖？",
+      "expected_answer": "已保留42秒无声原段；重连后选新建续段，不会覆盖。",
+      "should_refuse": false,
+      "expected_sources": [
+        "03-录像片段管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "03-录像片段管理-虚构.docx",
+          "block": 11,
+          "code": "XR03201"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR03201"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-03-04",
+      "category": "场景问答",
+      "question": "旧版30秒的录像打开后会被补成60秒吗？",
+      "expected_answer": "不会，仍显示30秒并可播放下载；异常超长样本会提示，不自动裁剪。",
+      "should_refuse": false,
+      "expected_sources": [
+        "03-录像片段管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "03-录像片段管理-虚构.docx",
+          "block": 15,
+          "code": "XR03205"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR03205"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-03-05",
+      "category": "场景问答",
+      "question": "这段录像怎么没声音？",
+      "expected_answer": "现行演示版片段默认无声；请确认打开的是已下载浏览器样本，而非外部导入素材。",
+      "should_refuse": false,
+      "expected_sources": [
+        "03-录像片段管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "03-录像片段管理-虚构.docx",
+          "block": 23,
+          "code": "XR03303"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR03303"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-03-06",
+      "category": "场景问答",
+      "question": "发了云视觉图片，视频会自动下载吗？",
+      "expected_answer": "不会。云视觉仅发送主动选择的静帧，录像需回到录像列表手动下载。",
+      "should_refuse": false,
+      "expected_sources": [
+        "03-录像片段管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "03-录像片段管理-虚构.docx",
+          "block": 25,
+          "code": "XR03305"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR03305"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-03-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR03403 核对，这文件后缀是MP4，为什么还是放不出来？",
+      "expected_answer": "因为MP4只是容器，里面的视频编码不被演示浏览器支持，需转码并标记待替换。",
+      "should_refuse": false,
+      "expected_sources": [
+        "03-录像片段管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "03-录像片段管理-虚构.docx",
+          "block": 33,
+          "code": "XR03403"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR03403"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-03-08",
+      "category": "场景问答",
+      "question": "本来就没声音的录像该怎么标？",
+      "expected_answer": "查看音轨详情确认是默认无声后，撤销音频故障，改标“原生无声”。",
+      "should_refuse": false,
+      "expected_sources": [
+        "03-录像片段管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "03-录像片段管理-虚构.docx",
+          "block": 35,
+          "code": "XR03405"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR03405"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-03-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，刚才拖错的日落段怎么确认属于哪一卷？ 其二，为啥旧版传不上31秒的录像？",
+      "expected_answer": "看第12秒旁白标记和所属卷标签，错放的片段可改回原卷，不必删除。 / 历史版1.0限30秒；切现行演示版重录，或截取前30秒并注明。",
+      "should_refuse": false,
+      "expected_sources": [
+        "03-录像片段管理-虚构.docx",
+        "05-文字识别复核-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "03-录像片段管理-虚构.docx",
+          "block": 41,
+          "code": "XR03501"
+        },
+        {
+          "file": "05-文字识别复核-虚构.docx",
+          "block": 44,
+          "code": "XR05504"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR03501"
+        ],
+        [
+          "XR05504"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-03-10",
+      "category": "无依据",
+      "question": "录像下载文件必须按本市正式制度保留多少年？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-05-01",
+      "category": "场景问答",
+      "question": "标签倒了怎么弄正",
+      "expected_answer": "点旋转180度，重新框选标签，确认预览字行可正向阅读。",
+      "should_refuse": false,
+      "expected_sources": [
+        "05-文字识别复核-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "05-文字识别复核-虚构.docx",
+          "block": 2,
+          "code": "XR05102"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR05102"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-05-02",
+      "category": "场景问答",
+      "question": "面单横着放，识别前要转多少",
+      "expected_answer": "顺时针转90度，框全信息块并检查无裁切后再识别。",
+      "should_refuse": false,
+      "expected_sources": [
+        "05-文字识别复核-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "05-文字识别复核-虚构.docx",
+          "block": 6,
+          "code": "XR05106"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR05106"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-05-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR05205 核对，这段里的三个竖线字符最后改成什么了？",
+      "expected_answer": "按清晰帧依次改为大写I、小写l和数字1，保存为Il1；看不清的字符可标记不可确认。",
+      "should_refuse": false,
+      "expected_sources": [
+        "05-文字识别复核-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "05-文字识别复核-虚构.docx",
+          "block": 15,
+          "code": "XR05205"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR05205"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-05-04",
+      "category": "场景问答",
+      "question": "箭头被识别成大于号时怎么改？",
+      "expected_answer": "放大确认后，在字符编辑面板把大于号替换为右箭头并保存；找不到完整帧可保留疑问。",
+      "should_refuse": false,
+      "expected_sources": [
+        "05-文字识别复核-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "05-文字识别复核-虚构.docx",
+          "block": 18,
+          "code": "XR05208"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR05208"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-05-05",
+      "category": "场景问答",
+      "question": "这个三行字被拆成三条，怎么弄到同一条里？",
+      "expected_answer": "勾选同一标签的三行，点“合并读数”，确认后即生成一条记录。",
+      "should_refuse": false,
+      "expected_sources": [
+        "05-文字识别复核-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "05-文字识别复核-虚构.docx",
+          "block": 22,
+          "code": "XR05302"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR05302"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-05-06",
+      "category": "场景问答",
+      "question": "录像里反光看不清且没有候选，能怎么处理？",
+      "expected_answer": "暂停选较清晰静帧，调整识别框后本地重试；仍不行可手动备注。",
+      "should_refuse": false,
+      "expected_sources": [
+        "05-文字识别复核-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "05-文字识别复核-虚构.docx",
+          "block": 24,
+          "code": "XR05304"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR05304"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-05-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR05401 核对，这个“二次”要直接改成“两次”吗？",
+      "expected_answer": "先放大原图逐字核对，确认后手动改正并标记已比对；看不清就标需补拍。",
+      "should_refuse": false,
+      "expected_sources": [
+        "05-文字识别复核-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "05-文字识别复核-虚构.docx",
+          "block": 31,
+          "code": "XR05401"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR05401"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-05-08",
+      "category": "场景问答",
+      "question": "反光那张对不准能先跳过吗？",
+      "expected_answer": "可以移出本批并保留待处理，其他三张仍可继续复核和导出。",
+      "should_refuse": false,
+      "expected_sources": [
+        "05-文字识别复核-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "05-文字识别复核-虚构.docx",
+          "block": 35,
+          "code": "XR05405"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR05405"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-05-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，这个换行的标题怎么被拆成批注了？ 其二，旧版本来能录一分钟吗？",
+      "expected_answer": "框选标题后选“合并换行”，即可连成一句，批注计数归零。 / 不能，历史版1.0单段最长30秒；一分钟是当前演示版上限。",
+      "should_refuse": false,
+      "expected_sources": [
+        "05-文字识别复核-虚构.docx",
+        "06-合成名单与授权核验-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "05-文字识别复核-虚构.docx",
+          "block": 42,
+          "code": "XR05502"
+        },
+        {
+          "file": "06-合成名单与授权核验-虚构.docx",
+          "block": 46,
+          "code": "XR06506"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR05502"
+        ],
+        [
+          "XR06506"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-05-10",
+      "category": "无依据",
+      "question": "文字识别供应商合同中承诺的最低准确率是多少？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-06-01",
+      "category": "场景问答",
+      "question": "断网时还能打开本地样例名单吗？",
+      "expected_answer": "可以，选择本地合成样例库即可离线演示，切回其他来源需重新确认。",
+      "should_refuse": false,
+      "expected_sources": [
+        "06-合成名单与授权核验-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "06-合成名单与授权核验-虚构.docx",
+          "block": 1,
+          "code": "XR06101"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR06101"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-06-02",
+      "category": "场景问答",
+      "question": "版本到期后还能不能做授权核验演示？",
+      "expected_answer": "不能，到期版本只能只读检索，结果标为历史版本，授权核验按钮不可用。",
+      "should_refuse": false,
+      "expected_sources": [
+        "06-合成名单与授权核验-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "06-合成名单与授权核验-虚构.docx",
+          "block": 4,
+          "code": "XR06104"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR06104"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-06-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR06201 核对，粘进去的编号前后有空格，还能匹配吗？",
+      "expected_answer": "可以。启用空格归一化并确认格式提示后，可命中合成样本，取消则保留原输入。",
+      "should_refuse": false,
+      "expected_sources": [
+        "06-合成名单与授权核验-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "06-合成名单与授权核验-虚构.docx",
+          "block": 11,
+          "code": "XR06201"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR06201"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-06-04",
+      "category": "场景问答",
+      "question": "小写a和大写A为什么结果不一样？",
+      "expected_answer": "因为当前开启了尾缀区分大小写；改成与样本一致的大写A后可精确命中。",
+      "should_refuse": false,
+      "expected_sources": [
+        "06-合成名单与授权核验-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "06-合成名单与授权核验-虚构.docx",
+          "block": 14,
+          "code": "XR06204"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR06204"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-06-05",
+      "category": "场景问答",
+      "question": "现在这个版本最多能录多久？",
+      "expected_answer": "现行演示版单段最长60秒，历史版1.0为30秒。",
+      "should_refuse": false,
+      "expected_sources": [
+        "06-合成名单与授权核验-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "06-合成名单与授权核验-虚构.docx",
+          "block": 22,
+          "code": "XR06302"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR06302",
+          "XR08409",
+          "XR09101",
+          "XR09201",
+          "XR09302",
+          "XR09401",
+          "XR16104",
+          "XR20302"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-06-06",
+      "category": "场景问答",
+      "question": "录完的视频会自动存到本地吗？",
+      "expected_answer": "不会自动下载，拍摄保存在浏览器，需要手动下载。",
+      "should_refuse": false,
+      "expected_sources": [
+        "06-合成名单与授权核验-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "06-合成名单与授权核验-虚构.docx",
+          "block": 24,
+          "code": "XR06304"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR06304"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-06-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR06403 核对，这三个头像很像，我能直接选最高分吗？",
+      "expected_answer": "不能。候选接近时应标为歧义，比对特征后可选择均不确认并转人工复核。",
+      "should_refuse": false,
+      "expected_sources": [
+        "06-合成名单与授权核验-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "06-合成名单与授权核验-虚构.docx",
+          "block": 33,
+          "code": "XR06403"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR06403"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-06-08",
+      "category": "场景问答",
+      "question": "1.0版本能直接上传45秒录像吗？",
+      "expected_answer": "不能。历史版1.0单段最长30秒，应先裁剪关键片段，或在现行版新建任务。",
+      "should_refuse": false,
+      "expected_sources": [
+        "06-合成名单与授权核验-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "06-合成名单与授权核验-虚构.docx",
+          "block": 35,
+          "code": "XR06405"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR06405"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-06-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，刚才拍的图怎么不在电脑文件夹里？ 其二，旧版为什么放不了完整录像？",
+      "expected_answer": "它先存在浏览器内，需手动下载；未下载且清理站点数据后不能找回。 / 历史版1.0单段最长30秒，可预览截取前30秒，原文件不被改动。",
+      "should_refuse": false,
+      "expected_sources": [
+        "06-合成名单与授权核验-虚构.docx",
+        "11-数据使用与隐私-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "06-合成名单与授权核验-虚构.docx",
+          "block": 44,
+          "code": "XR06504"
+        },
+        {
+          "file": "11-数据使用与隐私-虚构.docx",
+          "block": 46,
+          "code": "XR11506"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR06504"
+        ],
+        [
+          "XR11506"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-06-10",
+      "category": "无依据",
+      "question": "演示名单接入真实系统的审批单位全称是什么？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-11-01",
+      "category": "场景问答",
+      "question": "旧版本录像能录多久？",
+      "expected_answer": "历史版1.0单段录像上限30秒，超长片段应放入待复核。",
+      "should_refuse": false,
+      "expected_sources": [
+        "11-数据使用与隐私-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "11-数据使用与隐私-虚构.docx",
+          "block": 1,
+          "code": "XR11101"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR03105",
+          "XR04209",
+          "XR08409",
+          "XR09302",
+          "XR11101",
+          "XR11206",
+          "XR14404",
+          "XR17107",
+          "XR17206"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-11-02",
+      "category": "场景问答",
+      "question": "怎么保证只发我选的那张图？",
+      "expected_answer": "主动启用云视觉后，仅所选静帧进入待发送清单，未选画面不发送。",
+      "should_refuse": false,
+      "expected_sources": [
+        "11-数据使用与隐私-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "11-数据使用与隐私-虚构.docx",
+          "block": 4,
+          "code": "XR11104"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR11104"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-11-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR11206 核对，老版本最多能录多久？",
+      "expected_answer": "历史版1.0单段最长30秒，不会按现行60秒延长，需切换样本验证。",
+      "should_refuse": false,
+      "expected_sources": [
+        "11-数据使用与隐私-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "11-数据使用与隐私-虚构.docx",
+          "block": 16,
+          "code": "XR11206"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR11206"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-11-04",
+      "category": "场景问答",
+      "question": "录像没声音正常吗，能补录吗？",
+      "expected_answer": "正常，演示版默认无声；可下载后在配音轨道添加旁白，原片不会被修改。",
+      "should_refuse": false,
+      "expected_sources": [
+        "11-数据使用与隐私-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "11-数据使用与隐私-虚构.docx",
+          "block": 18,
+          "code": "XR11208"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR11208"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-11-05",
+      "category": "场景问答",
+      "question": "如果我用旧版录操作，一段能录多久？",
+      "expected_answer": "历史版1.0单段最长30秒；现行演示版最长60秒，最高720p，默认无声。",
+      "should_refuse": false,
+      "expected_sources": [
+        "11-数据使用与隐私-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "11-数据使用与隐私-虚构.docx",
+          "block": 24,
+          "code": "XR11304"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR03105",
+          "XR04209",
+          "XR08409",
+          "XR09302",
+          "XR11206",
+          "XR11304",
+          "XR14404",
+          "XR17107",
+          "XR17206"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-11-06",
+      "category": "场景问答",
+      "question": "结果里有个像真人的名字，我能直接当测试数据截图吗？",
+      "expected_answer": "不能。先核对虚构样本来源并加合成演示角标；来源不明就不截图，切换隔离演示资料夹。",
+      "should_refuse": false,
+      "expected_sources": [
+        "11-数据使用与隐私-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "11-数据使用与隐私-虚构.docx",
+          "block": 28,
+          "code": "XR11308"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR11308"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-11-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR11403 核对，刚发错的那张静帧还能撤回来吗？",
+      "expected_answer": "未完成读取时可撤销并清缓存；若已读取，需记录批次号，在清查中标为待覆盖。",
+      "should_refuse": false,
+      "expected_sources": [
+        "11-数据使用与隐私-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "11-数据使用与隐私-虚构.docx",
+          "block": 33,
+          "code": "XR11403"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR11403"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-11-08",
+      "category": "场景问答",
+      "question": "录像删了为啥封面小图还在？",
+      "expected_answer": "那是缩略图缓存，可在本地示例数据与缓存中清理；仍显示就关闭预览页重开。",
+      "should_refuse": false,
+      "expected_sources": [
+        "11-数据使用与隐私-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "11-数据使用与隐私-虚构.docx",
+          "block": 36,
+          "code": "XR11406"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR11406"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-11-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，刚才到底发了哪张图？ 其二，为啥搜成功会跑出失败的例子？",
+      "expected_answer": "只发了台灯旁便签静帧，书架那张保留本地，断网时均不发送。 / 近义词把反例排进来了，改用精确短语并检查原文高亮，重建索引后分组。",
+      "should_refuse": false,
+      "expected_sources": [
+        "11-数据使用与隐私-虚构.docx",
+        "08-文档导入与索引-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "11-数据使用与隐私-虚构.docx",
+          "block": 41,
+          "code": "XR11501"
+        },
+        {
+          "file": "08-文档导入与索引-虚构.docx",
+          "block": 45,
+          "code": "XR08505"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR11501"
+        ],
+        [
+          "XR08505"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-11-10",
+      "category": "无依据",
+      "question": "合成数据对外授权的合同签约日期是哪天？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-08-01",
+      "category": "场景问答",
+      "question": "搜索结果里两个页码分别是什么？",
+      "expected_answer": "会同时显示PDF物理页码和映射后的正文页码；无页码插页保留物理页定位。",
+      "should_refuse": false,
+      "expected_sources": [
+        "08-文档导入与索引-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "08-文档导入与索引-虚构.docx",
+          "block": 3,
+          "code": "XR08103"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR08103"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-08-02",
+      "category": "场景问答",
+      "question": "那页扫出来的证书会自动传到云视觉吗？",
+      "expected_answer": "不会，只有主动启用云视觉并发送所选静帧才会处理；否则仅建立页码占位。",
+      "should_refuse": false,
+      "expected_sources": [
+        "08-文档导入与索引-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "08-文档导入与索引-虚构.docx",
+          "block": 5,
+          "code": "XR08105"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR08105"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-08-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR08205 核对，跨页的同一张表怎么让它连起来找？",
+      "expected_answer": "开启跨页表格合并视图；被段落隔开时框选前后表格，按同列结构关联即可。",
+      "should_refuse": false,
+      "expected_sources": [
+        "08-文档导入与索引-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "08-文档导入与索引-虚构.docx",
+          "block": 15,
+          "code": "XR08205"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR08205"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-08-04",
+      "category": "场景问答",
+      "question": "刷新后解析一半的文档还能接着弄吗？",
+      "expected_answer": "可在本地暂存任务中选择该文档继续解析；暂存被清除则要重新选择本地文件。",
+      "should_refuse": false,
+      "expected_sources": [
+        "08-文档导入与索引-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "08-文档导入与索引-虚构.docx",
+          "block": 18,
+          "code": "XR08208"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR08208"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-08-05",
+      "category": "场景问答",
+      "question": "传了两个同名文件，怎么知道哪个是新的？",
+      "expected_answer": "看列表里的导入时间和原名（1）标注，打开正文核对，再给新文件加标签。",
+      "should_refuse": false,
+      "expected_sources": [
+        "08-文档导入与索引-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "08-文档导入与索引-虚构.docx",
+          "block": 22,
+          "code": "XR08302"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR08302"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-08-06",
+      "category": "场景问答",
+      "question": "有个文件传不上去，会连累别的资料吗？",
+      "expected_answer": "不会，不支持的文件会单独失败，其他可识别文档仍正常生成快照和索引。",
+      "should_refuse": false,
+      "expected_sources": [
+        "08-文档导入与索引-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "08-文档导入与索引-虚构.docx",
+          "block": 25,
+          "code": "XR08305"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR08305"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-08-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR08403 核对，怎么知道搜索到的借用须知是不是当前有效版？",
+      "expected_answer": "看结果卡片的有效标识和版本号，打开旧版会显示历史版角标。",
+      "should_refuse": false,
+      "expected_sources": [
+        "08-文档导入与索引-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "08-文档导入与索引-虚构.docx",
+          "block": 33,
+          "code": "XR08403"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR08403"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-08-08",
+      "category": "场景问答",
+      "question": "两份操作清单名字一样，怎么确定哪份能用于检索？",
+      "expected_answer": "先看来源标签和差异对比，把较新稿设为主文档，另一份留作附件。",
+      "should_refuse": false,
+      "expected_sources": [
+        "08-文档导入与索引-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "08-文档导入与索引-虚构.docx",
+          "block": 35,
+          "code": "XR08405"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR08405"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-08-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，以前30秒那段咋没了？ 其二，为什么历史模式录了55秒，文件却只有30秒？",
+      "expected_answer": "被新版60秒说明折叠，展开版本筛选或重导时勾选保留历史口径即可。 / 历史版1.0单段上限为30秒，到达上限应自动分段，不是断网丢帧。",
+      "should_refuse": false,
+      "expected_sources": [
+        "08-文档导入与索引-虚构.docx",
+        "07-离线与网络中断-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "08-文档导入与索引-虚构.docx",
+          "block": 42,
+          "code": "XR08502"
+        },
+        {
+          "file": "07-离线与网络中断-虚构.docx",
+          "block": 44,
+          "code": "XR07504"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR08502"
+        ],
+        [
+          "XR07504"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-08-10",
+      "category": "无依据",
+      "question": "文档导入服务的年度维保合同编号是什么？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-07-01",
+      "category": "场景问答",
+      "question": "断网时录的视频还会在浏览器里吗？",
+      "expected_answer": "会继续录到60秒并保存在浏览器拍摄箱，但需手动下载，关闭页面前要确认。",
+      "should_refuse": false,
+      "expected_sources": [
+        "07-离线与网络中断-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "07-离线与网络中断-虚构.docx",
+          "block": 2,
+          "code": "XR07102"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR07102"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-07-02",
+      "category": "场景问答",
+      "question": "断网前已经同意云视觉，恢复后会自动发图吗？",
+      "expected_answer": "不会，恢复后要重新框选静帧并再次确认发送，旧图不会自动上传。",
+      "should_refuse": false,
+      "expected_sources": [
+        "07-离线与网络中断-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "07-离线与网络中断-虚构.docx",
+          "block": 5,
+          "code": "XR07105"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR07105"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-07-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR07205 核对，断网时说的词被听错了怎么办？",
+      "expected_answer": "点候选词替换错词，或改用键盘重新输入后再搜索。",
+      "should_refuse": false,
+      "expected_sources": [
+        "07-离线与网络中断-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "07-离线与网络中断-虚构.docx",
+          "block": 15,
+          "code": "XR07205"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR07205"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-07-04",
+      "category": "场景问答",
+      "question": "怎么让搜索结果别带出旧版和草稿？",
+      "expected_answer": "在关键词后加空格和“-旧版 -草稿”，并限定本机文件。",
+      "should_refuse": false,
+      "expected_sources": [
+        "07-离线与网络中断-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "07-离线与网络中断-虚构.docx",
+          "block": 18,
+          "code": "XR07208"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR07208"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-07-05",
+      "category": "场景问答",
+      "question": "刚才连点两次会不会生成两张单？",
+      "expected_answer": "不会，选合并为一次请求后列表只新增一条，差异字段可先比对。",
+      "should_refuse": false,
+      "expected_sources": [
+        "07-离线与网络中断-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "07-离线与网络中断-虚构.docx",
+          "block": 21,
+          "code": "XR07301"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR07301"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-07-06",
+      "category": "场景问答",
+      "question": "断网时改了两回备注，恢复后用哪回？",
+      "expected_answer": "打开待同步变更，按时间选择最后编辑的备注，再重提。",
+      "should_refuse": false,
+      "expected_sources": [
+        "07-离线与网络中断-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "07-离线与网络中断-虚构.docx",
+          "block": 25,
+          "code": "XR07305"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR07305"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-07-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR07402 核对，卡在超时的那张图还会把别的画面也发出去吗",
+      "expected_answer": "不会，只重试你选中的静帧；超时后可取消并本地保存，其他画面不会上传。",
+      "should_refuse": false,
+      "expected_sources": [
+        "07-离线与网络中断-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "07-离线与网络中断-虚构.docx",
+          "block": 32,
+          "code": "XR07402"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR07402"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-07-08",
+      "category": "场景问答",
+      "question": "转圈的时候我连点保存，最后会多出好几条吗",
+      "expected_answer": "应等状态提示或取消等待；若产生重复草稿，只保留最新一条并删除其余重复项。",
+      "should_refuse": false,
+      "expected_sources": [
+        "07-离线与网络中断-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "07-离线与网络中断-虚构.docx",
+          "block": 34,
+          "code": "XR07404"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR07404"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-07-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，刚才断网时我选的那张图，恢复后到底发了几遍？ 其二，刚才录的视频关了页面去哪了？",
+      "expected_answer": "同一静帧只应发送一次；若已取消选择，恢复后不会自动重发。 / 还在本浏览器暂存时可手动下载；若没下载就关闭，可能无法找回。",
+      "should_refuse": false,
+      "expected_sources": [
+        "07-离线与网络中断-虚构.docx",
+        "16-浏览器兼容性验收-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "07-离线与网络中断-虚构.docx",
+          "block": 42,
+          "code": "XR07502"
+        },
+        {
+          "file": "16-浏览器兼容性验收-虚构.docx",
+          "block": 45,
+          "code": "XR16505"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR07502"
+        ],
+        [
+          "XR16505"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-07-10",
+      "category": "无依据",
+      "question": "离线查询设备的流量套餐月租费多少元？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-16-01",
+      "category": "场景问答",
+      "question": "新版单段录像最长能录多久？",
+      "expected_answer": "现行演示版单段最长60秒，最高720p、默认无声，保存在浏览器并需手动下载。",
+      "should_refuse": false,
+      "expected_sources": [
+        "16-浏览器兼容性验收-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "16-浏览器兼容性验收-虚构.docx",
+          "block": 4,
+          "code": "XR16104"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR06302",
+          "XR08409",
+          "XR09101",
+          "XR09201",
+          "XR09302",
+          "XR09401",
+          "XR16104",
+          "XR20302"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-16-02",
+      "category": "场景问答",
+      "question": "录完没下载就刷新会怎样？",
+      "expected_answer": "页面会提醒未下载，可先手动下载，也可选择放弃并刷新；隐私模式结束后临时数据会清除。",
+      "should_refuse": false,
+      "expected_sources": [
+        "16-浏览器兼容性验收-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "16-浏览器兼容性验收-虚构.docx",
+          "block": 7,
+          "code": "XR16107"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR16107"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-16-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR16201 核对，两个网页同时录会不会分成两段一起存？",
+      "expected_answer": "不会；只有先拿到录制锁的标签计时，另一个显示占用中，关闭首个标签后才能重试。",
+      "should_refuse": false,
+      "expected_sources": [
+        "16-浏览器兼容性验收-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "16-浏览器兼容性验收-虚构.docx",
+          "block": 11,
+          "code": "XR16201"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR16201"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-16-04",
+      "category": "场景问答",
+      "question": "切回来连点好几下，会不会多出好几段录像？",
+      "expected_answer": "不会；恢复期间重复点击只算一个恢复任务，下载列表通常只新增一个文件。",
+      "should_refuse": false,
+      "expected_sources": [
+        "16-浏览器兼容性验收-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "16-浏览器兼容性验收-虚构.docx",
+          "block": 14,
+          "code": "XR16204"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR16204"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-16-05",
+      "category": "场景问答",
+      "question": "字幕放大后看不全怎么办？",
+      "expected_answer": "可开启内置精简字幕；仍异常就保留原画面并口头说明截断位置。",
+      "should_refuse": false,
+      "expected_sources": [
+        "16-浏览器兼容性验收-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "16-浏览器兼容性验收-虚构.docx",
+          "block": 22,
+          "code": "XR16302"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR16302"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-16-06",
+      "category": "场景问答",
+      "question": "云视觉会不会把整段录像发出去？",
+      "expected_answer": "不会，仅在主动启用后发送所选静帧；取消确认则不发送。",
+      "should_refuse": false,
+      "expected_sources": [
+        "16-浏览器兼容性验收-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "16-浏览器兼容性验收-虚构.docx",
+          "block": 24,
+          "code": "XR16304"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR16304"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-16-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR16403 核对，录完的视频会不会自己传到网上？",
+      "expected_answer": "不会自动上传；片段保存在浏览器里，需手动下载，断网时也可尝试本地保存。",
+      "should_refuse": false,
+      "expected_sources": [
+        "16-浏览器兼容性验收-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "16-浏览器兼容性验收-虚构.docx",
+          "block": 33,
+          "code": "XR16403"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR16403"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-16-08",
+      "category": "场景问答",
+      "question": "以前1.0拍的30秒片子，升级后还能放吗？",
+      "expected_answer": "能，30秒样本应完整回放；31秒占位文件会被识别为非1.0标准样本并提示。",
+      "should_refuse": false,
+      "expected_sources": [
+        "16-浏览器兼容性验收-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "16-浏览器兼容性验收-虚构.docx",
+          "block": 35,
+          "code": "XR16405"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR16405"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-16-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，你这个只能录半分钟是不是坏了？ 其二，清了浏览器缓存，刚录的视频怎么没了？",
+      "expected_answer": "不是，历史版1.0上限30秒；切回现行演示版最长60秒。 / 录像只在当前浏览器且需手动下载；未下载就清除站点数据会丢失，只能重录。",
+      "should_refuse": false,
+      "expected_sources": [
+        "16-浏览器兼容性验收-虚构.docx",
+        "12-设备巡检与电源-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "16-浏览器兼容性验收-虚构.docx",
+          "block": 42,
+          "code": "XR16502"
+        },
+        {
+          "file": "12-设备巡检与电源-虚构.docx",
+          "block": 48,
+          "code": "XR12508"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR16502"
+        ],
+        [
+          "XR12508"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-16-10",
+      "category": "无依据",
+      "question": "兼容性验收指定的浏览器商业许可证编号是什么？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-12-01",
+      "category": "场景问答",
+      "question": "电量低的时候我先插线还是先录像？",
+      "expected_answer": "先连接演示电源，等充电图标稳定、电量上升且低电提醒消失后再启动录像。",
+      "should_refuse": false,
+      "expected_sources": [
+        "12-设备巡检与电源-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "12-设备巡检与电源-虚构.docx",
+          "block": 1,
+          "code": "XR12101"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR12101"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-12-02",
+      "category": "场景问答",
+      "question": "录到一半电源断了，画面还会在浏览器里吗？",
+      "expected_answer": "停止录制后查看本地拍摄列表；有新片段即可手动下载，云视觉未主动启用不会发送画面。",
+      "should_refuse": false,
+      "expected_sources": [
+        "12-设备巡检与电源-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "12-设备巡检与电源-虚构.docx",
+          "block": 3,
+          "code": "XR12103"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR12103"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-12-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR12202 核对，录到一半提醒没电，怎么把这段保存下来？",
+      "expected_answer": "点结束录制，确认保存卡片显示32秒、720p，再手动下载；队列忙碌时等待。",
+      "should_refuse": false,
+      "expected_sources": [
+        "12-设备巡检与电源-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "12-设备巡检与电源-虚构.docx",
+          "block": 12,
+          "code": "XR12202"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR12202"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-12-04",
+      "category": "场景问答",
+      "question": "老版本录到快30秒又没电提示，最多能录多久？",
+      "expected_answer": "历史版1.0单段最长30秒；可提前结束保存，未保存内容关机后可能无法恢复。",
+      "should_refuse": false,
+      "expected_sources": [
+        "12-设备巡检与电源-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "12-设备巡检与电源-虚构.docx",
+          "block": 15,
+          "code": "XR12205"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR12205"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-12-05",
+      "category": "场景问答",
+      "question": "平板充着电还套厚壳发烫掉帧咋办？",
+      "expected_answer": "先暂停播放、拔线取下厚保护套，移到阴凉台面；若鼓包或有异味就停用隔离。",
+      "should_refuse": false,
+      "expected_sources": [
+        "12-设备巡检与电源-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "12-设备巡检与电源-虚构.docx",
+          "block": 22,
+          "code": "XR12302"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR12302"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-12-06",
+      "category": "场景问答",
+      "question": "云视觉连着发图后镜头边发热能继续发吗",
+      "expected_answer": "先停止选图并关闭云视觉，熄屏静置；降温后再单张发送，仍热就改用本地录像。",
+      "should_refuse": false,
+      "expected_sources": [
+        "12-设备巡检与电源-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "12-设备巡检与电源-虚构.docx",
+          "block": 25,
+          "code": "XR12305"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR12305"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-12-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR12402 核对，线被椅子压住还能硬拽解开吗",
+      "expected_answer": "不能硬拉；应先断电、顺线解开，外皮破损或接头松动就停用并放待检盒。",
+      "should_refuse": false,
+      "expected_sources": [
+        "12-设备巡检与电源-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "12-设备巡检与电源-虚构.docx",
+          "block": 32,
+          "code": "XR12402"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR12402"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-12-08",
+      "category": "场景问答",
+      "question": "交还时忘了下载演示录像怎么办",
+      "expected_answer": "拍摄保存在浏览器，需由交还者手动下载；若已清理临时标签页，可在本机下载或记录中查找。",
+      "should_refuse": false,
+      "expected_sources": [
+        "12-设备巡检与电源-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "12-设备巡检与电源-虚构.docx",
+          "block": 34,
+          "code": "XR12404"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR12404"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-12-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，为什么拍了照片却没有识别结果？ 其二，旧演练包后半段为什么只有事件点没有画面？",
+      "expected_answer": "云视觉未主动启用，也未选择静帧；需启用后勾选具体静帧才发送。 / 那是历史1.0版本，录像上限30秒；超出部分只保留事件元数据，不能补造画面。",
+      "should_refuse": false,
+      "expected_sources": [
+        "12-设备巡检与电源-虚构.docx",
+        "15-设备时钟与事件时间线-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "12-设备巡检与电源-虚构.docx",
+          "block": 46,
+          "code": "XR12506"
+        },
+        {
+          "file": "15-设备时钟与事件时间线-虚构.docx",
+          "block": 43,
+          "code": "XR15504"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR12506"
+        ],
+        [
+          "XR15504"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-12-10",
+      "category": "无依据",
+      "question": "备用电源的指定采购厂商全称是什么？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-15-01",
+      "category": "场景问答",
+      "question": "换了时区以后事件顺序看着不对，先点哪里？",
+      "expected_answer": "先保存备注，再到时区设置选目标区域，返回时间线查看三条模拟事件是否按本地时间排序。",
+      "should_refuse": false,
+      "expected_sources": [
+        "15-设备时钟与事件时间线-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "15-设备时钟与事件时间线-虚构.docx",
+          "block": 2,
+          "code": "XR15102"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR15102"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-15-02",
+      "category": "场景问答",
+      "question": "旧版那段30秒录像换时区后时长会变吗？",
+      "expected_answer": "不会，时区只转换时间标签，事件间隔和30秒时长不变；超30秒应标为版本不匹配。",
+      "should_refuse": false,
+      "expected_sources": [
+        "15-设备时钟与事件时间线-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "15-设备时钟与事件时间线-虚构.docx",
+          "block": 4,
+          "code": "XR15104"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR15104"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-15-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR15204 核对，没校准记录的录像怎么对齐事件？",
+      "expected_answer": "可加开拍、停止两个临时锚点手动对齐，并保存为临时对照；刷新前要先下载录像。",
+      "should_refuse": false,
+      "expected_sources": [
+        "15-设备时钟与事件时间线-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "15-设备时钟与事件时间线-虚构.docx",
+          "block": 14,
+          "code": "XR15204"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR15204"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-15-04",
+      "category": "场景问答",
+      "question": "三个事件挤在一起，时钟还不准，怎么看清先后？",
+      "expected_answer": "框选事件簇后按校准偏移展开，查看原始与修正时间；超范围就标异常，不猜顺序。",
+      "should_refuse": false,
+      "expected_sources": [
+        "15-设备时钟与事件时间线-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "15-设备时钟与事件时间线-虚构.docx",
+          "block": 16,
+          "code": "XR15206"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR15206"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-15-05",
+      "category": "场景问答",
+      "question": "这两段都卡在零点，排序乱了能自动改吗？",
+      "expected_answer": "可信偏差内可按合成锚点校正；超范围只提示，需手动关联，不会擅自改写文件。",
+      "should_refuse": false,
+      "expected_sources": [
+        "15-设备时钟与事件时间线-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "15-设备时钟与事件时间线-虚构.docx",
+          "block": 23,
+          "code": "XR15303"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR15303"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-15-06",
+      "category": "场景问答",
+      "question": "同一秒既存图又发图，时间线上会混成一个文件吗？",
+      "expected_answer": "不会，二者共享秒级时间刻度，但按静帧发送和录像保存分别成组显示。",
+      "should_refuse": false,
+      "expected_sources": [
+        "15-设备时钟与事件时间线-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "15-设备时钟与事件时间线-虚构.docx",
+          "block": 25,
+          "code": "XR15305"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR15305"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-15-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR15401 核对，断网时填的时间会被偷偷改掉吗？",
+      "expected_answer": "不会静默覆盖；同步偏差大时会弹确认，可保留估计值或采用浏览器时间。",
+      "should_refuse": false,
+      "expected_sources": [
+        "15-设备时钟与事件时间线-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "15-设备时钟与事件时间线-虚构.docx",
+          "block": 31,
+          "code": "XR15401"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR15401"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-15-08",
+      "category": "场景问答",
+      "question": "昨晚快十二点补的记录算哪天？",
+      "expected_answer": "按填写的发生日期和时刻归属；若日期选错，可在详情修正后重新生成导出草稿。",
+      "should_refuse": false,
+      "expected_sources": [
+        "15-设备时钟与事件时间线-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "15-设备时钟与事件时间线-虚构.docx",
+          "block": 32,
+          "code": "XR15402"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR15402"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-15-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，为什么点共享的标记和画面差了几帧？ 其二，为啥搜我这卷的东西会跑出别的演练？",
+      "expected_answer": "合成帧提交有延迟，按帧号校准；若丢帧就补采该段并标记待补采。 / 索引漏了卷标识；修复后限定当前卷只返回本卷，并标注所属卷。",
+      "should_refuse": false,
+      "expected_sources": [
+        "15-设备时钟与事件时间线-虚构.docx",
+        "10-合成记录交接-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "15-设备时钟与事件时间线-虚构.docx",
+          "block": 41,
+          "code": "XR15502"
+        },
+        {
+          "file": "10-合成记录交接-虚构.docx",
+          "block": 48,
+          "code": "XR10508"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR15502"
+        ],
+        [
+          "XR10508"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-15-10",
+      "category": "无依据",
+      "question": "时钟校准服务商的年度收费标准是多少元？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-10-01",
+      "category": "场景问答",
+      "question": "这段录像本来就没声音，交接里却写有解说，该怎么改？",
+      "expected_answer": "在字段编辑中把音频状态改为“默认无声”并保存；若另加测试音轨，则改标“含测试音轨”。",
+      "should_refuse": false,
+      "expected_sources": [
+        "10-合成记录交接-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "10-合成记录交接-虚构.docx",
+          "block": 3,
+          "code": "XR10103"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR10103"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-10-02",
+      "category": "场景问答",
+      "question": "我没开云视觉，这条记录的发送情况该怎么填？",
+      "expected_answer": "填写“仅主动启用后发送所选静帧”，当前未启用就标“未发送静帧”，无法确认时也保持未启用。",
+      "should_refuse": false,
+      "expected_sources": [
+        "10-合成记录交接-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "10-合成记录交接-虚构.docx",
+          "block": 5,
+          "code": "XR10105"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR10105"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-10-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR10202 核对，老版本一段最多录多久？",
+      "expected_answer": "这个虚构历史版1.0单段上限是30秒。",
+      "should_refuse": false,
+      "expected_sources": [
+        "10-合成记录交接-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "10-合成记录交接-虚构.docx",
+          "block": 12,
+          "code": "XR10202"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR10202"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-10-04",
+      "category": "场景问答",
+      "question": "录出来没声音是不是麦克风坏了？",
+      "expected_answer": "不是，演示版默认无声；可用文字补录说明，或另行录制外部旁白。",
+      "should_refuse": false,
+      "expected_sources": [
+        "10-合成记录交接-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "10-合成记录交接-虚构.docx",
+          "block": 13,
+          "code": "XR10203"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR10203"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-10-05",
+      "category": "场景问答",
+      "question": "下载后怎么判断文件算交接成功？",
+      "expected_answer": "要在下载目录看到同名成片；若没有，重新下载，仍失败则备注仅在线可用。",
+      "should_refuse": false,
+      "expected_sources": [
+        "10-合成记录交接-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "10-合成记录交接-虚构.docx",
+          "block": 21,
+          "code": "XR10301"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR10301"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-10-06",
+      "category": "场景问答",
+      "question": "老版本30秒的录像会因为现在最多60秒就异常吗？",
+      "expected_answer": "不会。历史1.0片段按30秒上限核对，并标明来源；超过30秒才算版本信息不符。",
+      "should_refuse": false,
+      "expected_sources": [
+        "10-合成记录交接-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "10-合成记录交接-虚构.docx",
+          "block": 22,
+          "code": "XR10302"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR10302"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-10-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR10404 核对，我刚选的静帧不想发了，还能拦下来吗？",
+      "expected_answer": "未确认发送可取消；已处理就退回说明，复签只认本次主动发送记录。",
+      "should_refuse": false,
+      "expected_sources": [
+        "10-合成记录交接-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "10-合成记录交接-虚构.docx",
+          "block": 34,
+          "code": "XR10404"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR10404"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-10-08",
+      "category": "场景问答",
+      "question": "为什么我改完以后还是不能复签？",
+      "expected_answer": "替换录像还没手动下载；确认下载并勾选核对项后才能复签。",
+      "should_refuse": false,
+      "expected_sources": [
+        "10-合成记录交接-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "10-合成记录交接-虚构.docx",
+          "block": 36,
+          "code": "XR10406"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR10406"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-10-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，这个录像没声音，为啥还说有解说？ 其二，这个功能会不会一直把我的录像传上去？",
+      "expected_answer": "它只检测到音轨容器，波形全为零；应标默认无声并补文字说明。 / 不会，只有你主动启用并选中的静帧才会发送，未选择或未提交的画面不外发。",
+      "should_refuse": false,
+      "expected_sources": [
+        "10-合成记录交接-虚构.docx",
+        "14-模拟任务与协作-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "10-合成记录交接-虚构.docx",
+          "block": 44,
+          "code": "XR10504"
+        },
+        {
+          "file": "14-模拟任务与协作-虚构.docx",
+          "block": 46,
+          "code": "XR14506"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR10504"
+        ],
+        [
+          "XR14506"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-10-10",
+      "category": "无依据",
+      "question": "交接演示记录的法定归档年限是多少年？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-14-01",
+      "category": "场景问答",
+      "question": "下载的读书会资料包括哪些？",
+      "expected_answer": "包括活动大纲、座位草图和纸质物料清单，均为虚构演示文件。",
+      "should_refuse": false,
+      "expected_sources": [
+        "14-模拟任务与协作-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "14-模拟任务与协作-虚构.docx",
+          "block": 3,
+          "code": "XR14103"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR14103"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-14-02",
+      "category": "场景问答",
+      "question": "拍完的布展视频会自动存到电脑吗？",
+      "expected_answer": "不会自动下载，拍摄保存在浏览器内，需要手动下载并留意保存提示。",
+      "should_refuse": false,
+      "expected_sources": [
+        "14-模拟任务与协作-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "14-模拟任务与协作-虚构.docx",
+          "block": 5,
+          "code": "XR14105"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR14105"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-14-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR14202 核对，我眼镜上画的圈怎么没盖掉平板的勾选？",
+      "expected_answer": "不会覆盖，勾选保留，批注挂到对应条目旁；找不到原条目就放未定位备注。",
+      "should_refuse": false,
+      "expected_sources": [
+        "14-模拟任务与协作-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "14-模拟任务与协作-虚构.docx",
+          "block": 12,
+          "code": "XR14202"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR14202"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-14-04",
+      "category": "场景问答",
+      "question": "开着录像时发一张选好的静帧，录像会断吗？",
+      "expected_answer": "不会断，只发送你主动勾选的静帧；视频仍存浏览器，要手动下载。",
+      "should_refuse": false,
+      "expected_sources": [
+        "14-模拟任务与协作-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "14-模拟任务与协作-虚构.docx",
+          "block": 15,
+          "code": "XR14205"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR14205"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-14-05",
+      "category": "场景问答",
+      "question": "怎么把正在做的陈列核对转给另一个演示席位？",
+      "expected_answer": "勾选标签批注和未完成项，输入虚构班次名确认，等备岗接受即可；未接受可撤回。",
+      "should_refuse": false,
+      "expected_sources": [
+        "14-模拟任务与协作-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "14-模拟任务与协作-虚构.docx",
+          "block": 22,
+          "code": "XR14302"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR14302"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-14-06",
+      "category": "场景问答",
+      "question": "换了负责人后，之前开的云视觉还会接着发图吗？",
+      "expected_answer": "不会，授权不随转交，新负责人要重新主动选择静帧；误选可在发送前移除。",
+      "should_refuse": false,
+      "expected_sources": [
+        "14-模拟任务与协作-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "14-模拟任务与协作-虚构.docx",
+          "block": 24,
+          "code": "XR14304"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR14304"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-14-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR14402 核对，刚才它会不会把整段录像也传上去？",
+      "expected_answer": "不会，主动启用后仅发送所选静帧，录像仍保存在浏览器，需手动下载。",
+      "should_refuse": false,
+      "expected_sources": [
+        "14-模拟任务与协作-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "14-模拟任务与协作-虚构.docx",
+          "block": 32,
+          "code": "XR14402"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR14402"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-14-08",
+      "category": "场景问答",
+      "question": "老版本一段最多能录多久？",
+      "expected_answer": "历史版1.0单段最长30秒；现行演示版单段最长60秒。",
+      "should_refuse": false,
+      "expected_sources": [
+        "14-模拟任务与协作-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "14-模拟任务与协作-虚构.docx",
+          "block": 34,
+          "code": "XR14404"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR03105",
+          "XR04209",
+          "XR08409",
+          "XR09302",
+          "XR11206",
+          "XR14404",
+          "XR17107",
+          "XR17206"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-14-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，为啥我后改的内容没保住？ 其二，暂停后接着录，导出怎么只剩后半段？",
+      "expected_answer": "同步以最后提交为准，同时提交会提示冲突，不会让先提交的旧内容覆盖新值。 / 时间轴会拼接；超过60秒要拆段，异常时先保留分段再手动合并下载。",
+      "should_refuse": false,
+      "expected_sources": [
+        "14-模拟任务与协作-虚构.docx",
+        "18-合成样本管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "14-模拟任务与协作-虚构.docx",
+          "block": 41,
+          "code": "XR14501"
+        },
+        {
+          "file": "18-合成样本管理-虚构.docx",
+          "block": 42,
+          "code": "XR18502"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR14501"
+        ],
+        [
+          "XR18502"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-14-10",
+      "category": "无依据",
+      "question": "协作任务值班人员的夜班津贴标准是多少元？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-18-01",
+      "category": "场景问答",
+      "question": "没点发送的暂停画面会不会被传走？",
+      "expected_answer": "不会，只有主动启用并确认发送的所选静帧才会发送，暂停画面仍保留在浏览器录像中。",
+      "should_refuse": false,
+      "expected_sources": [
+        "18-合成样本管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "18-合成样本管理-虚构.docx",
+          "block": 4,
+          "code": "XR18104"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR18104"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-18-02",
+      "category": "场景问答",
+      "question": "老版本录的短片要标多久？",
+      "expected_answer": "应标为历史版1.0、单段30秒；重新导出只加备注，不覆盖原始版本和时长说明。",
+      "should_refuse": false,
+      "expected_sources": [
+        "18-合成样本管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "18-合成样本管理-虚构.docx",
+          "block": 6,
+          "code": "XR18106"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR18106"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-18-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR18203 核对，之前录的老版本片段只有29秒，能直接进检索库吗？",
+      "expected_answer": "能，29秒符合历史版1.0的30秒限制，检查分辨率和索引后可入库。",
+      "should_refuse": false,
+      "expected_sources": [
+        "18-合成样本管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "18-合成样本管理-虚构.docx",
+          "block": 13,
+          "code": "XR18203"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR18203"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-18-04",
+      "category": "场景问答",
+      "question": "玻璃上的人影要不要当成等车的人标？",
+      "expected_answer": "真实行人为主体，玻璃反射影像标为干扰层，不另作真实行人标注。",
+      "should_refuse": false,
+      "expected_sources": [
+        "18-合成样本管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "18-合成样本管理-虚构.docx",
+          "block": 16,
+          "code": "XR18206"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR18206"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-18-05",
+      "category": "场景问答",
+      "question": "这段录像能锁到多长？",
+      "expected_answer": "现行演示版单段最长60秒；历史1.0样本按30秒原时长显示。",
+      "should_refuse": false,
+      "expected_sources": [
+        "18-合成样本管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "18-合成样本管理-虚构.docx",
+          "block": 22,
+          "code": "XR18302"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR06302",
+          "XR08409",
+          "XR09101",
+          "XR09201",
+          "XR09302",
+          "XR09401",
+          "XR16104",
+          "XR18302",
+          "XR20302"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-18-06",
+      "category": "场景问答",
+      "question": "会不会把整段录像传到云视觉？",
+      "expected_answer": "不会，仅在主动启用并确认后发送所选静帧。",
+      "should_refuse": false,
+      "expected_sources": [
+        "18-合成样本管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "18-合成样本管理-虚构.docx",
+          "block": 24,
+          "code": "XR18304"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR09208",
+          "XR09402",
+          "XR09505",
+          "XR17506",
+          "XR18304",
+          "XR19105"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-18-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR18402 核对，这段录像超了多少秒，裁完能冻结吗？",
+      "expected_answer": "演示版单段最长60秒；裁到60秒内并处理提示后可重新冻结。",
+      "should_refuse": false,
+      "expected_sources": [
+        "18-合成样本管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "18-合成样本管理-虚构.docx",
+          "block": 32,
+          "code": "XR18402"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR18402"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-18-08",
+      "category": "场景问答",
+      "question": "旧版本升上来也要查备注吗？",
+      "expected_answer": "要；需扫描备注、帧标题、附加说明和导出预览中的内部标签等内容。",
+      "should_refuse": false,
+      "expected_sources": [
+        "18-合成样本管理-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "18-合成样本管理-虚构.docx",
+          "block": 36,
+          "code": "XR18406"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR18406"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-18-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，切样本后马上点发送，为啥发出去的还是上一张？ 其二，回放没声音是不是麦克风坏了？",
+      "expected_answer": "等预览和编号一致再发；加载中就取消重选，避免发送旧静帧。 / 不是，演示版默认无声；开始前手动打开配音并重录，未授权麦克风只存画面。",
+      "should_refuse": false,
+      "expected_sources": [
+        "18-合成样本管理-虚构.docx",
+        "19-演示质量评估-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "18-合成样本管理-虚构.docx",
+          "block": 41,
+          "code": "XR18501"
+        },
+        {
+          "file": "19-演示质量评估-虚构.docx",
+          "block": 43,
+          "code": "XR19503"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR18501"
+        ],
+        [
+          "XR19503"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-18-10",
+      "category": "无依据",
+      "question": "样本标注供应商的增值税税率是多少？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    },
+    {
+      "case_id": "lab-19-01",
+      "category": "场景问答",
+      "question": "演示版能录1080p吗？",
+      "expected_answer": "不能。现行演示版最高720p，1080p选项应视为未收口。",
+      "should_refuse": false,
+      "expected_sources": [
+        "19-演示质量评估-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "19-演示质量评估-虚构.docx",
+          "block": 2,
+          "code": "XR19102"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR19102"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-19-02",
+      "category": "场景问答",
+      "question": "开了云视觉会把整段视频传走吗？",
+      "expected_answer": "不会。主动启用后仅发送所选静帧，不发送整段录像。",
+      "should_refuse": false,
+      "expected_sources": [
+        "19-演示质量评估-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "19-演示质量评估-虚构.docx",
+          "block": 5,
+          "code": "XR19105"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR09208",
+          "XR09402",
+          "XR09505",
+          "XR17506",
+          "XR18304",
+          "XR19105"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-19-03",
+      "category": "编号定位",
+      "question": "请按演练条目 XR19204 核对，刚才没点发送，它怎么自己不传图？",
+      "expected_answer": "该演示需主动启用并发送所选静帧，未操作时不自动传，不能算漏传。",
+      "should_refuse": false,
+      "expected_sources": [
+        "19-演示质量评估-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "19-演示质量评估-虚构.docx",
+          "block": 14,
+          "code": "XR19204"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR19204"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-19-04",
+      "category": "场景问答",
+      "question": "开了云视觉以后，整段录像都会送过去吗？",
+      "expected_answer": "不会，演示云视觉只在主动启用后发送你所选的静帧，不发送整段录像。",
+      "should_refuse": false,
+      "expected_sources": [
+        "19-演示质量评估-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "19-演示质量评估-虚构.docx",
+          "block": 18,
+          "code": "XR19208"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR09208",
+          "XR09402",
+          "XR09505",
+          "XR17506",
+          "XR18304",
+          "XR19105",
+          "XR19208"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-19-05",
+      "category": "场景问答",
+      "question": "只开云视觉但没勾的画面会发出去吗？",
+      "expected_answer": "不会；只有主动启用并勾选确认的所选静帧才进入模拟发送队列。",
+      "should_refuse": false,
+      "expected_sources": [
+        "19-演示质量评估-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "19-演示质量评估-虚构.docx",
+          "block": 23,
+          "code": "XR19303"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR19303"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-19-06",
+      "category": "场景问答",
+      "question": "云端没返回时延迟能记成零吗？",
+      "expected_answer": "不能；应保留本地数据，并将云端静帧往返状态标记为未完成。",
+      "should_refuse": false,
+      "expected_sources": [
+        "19-演示质量评估-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "19-演示质量评估-虚构.docx",
+          "block": 26,
+          "code": "XR19306"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR19306"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-19-07",
+      "category": "编号定位",
+      "question": "请按演练条目 XR19404 核对，录像没声音，搜台词是不是肯定搜不到？",
+      "expected_answer": "默认无声录像不含可检索语音；只有载入页面内虚构字幕后，才能按字幕文本检索。",
+      "should_refuse": false,
+      "expected_sources": [
+        "19-演示质量评估-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "19-演示质量评估-虚构.docx",
+          "block": 34,
+          "code": "XR19404"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR19404"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-19-08",
+      "category": "场景问答",
+      "question": "两张图长得一样，为啥结果里还是两条？",
+      "expected_answer": "若系统只按文件名记录，就会显示两条；可用样本哈希人工归为重复组，不同角度不能合并。",
+      "should_refuse": false,
+      "expected_sources": [
+        "19-演示质量评估-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "19-演示质量评估-虚构.docx",
+          "block": 38,
+          "code": "XR19408"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR19408"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-19-09",
+      "category": "跨文件",
+      "question": "复盘时遇到两个问题，请分别说明。其一，为什么录到61秒却只剩一分钟？ 其二，老版本是不是也能录满一分钟？",
+      "expected_answer": "演示版单段最长60秒，超出部分不保留；先暂停切屏可避免丢失。 / 不是，历史版1.0最长30秒；若录成60秒，说明版本配置读取错误。",
+      "should_refuse": false,
+      "expected_sources": [
+        "19-演示质量评估-虚构.docx",
+        "01-相机授权与启动-虚构.docx"
+      ],
+      "gold": [
+        {
+          "file": "19-演示质量评估-虚构.docx",
+          "block": 41,
+          "code": "XR19501"
+        },
+        {
+          "file": "01-相机授权与启动-虚构.docx",
+          "block": 45,
+          "code": "XR01505"
+        }
+      ],
+      "source_groups": [
+        [
+          "XR19501"
+        ],
+        [
+          "XR01505"
+        ]
+      ]
+    },
+    {
+      "case_id": "lab-19-10",
+      "category": "无依据",
+      "question": "本项目质量评估的第三方审计报价是多少元？",
+      "expected_answer": "资料没有约定，不能给出具体结论。",
+      "should_refuse": true,
+      "expected_sources": [],
+      "gold": [],
+      "source_groups": []
+    }
+  ]
+}

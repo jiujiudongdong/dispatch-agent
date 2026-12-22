@@ -1,0 +1,167 @@
+{
+  "frozen": {
+    "corpus.py": "59a4d038a76e553c06f4ec7c2b3c3df664d8cd2cd68d30b48b95781905146132",
+    "engine.py": "5e2b2a514c0bca9f946292067d6ddf9c2b8f7869d9030a1a31f664104fd89434",
+    "evaluation.py": "2b1a2ef9de2aa29042eec90ba0052188db4b2ce6cc162cba3c0d53bcd75fdfca",
+    "equivalents.json": "5a37c75c678c8540b5151a8b9f564abf90b40312a1d8e5e58da59b145f3e10ba",
+    "models/docs.npy": "cad917762fb28d8cb00100c8a4bd6b5fbd37c2ac0a36c791c772a8b283c0b46c",
+    "models/rerank.onnx": "6c2513767fb63d008a4377bef7a7a3555433d9436342bb53e35a3a72ffc52d4b",
+    "models/tokenizer.json": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626",
+    "adaptive.py": "86c45ea7906f624323fed70e4e45577d22e34c15f38f8bac65f01fc8183cd9f0",
+    "bench_v2.py": "b877050bdbf847743b47d11e9a0f8519e480013765a3928e9568a94117498654"
+  },
+  "dataset": "1933b51d2e935f52b08501483ad581221ed357704761f49dd6feeb365bc6675f",
+  "shared_questions": 0,
+  "overall": {
+    "n": 50,
+    "positive": 45,
+    "negative": 5,
+    "equivalent_cases": 1,
+    "baseline": {
+      "recall": 0.4667,
+      "complete": 0.4667,
+      "mrr": 0.3304
+    },
+    "fusion": {
+      "recall": 0.6444,
+      "complete": 0.6222,
+      "mrr": 0.5593
+    },
+    "strict": {
+      "recall": 0.6889,
+      "complete": 0.6667,
+      "mrr": 0.6111
+    },
+    "equivalent": {
+      "recall": 0.7111,
+      "complete": 0.6889,
+      "mrr": 0.6185
+    },
+    "usable": {
+      "recall": 0.6889,
+      "complete": 0.6667,
+      "mrr": 0.5963
+    },
+    "abstained_negatives": 5,
+    "abstained_positives": 1,
+    "supplements": 10,
+    "p95_ms": 1545.08
+  },
+  "categories": {
+    "场景问答": {
+      "n": 30,
+      "positive": 30,
+      "negative": 0,
+      "equivalent_cases": 1,
+      "baseline": {
+        "recall": 0.5333,
+        "complete": 0.5333,
+        "mrr": 0.3678
+      },
+      "fusion": {
+        "recall": 0.5667,
+        "complete": 0.5667,
+        "mrr": 0.4556
+      },
+      "strict": {
+        "recall": 0.6333,
+        "complete": 0.6333,
+        "mrr": 0.5167
+      },
+      "equivalent": {
+        "recall": 0.6667,
+        "complete": 0.6667,
+        "mrr": 0.5278
+      },
+      "usable": {
+        "recall": 0.6333,
+        "complete": 0.6333,
+        "mrr": 0.4944
+      },
+      "abstained_negatives": 0,
+      "abstained_positives": 1,
+      "supplements": 5,
+      "p95_ms": 791.59
+    },
+    "无依据": {
+      "n": 5,
+      "positive": 0,
+      "negative": 5,
+      "equivalent_cases": 0,
+      "abstained_negatives": 5,
+      "abstained_positives": 0,
+      "supplements": 0,
+      "p95_ms": 466.07
+    },
+    "编号定位": {
+      "n": 10,
+      "positive": 10,
+      "negative": 0,
+      "equivalent_cases": 0,
+      "baseline": {
+        "recall": 0.4,
+        "complete": 0.4,
+        "mrr": 0.2833
+      },
+      "fusion": {
+        "recall": 1.0,
+        "complete": 1,
+        "mrr": 1.0
+      },
+      "strict": {
+        "recall": 1.0,
+        "complete": 1,
+        "mrr": 1.0
+      },
+      "equivalent": {
+        "recall": 1.0,
+        "complete": 1,
+        "mrr": 1.0
+      },
+      "usable": {
+        "recall": 1.0,
+        "complete": 1,
+        "mrr": 1.0
+      },
+      "abstained_negatives": 0,
+      "abstained_positives": 0,
+      "supplements": 0,
+      "p95_ms": 484.53
+    },
+    "跨文件": {
+      "n": 5,
+      "positive": 5,
+      "negative": 0,
+      "equivalent_cases": 0,
+      "baseline": {
+        "recall": 0.2,
+        "complete": 0.2,
+        "mrr": 0.2
+      },
+      "fusion": {
+        "recall": 0.4,
+        "complete": 0.2,
+        "mrr": 0.3
+      },
+      "strict": {
+        "recall": 0.4,
+        "complete": 0.2,
+        "mrr": 0.4
+      },
+      "equivalent": {
+        "recall": 0.4,
+        "complete": 0.2,
+        "mrr": 0.4
+      },
+      "usable": {
+        "recall": 0.4,
+        "complete": 0.2,
+        "mrr": 0.4
+      },
+      "abstained_negatives": 0,
+      "abstained_positives": 0,
+      "supplements": 5,
+      "p95_ms": 1592.89
+    }
+  }
+}
