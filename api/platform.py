@@ -14,6 +14,11 @@ from agentkit.common.platform import Ledger
 
 
 def mount_platform(app: FastAPI, ledger: Callable[[], Ledger]) -> None:
+    @app.get("/healthz", include_in_schema=False)
+    def health():
+        # Liveness only. A ready API does not imply model or OCR availability.
+        return {"status": "ok", "service": app.title}
+
     @app.get("/favicon.ico", include_in_schema=False)
     def icon():
         return Response(

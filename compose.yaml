@@ -1,0 +1,14 @@
+name: dispatch-agent
+services:
+  agent:
+    build: .
+    ports:
+      - "127.0.0.1:8012:8012"
+    volumes:
+      - agent-data:/app/data
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  agent-data:

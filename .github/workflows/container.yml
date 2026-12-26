@@ -1,0 +1,36 @@
+name: Container smoke
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build image
+        run: docker build -t agent-smoke .
+      - name: Run the real sample check in the image
+        run: docker run --rm agent-smoke python -m scripts.check_release
+      - name: Start with a persistent data volume
+        run: docker run -d --name agent-smoke -v agent-data:/app/data agent-smoke
+      - name: Wait for the HTTP health check
+        run: |
+          for attempt in $(seq 1 30); do
+            state=$(docker inspect --format '{{.State.Health.Status}}' agent-smoke)
+            if [ "$state" = healthy ]; then exit 0; fi
+            sleep 3
+          done
+          docker logs agent-smoke
+          exit 1
+      - name: Verify state storage is writable by the application user
+        run: docker exec agent-smoke python -c "from agentkit.common.platform import Ledger; l=Ledger(); l.record('data','container-check','deployment','accepted'); assert l.overview()['data']['total']==1"
+      - name: Restart and verify persistence
+        run: |
+          docker restart agent-smoke
+          docker exec agent-smoke python -c "from agentkit.common.platform import Ledger; assert Ledger().overview()['data']['total']==1"
+      - name: Logs
+        if: failure()
+        run: docker logs agent-smoke || true
