@@ -272,3 +272,104 @@ def test_missing_batch_citation_gets_one_bounded_retry(recover):
         assert result["citations"] == ["[1]", "[2]"]
     else:
         assert result["degraded"] and not result["citations"]
+
+
+@pytest.mark.parametrize("second", ["1.1", "2.9", "", True, "2.1"])
+def test_compact_reference_must_explicitly_name_an_allowed_span(second):
+    from dataclasses import replace
+
+    class Compact(BatchLLM):
+        def answer_by_span(self, prompt, choices):
+            assert choices == {"1": ["1.1"], "2": ["2.1"]}
+            return json.dumps(
+                {"1": {"ref": "1.1", "answer": "audio"}, "2": {"ref": second, "answer": "limit"}}
+            )
+
+    result = generate_node(state(), llm=Compact(), run_config=replace(CONFIG, compact_refs=True))
+    if second == "2.1":
+        assert result["route"] == "verify" and result["citations"] == ["[1]", "[2]"]
+    else:
+        assert not result["answer"] and not result["citations"]
+
+
+def test_multi_source_question_retains_full_citation_list():
+    from dataclasses import replace
+
+    s = state()
+    s["docs"].append({**s["docs"][0], "doc_id": "extra"})
+
+    class Multi(BatchLLM):
+        def select_quotes(self, *args):
+            pytest.fail("Multi-source quote trial must be opt-in")
+
+        def answer_by_span(self, *args):
+            pytest.fail("Cannot represent multiple sources with a single span")
+
+        def answer_many(self, prompt, allowed, **kwargs):
+            assert allowed["1"] == ["[1]", "[3]"]
+            body = response()
+            body["1"]["citations"].append("[3]")
+            return json.dumps(body)
+
+    result = generate_node(s, llm=Multi(), run_config=replace(CONFIG, compact_refs=True))
+    assert result["citations"] == ["[1]", "[3]", "[2]"]
+
+
+@pytest.mark.parametrize(
+    "refs", [[], ["2.1"], ["3.9"], ["1.1"] * 4, [False], "1.1", ["1.1", "3.1"]]
+)
+def test_multi_candidate_quotes_stay_in_their_own_subquestion(refs):
+    from dataclasses import replace
+
+    s = state()
+    s["docs"].append({**s["docs"][0], "doc_id": "extra", "content": "补充操作要求。"})
+
+    class Selector(BatchLLM):
+        def select_quotes(self, prompt, choices):
+            assert choices == {"1": ["1.1", "3.1"], "2": ["2.1"]}
+            return json.dumps({"1": refs, "2": ["2.1"]})
+
+    result = generate_node(
+        s, llm=Selector(), run_config=replace(CONFIG, compact_refs=True, quote_selection=True)
+    )
+    if refs == ["1.1", "3.1"]:
+        assert result["route"] == "verify"
+        assert result["citations"] == ["[1]", "[3]", "[2]"]
+        assert "原文 [3]「补充操作要求。」" in result["answer"]
+        assert "原文 [2]「历史版最长30秒。」" in result["answer"]
+    else:
+        assert not result["answer"] and not result["citations"]
+
+
+def test_quote_selection_cannot_skip_verification():
+    from dataclasses import replace
+
+    class Retriever:
+        parts = state()["query_parts"]
+
+        def __call__(self, *args, **kwargs):
+            return [
+                *documents(),
+                RetrievalResult(content="补充说明。", doc_id="c", score=1, metadata={"parts": [1]}),
+            ]
+
+    class Selector(BatchLLM):
+        def select_quotes(self, prompt, choices):
+            return json.dumps({"1": ["1.1"], "2": ["2.1"]})
+
+        def answer_many(self, prompt, allowed, *, support_choices=None):
+            self.batch_calls += 1
+            return json.dumps(response())
+
+        def __call__(self, prompt):
+            if "[verify]" in prompt:
+                self.verifications.append(prompt)
+                return '{"pass":false,"reason":"insufficient"}'
+            return super().__call__(prompt)
+
+    llm = Selector()
+    result = build_graph(
+        llm, replace(CONFIG, compact_refs=True, quote_selection=True), retriever=Retriever()
+    ).invoke(initial_state("question", trace_id="quotes"), graph_config("quotes"))
+    assert len(llm.verifications) == 2 and llm.batch_calls == 1
+    assert result["degraded"] and not result["verify_passed"]

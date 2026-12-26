@@ -191,6 +191,7 @@ def main():
             "model": model,
             "batch_generation": config.batch_generation,
             "brief_verification": config.brief_verification,
+            "compact_refs": config.compact_refs,
             "retrieval_first": retrieval_first,
             "compact_generation": compact,
             "verification_model": config.verification_model,

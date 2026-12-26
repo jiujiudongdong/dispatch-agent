@@ -150,6 +150,68 @@ class OllamaLLM:
         options["format"] = {"anyOf": [grounded, {"const": {"citations": [], "answer": ""}}]}
         return _local_json(self._config, prompt, options, self.calls)
 
+    def select_quotes(self, prompt, choices):
+        """Select original evidence, with a different span whitelist per question."""
+        if (
+            not self._config.structured_output
+            or not 2 <= len(choices) <= 5
+            or not all(choices.values())
+        ):
+            raise ValueError("Expected grounded questions")
+        properties = {
+            key: {"type": "array", "items": {"type": "string", "enum": labels}, "maxItems": 3}
+            for key, labels in choices.items()
+        }
+        return _local_json(
+            self._config,
+            prompt,
+            {
+                "format": {
+                    "type": "object",
+                    "properties": properties,
+                    "required": list(properties),
+                    "additionalProperties": False,
+                },
+                "num_predict": min(256, 48 * len(choices)),
+            },
+            self.calls,
+        )
+
+    def answer_by_span(self, prompt: str, choices: dict[str, list[str]]) -> str:
+        """The span ID is itself a document-qualified citation."""
+        if (
+            not self._config.structured_output
+            or not 2 <= len(choices) <= 5
+            or not all(choices.values())
+        ):
+            raise ValueError("Expected grounded questions")
+        properties = {
+            key: {
+                "type": "object",
+                "properties": {
+                    "ref": {"type": "string", "enum": [*labels, ""]},
+                    "answer": {"type": "string", "maxLength": 320},
+                },
+                "required": ["ref", "answer"],
+                "additionalProperties": False,
+            }
+            for key, labels in choices.items()
+        }
+        return _local_json(
+            self._config,
+            prompt,
+            {
+                "format": {
+                    "type": "object",
+                    "properties": properties,
+                    "required": list(properties),
+                    "additionalProperties": False,
+                },
+                "num_predict": min(512, 160 * len(choices)),
+            },
+            self.calls,
+        )
+
     def answer_many(
         self, prompt: str, allowed: dict[str, list[str]], *, support_choices=None
     ) -> str:

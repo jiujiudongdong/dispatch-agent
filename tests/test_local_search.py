@@ -370,3 +370,109 @@ def test_rephrasing_cannot_lower_thresholds_or_bypass_identifiers(client, monkey
     result = query(client, "关闭页面前怎么处理 XR99999")
     assert result["route"] == "no_match"
     assert all(s["node"] != "rephrase" for s in result["retrieval_steps"])
+
+
+def test_exact_ids_do_not_queue_unrelated_model_work(client, monkeypatch):
+    client.post("/ingest/batch", files=batch())
+    for name in ("embed", "rerank"):
+        monkeypatch.setattr(local_search, name, lambda *_: pytest.fail("unique ID lookup"))
+    result = query(client, QUESTION)
+    assert result["route"] == "search"
+    assert [s["file"] for s in result["evidence"]] == ["storage.docx", "camera.docx"]
+    assert query(client, "XR10001 和 XR99999")["route"] == "no_match"
+    assert query(client, "XR99999")["route"] == "no_match"
+
+
+def test_expansion_keeps_original_question_and_rechecks_relevance(client, monkeypatch):
+    client.post("/ingest/batch", files=batch())
+
+    def check(q, texts):
+        return [1.0 if "音轨" in q and "录像" in t else -5.0 for t in texts]
+
+    monkeypatch.setattr(local_search, "rerank", check)
+    result = query(client, "为什么听不到声音？另外，XR20002 需要什么？")
+    assert result["route"] == "search" and result["parts"][0] == "为什么听不到声音"
+    assert any(s["node"] == "rephrase" for s in result["retrieval_steps"])
+    assert (
+        query(client, "为什么听不到声音，费用多少？另外，XR20002 需要什么？")["route"] == "no_match"
+    )
+
+
+def test_answer_cache_requires_fresh_intent_and_current_sources(client, monkeypatch):
+    for key, val in {
+        "RETRIEVAL_FIRST": "true",
+        "STRUCTURED_OUTPUT": "true",
+        "TEMPERATURE": "0",
+        "VERIFIED_CACHE": "true",
+    }.items():
+        monkeypatch.setenv(key, val)
+    client.post("/ingest/batch", files=batch())
+    calls = []
+    fake = FakeLLM(answer='{"answer":"需要授权","citations":["[1]"]}')
+
+    def model(prompt):
+        calls.append(prompt.split("]")[0].split("[")[-1])
+        return fake(prompt)
+
+    monkeypatch.setattr(main, "make_llm", lambda _: model)
+    question = "XR20002 操作要求是什么？"
+
+    def chat(**kwargs):
+        raw = client.post("/chat", json={"question": question, **kwargs}).text
+        return json.loads(raw.strip().split("data: ")[-1])
+
+    assert not chat()["cached"]
+    calls.clear()
+    assert chat()["cached"] and calls == ["intent"]
+    assert not chat(session_id="another")["cached"]
+    assert not chat(refresh=True)["cached"]
+    fake.intent = '{"intent":"decision","confidence":1,"risk":"high"}'
+    previous = chat()
+    assert previous["route"] == "pending_review" and not previous["evidence"]
+    fake.intent = '{"intent":"query","confidence":1,"risk":"normal"}'
+    client.post("/ingest/batch", files=[document("new.docx", "XR20002 操作记录更新。")])
+    result = chat()
+    assert not result["cached"] and result["evidence"][0]["file"] == "new.docx"
+
+
+def test_cache_rejects_unverified_or_sensitive_data_and_expires(monkeypatch):
+    from app import answer_cache
+
+    now = [0]
+    monkeypatch.setattr(answer_cache.time, "monotonic", lambda: now[0])
+    cache = answer_cache.VerifiedAnswers(limit=1, ttl=10)
+    record = {
+        "route": "done",
+        "risk": "normal",
+        "verify_passed": True,
+        "answer": "ok",
+        "citations": ["[1]"],
+        "docs": [{"content": "text", "metadata": {}}],
+    }
+    for change in (
+        {"verify_passed": False},
+        {"risk": "high"},
+        {"degraded": True},
+        {"answer": "example@example.org"},
+        {"citations": []},
+    ):
+        cache.put(b"bad", record | change)
+        assert not cache.get(b"bad")
+    cache.put(b"a", record)
+    cache.put(b"b", record)
+    assert not cache.get(b"a") and cache.get(b"b")
+    cache.discard(b"b")
+    assert not cache.get(b"b")
+    cache.put(b"b", record)
+    now[0] = 10
+    assert not cache.get(b"b")
+
+
+def test_explicit_action_bonus_distinguishes_transfer_from_recording():
+    from agentkit.data_platform.local_search import action_bonus
+
+    query = "为什么视频传不上去"
+    assert action_bonus(query, "录制时长限制") == 0
+    assert action_bonus(query, "上传时长限制") > 0
+    assert action_bonus("照片导不出来", "导入照片") == 0
+    assert action_bonus("照片导不出来", "导出照片") > 0

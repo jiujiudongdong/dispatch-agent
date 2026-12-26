@@ -30,6 +30,7 @@ input[type=checkbox]{accent-color:var(--mint);width:17px;height:17px;vertical-al
 #files .item{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;padding:10px 0}
 footer{max-width:1500px;margin:auto;padding:20px 3%;font-size:13px;color:#96adba}
 [hidden]{display:none!important}@media(max-width:940px){main{grid-template-columns:1fr}header{gap:12px}.stage{aspect-ratio:16/9}.controls,.pad{padding:15px}header a{margin:0 12px 0 0}}
+#chooseSources label{display:inline-block;margin:0 12px 10px 0}#chooseSources select{width:auto}
 #evidence details{padding:12px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
 #evidence summary{cursor:pointer;color:var(--mint);font-weight:550}
 #evidence p{white-space:pre-wrap;line-height:1.65;margin:10px 0;color:#d5e1e7}
@@ -75,6 +76,7 @@ main>section,main>div{min-width:0}
 <label class="block" id="prompt" for="question">问题</label>
 <textarea id="question" rows="3" placeholder="例如，示例规范对记录留存有何要求？"></textarea>
 <button class="primary" id="ask">查询依据</button>
+<label id="fresh"><input type="checkbox" id="refreshAnswer"> 重新生成，跳过已核验回答缓存</label>
 <div id="answer" role="status">回答会显示可核对的来源。</div><div id="evidence"></div>
 </div>
 </section>
@@ -256,6 +258,34 @@ function showEvidence(data){
   put(card,"p",e.text);
   put(card,"small",[e.page?"第 "+e.page+" 页":"",e.block?"解析段落 "+e.block:"",e.clause,e.chunk,e.version].filter(Boolean).join(" · "));
   if(["search","evidence_only"].includes(data.route)&&e.number===1)card.open=true;
+  if(data.route==="done"&&data.parts?.length>1&&!data.parts.some(q=>/\bXR\d+\b/i.test(q)))card.open=true;
+ }
+ if(["search","evidence_only"].includes(data.route)&&data.parts?.length>1&&
+    data.parts.every(q=>!/\bXR\d+\b/i.test(q))){
+  const choices=data.parts.map((_,i)=>data.evidence.flatMap(e=>{
+   const code=e.text.match(/^\s*(XR\d{5})\b/i)?.[1];
+   return code&&e.parts?.includes(i+1)?[{code,number:e.number}]:[];
+  }));
+  if(choices.every(group=>group.length)){
+   const panel=put(root,"div","");panel.id="chooseSources";
+   put(panel,"p","有相近案例？先展开原文核对，再为每个问题选一条来源。");
+   const fields=choices.map((group,i)=>{
+    const label=put(panel,"label","问题 "+(i+1)+" ");
+    const field=put(label,"select","");
+    put(field,"option","请选择来源").value="";
+    for(const {code,number} of group)put(field,"option","["+number+"] "+code).value=code;
+    return field;
+   });
+   const apply=put(panel,"button","按所选编号填写问题");apply.type="button";apply.disabled=true;
+   panel.onchange=()=>{apply.disabled=fields.some(f=>!f.value)};
+   apply.onclick=()=>{
+    if(fields.some(f=>!f.value)||$("ask").disabled)return;
+    const question=data.parts.map((part,i)=>"根据 "+fields[i].value+"，"+part).join("？另外，")+"？";
+    $("mode").value="chat";modeChanged();$("question").value=question;
+    $("answer").textContent="已填写来源编号。请核对问题和条件，确认后点击查询依据。";
+    $("question").focus();
+   };
+  }
  }
  if(data.generation?.available){
   const g=data.generation;
@@ -264,7 +294,7 @@ function showEvidence(data){
  }
  if(data.retrieval_steps?.length){
   const log=put(root,"details","");put(log,"summary","检索过程 · "+data.trace_id.slice(0,8));
-  const labels={snapshot:"加载快照",hybrid:"向量与 BM25 融合",rerank:"交叉编码器重排",supplement:"补检",rephrase:"调整语序补检",coverage:"证据覆盖检查"};
+  const labels={snapshot:"加载快照",hybrid:"向量与 BM25 融合",rerank:"交叉编码器重排",supplement:"补检",rephrase:"改写补检",coverage:"证据覆盖检查"};
   for(const step of data.retrieval_steps){
    const count=step.chunks??step.candidates??step.pairs??step.selected;
    put(log,"small",[step.part?"问题 "+step.part:"",labels[step.node]||step.node,count+" 段",step.accepted!=null?"通过 "+step.accepted+" 段":"",step.elapsed_ms+" ms"].filter(Boolean).join(" · "));
@@ -274,7 +304,7 @@ function showEvidence(data){
 function modeChanged(){
  $("evidence").replaceChildren();
  const local=$("mode").value==="local";
- $("local").hidden=!local;
+ $("local").hidden=!local;$("fresh").hidden=$("mode").value!=="chat";
  $("prompt").textContent=local?"关键词 · 同一段内同时出现":"问题";
  $("question").placeholder=local?"例如，录像 保存":"例如，示例规范对记录留存有何要求？";
  $("question").value="";$("ask").textContent=local?"查找原文":"查询依据";
@@ -338,7 +368,7 @@ $("ask").onclick=async()=>{
    $("answer").textContent=file.name+"\n\n"+(parts.join("\n\n")||"未找到同时包含这些关键词的正文段落。请更换关键词或核对原件。");
    return
   }
-  const r=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,mode:$("mode").value})});
+  const r=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,mode:$("mode").value,refresh:$("refreshAnswer").checked})});
   if(!r.ok)throw Error((await r.json()).error?.message||"提问失败");
   let answer="",buffer="",finished=false;
   const names={intent:"意图判断",rewrite:"问题改写",retrieve:"检索",generate:"生成候选回答",verify:"引用核验",fallback:"回退",human:"转人工"};
@@ -362,7 +392,7 @@ $("ask").onclick=async()=>{
     if(name==="event: error")answer=data.message;
     if(name==="event: done"){
      finished=true;showEvidence(data);
-     if(data.route==="done"&&data.citations?.length)answer="已通过引用核验 · 请对照原文\n\n"+answer;
+     if(data.route==="done"&&data.citations?.length)answer=(data.cached?"已复用相同来源的模型核验结果":"模型核验通过")+" · 请对照原文确认版本和适用条件\n\n"+answer;
      if(progress.length){const line=document.createElement("small");line.textContent=progress.join(" · ");$("evidence").prepend(line)}
      if(data.route==="pending_review")answer="此问题需要人工核验。";
      if(data.citations?.length)answer+="\n\n来源  "+data.citations.join(" · ")

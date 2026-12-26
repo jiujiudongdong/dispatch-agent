@@ -1,0 +1,119 @@
+[
+  {
+    "case": "lab-04-09",
+    "elapsed_ms": 61051,
+    "route": "evidence_only",
+    "issue": "verification_failed",
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 0,
+    "cited": [],
+    "answer": "生成或引用核验未通过。以下仅展示候选原文，请人工核对。回答未通过原文核对，请检查问题中的条件或版本。",
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify",
+      "answer_batch",
+      "verify"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-13-09",
+    "elapsed_ms": 66261,
+    "route": "evidence_only",
+    "issue": "verification_failed",
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 0,
+    "cited": [],
+    "answer": "生成或引用核验未通过。以下仅展示候选原文，请人工核对。回答未通过原文核对，请检查问题中的条件或版本。",
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify",
+      "answer_batch",
+      "verify"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-17-09",
+    "elapsed_ms": 72744,
+    "route": "evidence_only",
+    "issue": "verification_failed",
+    "expected": 2,
+    "candidate_hits": 1,
+    "citation_hits": 0,
+    "cited": [],
+    "answer": "生成或引用核验未通过。以下仅展示候选原文，请人工核对。回答未通过原文核对，请检查问题中的条件或版本。",
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify",
+      "answer_batch",
+      "verify"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-20-09",
+    "elapsed_ms": 65653,
+    "route": "done",
+    "issue": null,
+    "expected": 2,
+    "candidate_hits": 1,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR20501"
+      ],
+      [
+        "XR17105"
+      ]
+    ],
+    "answer": "问题 1 [1]\n因为演示员将58秒操作拆成两段录制，停录后仅手动下载首段，回放时只见前半段，误以为完整。\n\n问题 2 [4]\n因为原型浏览器中不接麦克风、不改音频设置，直接录制时文件默认无音轨，音量条可拖动但无声音。",
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify",
+      "answer_batch",
+      "verify"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-09-09",
+    "elapsed_ms": 46981,
+    "route": "done",
+    "issue": null,
+    "expected": 2,
+    "candidate_hits": 1,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR16502"
+      ],
+      [
+        "XR04506"
+      ]
+    ],
+    "answer": "问题 1 [1]\n因为演示测试员在历史版1.0原型中点录制，等待到31秒时页面提示停止，初看像是60秒上限失效，实际是历史版配置上限为30秒，因此在31秒时即断。\n\n问题 2 [2]\n因为同步合并时重叠区保留了两份拍手声，听感像回声。",
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  }
+]

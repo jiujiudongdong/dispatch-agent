@@ -31,6 +31,7 @@ def main():
     parser.add_argument("--channel", default="chromium")
     parser.add_argument("--model", default="qwen3:4b-instruct-2507-q4_K_M")
     parser.add_argument("--output", type=Path, default=Path("data/reports/cross-browser.json"))
+    parser.add_argument("--check-cache", action="store_true")
     args = parser.parse_args()
     if urlsplit(args.base_url).hostname not in {"127.0.0.1", "localhost", "::1"}:
         parser.error("Use a loopback demo server")
@@ -80,6 +81,7 @@ def main():
             page.click("#qaTab")
             page.select_option("#mode", "chat")
             page.fill("#question", case["question"])
+            page.check("#refreshAnswer")
             page.click("#ask")
             page.locator("#evidence").filter(has_text="候选原文已找到").wait_for(timeout=180000)
             source_card = page.locator("#evidence details[data-source-key]").first
@@ -138,6 +140,26 @@ def main():
                     "no_browser_errors",
                 ],
             }
+            if args.check_cache:
+                assert not data["cached"]
+                page.uncheck("#refreshAnswer")
+                page.evaluate("() => { window.qaEvents = [] }")
+                page.fill("#question", case["question"])
+                page.click("#ask")
+                page.locator("#ask:enabled").wait_for(timeout=180000)
+                page.wait_for_timeout(200)
+                repeat = page.evaluate("window.qaEvents.find(e => e.event === 'done')")
+                cached = repeat["data"]
+                assert cached["cached"] and cached["trace_id"] != data["trace_id"]
+                assert cached["citations"] == data["citations"]
+                assert [c["stage"] for c in cached["generation"]["calls"]] == ["intent"]
+                assert facts_present(case, page.locator("#answer").inner_text())
+                assert not errors, errors
+                record["repeat"] = {
+                    "complete_ms": round(repeat["ms"], 2),
+                    "cached": True,
+                    "calls": ["intent"],
+                }
             browser.close()
         started = time.perf_counter()
         missing = final_event(

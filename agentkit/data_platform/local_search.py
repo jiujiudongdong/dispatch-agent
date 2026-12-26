@@ -18,7 +18,12 @@ from qdrant_client.models import FieldCondition, Filter, MatchValue
 
 from agentkit.common.result import RetrievalResult
 from agentkit.data_platform.chunker import extract_nums
-from agentkit.data_platform.query_plan import alternate_action_query, grams, split_query
+from agentkit.data_platform.query_plan import (
+    alternate_action_query,
+    grams,
+    split_query,
+    symptom_terms,
+)
 from agentkit.data_platform.version import active_version
 from agentkit.risk_platform import Violation
 
@@ -125,6 +130,38 @@ def _snapshot(path, tenant, version):
         client.close()
 
 
+def action_bonus(question, text):
+    """Prefer the specific operation over a generic symptom after relevance checks."""
+    actions = (
+        (r"上传|传不上|传上去|传不了", "上传"),
+        (r"下载|下不来", "下载"),
+        (r"导出|导不出", "导出"),
+        (r"导入|导不进", "导入"),
+        (r"删除|删不掉", "删除"),
+        (r"识别|认不出", "识别"),
+        (r"同步|同步不了", "同步"),
+    )
+    return (
+        3.0
+        if any(term in text and re.search(pattern, question) for pattern, term in actions)
+        else 0.0
+    )
+
+
+def diagnostic_bonus(question, text):
+    """A bounded tie-breaker for troubleshooting requests, never a relevance gate."""
+    if not re.search(r"为什么|为何|为啥|怎么|是不是|没有|没|不了|不在|不到|丢|故障|坏", question):
+        return 0.0
+    return 0.5 * sum(
+        bool(re.search(pattern, text))
+        for pattern in (
+            r"误|故障|异常|反例|混淆|缺失|丢失|断点|串线",
+            r"触发|复现|却|误以为|误判|失败|导致|以为|实际|其实|表面",
+            r"修复|验收|改为|核对|检查|确认",
+        )
+    )
+
+
 class LocalSearch:
     """One instance per question. Store only timings and counts in the trace."""
 
@@ -156,7 +193,11 @@ class LocalSearch:
                 self.missing = list(range(1, len(self.parts) + 1))
                 return []
             rows, matrix, tokens, freq, lengths, avg = points
+        # Exact identifiers already constrain the candidate pool. For other compound
+        # requests reserve recall budget for each part before scoring shared evidence.
+        multi = len(self.parts) > 1
         lanes = []
+        lane_scores = []
         confidence = {}
         for index, part in enumerate(self.parts, 1):
             required = set(extract_nums(part))
@@ -175,7 +216,28 @@ class LocalSearch:
 
             exact = [i for i, r in enumerate(rows) if required.intersection(r["nums"])]
             with self.node("hybrid", part=index) as log:
+                if required:
+                    # Never compare an unrelated embedding when the source ID is explicit.
+                    pool = exact
+                    log.update(candidates=len(pool), exact=len(exact))
+                    if not pool:
+                        self.missing.append(index)
+                        lanes.append([])
+                        lane_scores.append({})
+                        continue
+                    if len(pool) == 1 and all(term in rows[pool[0]]["text"] for term in conditions):
+                        confidence[pool[0]] = 1.0
+                        lanes.append(pool)
+                        lane_scores.append({pool[0]: 1.0})
+                        continue
                 sim = matrix @ np.asarray(embed([part])[0], dtype=np.float32)
+                expansion = symptom_terms(part) if multi and not required else []
+                expanded = part + " " + " ".join(expansion)
+                semantic = (
+                    (matrix @ np.asarray(embed([expanded])[0], dtype=np.float32))
+                    if expansion
+                    else sim
+                )
                 terms = set(grams(part))
                 lexical = Counter()
                 for i, doc in enumerate(tokens):
@@ -194,24 +256,47 @@ class LocalSearch:
                 ]:
                     for pos, i in enumerate(ranking):
                         fused[i] += weight / (12 + pos)
+
+                def anchor_rank(i, semantic=semantic, expansion=expansion, rows=rows, sim=sim):
+                    return float(sim[i] + semantic[i]) + 0.07 * sum(
+                        word in rows[i]["text"] for word in expansion
+                    )
+
                 anchored = (
                     sorted(
                         (i for i in range(len(rows)) if duration_hits(i)),
-                        key=lambda i: float(sim[i]),
+                        key=anchor_rank,
                         reverse=True,
-                    )[:4]
+                    )[: 8 if multi else 4]
                     if durations
                     else []
                 )
                 pool = list(dict.fromkeys(exact + anchored + [i for i, _ in fused.most_common()]))
+                if required:
+                    pool = [i for i in pool if i in exact]
+                elif multi:
+                    # Give semantic and lexical candidates independent quotas. Fused
+                    # ranks alone can drop a strong match exclusive to one retriever.
+                    pool = list(
+                        dict.fromkeys(
+                            anchored
+                            + np.argsort(-sim)[:7].tolist()
+                            + [i for i, _ in lexical.most_common(6)]
+                            + np.argsort(-semantic)[:8].tolist()
+                            + pool
+                        )
+                    )
+                    log.update(expansion_terms=len(expansion))
                 log.update(candidates=len(pool), exact=len(exact))
             scores = {}
+            logit_history = []
             for turn in (1, 2):
                 batch = pool[(turn - 1) * 12 : turn * 12]
                 if not batch:
                     break
                 with self.node("rerank" if turn == 1 else "supplement", part=index) as log:
                     logits = rerank(part, [rows[i]["text"] for i in batch])
+                    logit_history.extend(logits)
                     for i, value in zip(batch, logits, strict=True):
                         if not all(term in rows[i]["text"] for term in conditions):
                             continue
@@ -223,6 +308,7 @@ class LocalSearch:
                             confidence[i] = max(confidence.get(i, 0), float(sim[i]))
                             scores[i] = (
                                 value
+                                + (diagnostic_bonus(part, rows[i]["text"]) if multi else 0)
                                 + 12 * float(sim[i])
                                 + 20 * (i in exact)
                                 + 2.5 * duration_hits(i)
@@ -231,9 +317,32 @@ class LocalSearch:
                 if (
                     scores
                     and (required.issubset({num for i in scores for num in rows[i]["nums"]}))
-                    and (exact or max(logits) >= -2)
+                    and (exact or (not multi and max(logits) >= -2))
                 ):
                     break
+            for i in scores:
+                scores[i] += 5 * float(semantic[i] - sim[i]) + sum(
+                    0.65 for word in expansion if word in rows[i]["text"]
+                )
+            if expansion and (not scores or max(logit_history, default=-10) < 0):
+                # Re-rank the paraphrase separately, rather than lowering either gate.
+                with self.node("rephrase", part=index) as log:
+                    batch = [
+                        i
+                        for i in pool[:24]
+                        if semantic[i] >= config.threshold
+                        and all(term in rows[i]["text"] for term in conditions)
+                    ][:12]
+                    if batch:
+                        for i, value in zip(
+                            batch, rerank(expanded, [rows[i]["text"] for i in batch]), strict=True
+                        ):
+                            if value < MIN_RERANK_LOGIT:
+                                continue
+                            score = value + 12 * float(semantic[i]) + 2.5 * duration_hits(i)
+                            confidence[i] = max(confidence.get(i, 0), float(semantic[i]))
+                            scores[i] = max(scores.get(i, float("-inf")), score)
+                    log.update(pairs=len(batch), accepted=len(scores))
             # Retry only missed short action clauses. Keep both thresholds and the
             # original question; unrelated neighbouring questions must not lend evidence.
             alternative = alternate_action_query(part) if not scores and not required else None
@@ -246,23 +355,36 @@ class LocalSearch:
                         if alt_sim[i] >= config.threshold
                         and all(term in rows[i]["text"] for term in conditions)
                     ][:12]
-                    if batch:
-                        logits = rerank(alternative, [rows[i]["text"] for i in batch])
-                        for i, value in zip(batch, logits, strict=True):
-                            if value >= MIN_RERANK_LOGIT:
-                                confidence[i] = max(confidence.get(i, 0), float(alt_sim[i]))
-                                scores[i] = value + 12 * float(alt_sim[i]) + 2.5 * duration_hits(i)
+                    logits = rerank(alternative, [rows[i]["text"] for i in batch]) if batch else []
+                    for i, value in zip(batch, logits, strict=True):
+                        if value >= MIN_RERANK_LOGIT:
+                            confidence[i] = max(confidence.get(i, 0), float(alt_sim[i]))
+                            scores[i] = value + 12 * float(alt_sim[i]) + 2.5 * duration_hits(i)
                     log.update(pairs=len(batch), accepted=len(scores))
+            if multi and not required:
+                for i in scores:
+                    scores[i] += action_bonus(part, rows[i]["text"])
             lane = sorted(scores, key=scores.get, reverse=True)
             if not lane:
                 self.missing.append(index)
             lanes.append(lane)
+            lane_scores.append(scores)
         with self.node("coverage") as log:
             selected = {}
             for rank in range(max(map(len, lanes), default=0)):
-                for lane in lanes:
-                    if rank < len(lane) and len(selected) < max(1, min(5, config.top_k)):
-                        selected.setdefault(lane[rank], [])
+                candidates = [
+                    (lane[rank], scores[lane[0]] - scores[lane[rank]] + 0.25 * scores[lane[0]])
+                    for lane, scores in zip(lanes, lane_scores, strict=True)
+                    if rank < len(lane)
+                ]
+                budget = max(1, min(5, config.top_k))
+                if rank and len(candidates) > budget - len(selected):
+                    # Break the final slot tie by both distance to the top hit
+                    # and uncertainty, not by the order of questions.
+                    candidates.sort(key=lambda pair: pair[1])
+                for candidate, _ in candidates:
+                    if len(selected) < budget:
+                        selected.setdefault(candidate, [])
             for n, lane in enumerate(lanes, 1):
                 nums = set()
                 for i in selected:

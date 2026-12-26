@@ -1,0 +1,69 @@
+{
+  "scope": "One cross-file browser request with warm retrieval; all request model loading included",
+  "candidate_evidence_ms": 3944.8,
+  "complete_ms": 17956.4,
+  "trace_id": "96ba6aa489e6457896ce36557b9b68f3",
+  "provider": {
+    "available": true,
+    "calls": [
+      {
+        "stage": "intent",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "elapsed_ms": 3893.8,
+        "prompt_tokens": 226,
+        "completion_tokens": 22,
+        "load_ms": 12.79,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "answer_batch",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "elapsed_ms": 8482.56,
+        "prompt_tokens": 527,
+        "completion_tokens": 67,
+        "load_ms": 6.82,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "elapsed_ms": 5503.78,
+        "prompt_tokens": 496,
+        "completion_tokens": 17,
+        "load_ms": 4.1,
+        "done_reason": "stop"
+      }
+    ],
+    "prompt_tokens": 1249,
+    "completion_tokens": 106,
+    "model_ms": 17880.14,
+    "load_ms": 23.71,
+    "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+  },
+  "checks": [
+    "both_sources",
+    "facts_in_correct_sections",
+    "no_unverified_answer",
+    "three_native_calls",
+    "one_text_model",
+    "expanded_source_preserved_after_verification",
+    "no_browser_errors"
+  ],
+  "repeat": {
+    "complete_ms": 2522.4,
+    "cached": true,
+    "calls": [
+      "intent"
+    ]
+  },
+  "missing": {
+    "route": "no_match",
+    "model_calls": 0,
+    "elapsed_ms": 23.89
+  },
+  "policy": {
+    "route": "pending_review",
+    "model_calls": 0,
+    "candidate_evidence": false
+  }
+}

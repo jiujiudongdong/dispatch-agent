@@ -163,8 +163,21 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
     if state.get("retry_count"):
         for task in tasks:
             task["retry"] = True
+    compact = (
+        run_config.compact_refs
+        and not state.get("retry_count")
+        and callable(getattr(llm, "answer_by_span", None))
+        and all(len(labels) == 1 for labels in allowed.values())
+    )
+    quote = (
+        run_config.quote_selection
+        and not state.get("retry_count")
+        and callable(getattr(llm, "select_quotes", None))
+        and any(len(labels) > 1 for labels in allowed.values())
+    )
+    template = "answer_quotes" if quote else "answer_span" if compact else "answer_batch"
     prompt = render(
-        load_prompt("answer_batch", run_config.prompt_version),
+        load_prompt(template, run_config.prompt_version),
         context=context,
         tasks=json.dumps(tasks, ensure_ascii=False),
     )
@@ -178,7 +191,12 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
         if not 2 <= len(parts) <= 5 or any(not labels for labels in allowed.values()):
             raise ValueError("Missing per-question evidence")
         issue = "model_error"
-        raw = llm.answer_many(prompt, allowed, support_choices=support_choices)
+        if quote:
+            raw = llm.select_quotes(prompt, support_choices)
+        elif compact:
+            raw = llm.answer_by_span(prompt, support_choices)
+        else:
+            raw = llm.answer_many(prompt, allowed, support_choices=support_choices)
         issue = "invalid_response"
         payload = parse_json_object(raw)
         if not isinstance(payload, dict) or set(payload) != set(allowed):
@@ -186,6 +204,41 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
         for ident, labels in allowed.items():
             issue = "invalid_response"
             item = payload[ident]
+            if quote:
+                issue = "invalid_citations"
+                if (
+                    not isinstance(item, list)
+                    or not 1 <= len(item) <= 3
+                    or any(
+                        not isinstance(ref, str) or ref not in support_choices[ident]
+                        for ref in item
+                    )
+                ):
+                    raise ValueError("Missing or unsupported quote")
+                selected = list(dict.fromkeys(item))
+                item = {
+                    "support": selected[0],
+                    "citations": [spans[key]["citation"] for key in selected],
+                    "answer": "\n".join(
+                        f"原文 {spans[key]['citation']}「{spans[key]['text'].strip()}」"
+                        for key in selected
+                    ),
+                }
+            if compact:
+                if not isinstance(item, dict) or set(item) != {"ref", "answer"}:
+                    raise ValueError("Malformed span response")
+                ref = item["ref"]
+                if ref == "" and item["answer"] == "":
+                    issue = "abstained"
+                    raise ValueError("Insufficient evidence")
+                issue = "invalid_citations"
+                if not isinstance(ref, str) or ref not in support_choices[ident]:
+                    raise ValueError("No allowed span citation")
+                item = {
+                    "support": ref,
+                    "answer": item["answer"],
+                    "citations": [spans[ref]["citation"]],
+                }
             if not isinstance(item, dict) or set(item) != {"support", "answer", "citations"}:
                 raise ValueError("Malformed task answer")
             answer, citations = item["answer"], item["citations"]

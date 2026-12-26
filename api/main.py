@@ -48,6 +48,7 @@ from agentkit.risk_platform import Violation, audit, check_text, read_upload, re
 from agentkit.risk_platform.documents import case_file, check_document, check_parsed
 from api.field import mount_field
 from api.platform import mount_platform
+from app.answer_cache import VerifiedAnswers, cache_key
 from app.field import check_question, guide_answer
 from app.graph.agent_state import initial_state
 from app.graph.builder import build_graph, graph_config
@@ -88,6 +89,7 @@ app = FastAPI(
     title="Dispatch Agent · AR 现场记录与规范问答", version="0.2.0-alpha.1", lifespan=lifespan
 )
 
+_answers = VerifiedAnswers()
 _DEMO_DIR = Path(__file__).resolve().parent.parent / "demo"
 if _DEMO_DIR.exists():
     app.mount("/demo", StaticFiles(directory=str(_DEMO_DIR), html=True), name="demo")
@@ -321,6 +323,7 @@ def _index_batch(uploads, tenant, config, ledger):
 class ChatRequest(BaseModel):
     question: str
     mode: Literal["chat", "search"] = "chat"
+    refresh: bool = False
     session_id: str = "default"
     trace_id: str | None = None
 
@@ -418,6 +421,8 @@ def chat(request: Request, req: ChatRequest):
             graph = build_graph(llm, config, retriever=retriever)
             emitted = 0
             evidence_sent = False
+            key = None
+            reused = False
             result = {}
             # Stream progress only. Unverified intermediate answers stay on the server.
             for state in graph.stream(
@@ -453,6 +458,17 @@ def chat(request: Request, req: ChatRequest):
                             ),
                         )
                         evidence_sent = True
+                        if os.getenv("VERIFIED_CACHE", "").lower() in {"true", "1", "yes"}:
+                            key = cache_key(config, state, req.session_id)
+                            if req.refresh and key:
+                                _answers.discard(key)
+                            cached = _answers.get(key) if key and not req.refresh else None
+                            if cached:
+                                result = state | cached
+                                reused = True
+                                break
+            if key and not reused:
+                _answers.put(key, result)
             result = _protect_result(result, ledger, trace_id, "chat")
             from app.telemetry import model_summary
 
@@ -463,6 +479,7 @@ def chat(request: Request, req: ChatRequest):
                     trace_id,
                     "qa_performance",
                     result.get("route") or "unknown",
+                    cached=reused,
                     model_ms=telemetry["model_ms"],
                     prompt_tokens=telemetry["prompt_tokens"],
                     completion_tokens=telemetry["completion_tokens"],
@@ -509,6 +526,7 @@ def chat(request: Request, req: ChatRequest):
                     "trace_id": trace_id,
                     "route": result.get("route"),
                     "generation": telemetry,
+                    "cached": reused,
                     **({"issue": issue} if issue else {}),
                     "citations": result.get("citations", []),
                     "evidence": redact(evidence_for(result.get("docs") or [], evidence_labels)),

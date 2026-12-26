@@ -1,0 +1,124 @@
+[
+  {
+    "case": "lab-04-09",
+    "elapsed_ms": 72861,
+    "route": "evidence_only",
+    "issue": "verification_failed",
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 0,
+    "cited": [],
+    "answer": "生成或引用核验未通过。以下仅展示候选原文，请人工核对。回答未通过原文核对，请检查问题中的条件或版本。",
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify",
+      "answer_batch",
+      "verify"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-13-09",
+    "elapsed_ms": 28142,
+    "route": "done",
+    "issue": null,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR13501"
+      ],
+      [
+        "XR01503"
+      ]
+    ],
+    "answer": "问题 1 [1]\n原文 [1]「复核才发现现行演示版单段上限为60秒、历史版1.0为30秒，30秒以上片段不能按旧版规则验收，应退回分段并逐段标记版本。」\n\n问题 2 [2]\n原文 [2]「修复验收是勾选后的新录像有音轨，旧样本仍保持无声，不自动补录或改写。」",
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-17-09",
+    "elapsed_ms": 60582,
+    "route": "evidence_only",
+    "issue": "verification_failed",
+    "expected": 2,
+    "candidate_hits": 1,
+    "citation_hits": 0,
+    "cited": [],
+    "answer": "生成或引用核验未通过。以下仅展示候选原文，请人工核对。回答未通过原文核对，请检查问题中的条件或版本。",
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify",
+      "answer_batch",
+      "verify"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-20-09",
+    "elapsed_ms": 58706,
+    "route": "done",
+    "issue": null,
+    "expected": 2,
+    "candidate_hits": 1,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR20501"
+      ],
+      [
+        "XR17105"
+      ]
+    ],
+    "answer": "问题 1 [1]\n因为演示员将58秒操作拆成两段录制，停录后仅手动下载首段，回放时只见前半段，误以为完整。\n\n问题 2 [4]\n因为原型浏览器中不接麦克风、不改音频设置，直接录制时文件默认无音轨，音量条可拖动但无声音。",
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify",
+      "answer_batch",
+      "verify"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-09-09",
+    "elapsed_ms": 34258,
+    "route": "done",
+    "issue": null,
+    "expected": 2,
+    "candidate_hits": 1,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR16502"
+      ],
+      [
+        "XR04506"
+      ]
+    ],
+    "answer": "问题 1 [1]\n原文 [1]「演示测试员先在历史版1.0原型中点录制，等待到31秒，页面提示停止，初看像是60秒上限失效；」\n原文 [1]「复核确认当前切换到了历史版配置，其上限为30秒。」\n原文 [1]「反例步骤是不清空本地配置就从现行演示版切到1.0，再开始超过半分钟的录像。」\n\n问题 2 [2]\n原文 [2]「同步合并时重叠区保留两份拍手声，听感像回声。」\n原文 [2]「按时间码只保留第一段0至20秒、第二段20至35秒，重叠点放一次拍掌；」",
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  }
+]
