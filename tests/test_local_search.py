@@ -324,3 +324,49 @@ def test_sse_batch_keeps_sources_separate_and_still_verifies(client, monkeypatch
     assert done["route"] == "done" and done["citations"] == ["[1]", "[2]"]
     assert llm.batch_calls == 1 and len(llm.verifications) == 1
     assert raw.index("event: evidence") < raw.index("event: answer")
+
+
+def test_action_query_retries_only_the_missing_part(client, monkeypatch):
+    client.post(
+        "/ingest/batch", files=[document("manual.docx", "完成录制后手动保存。页面关闭后文件丢失。")]
+    )
+    calls = []
+
+    def score(question, texts):
+        calls.append(question)
+        return [-5.0 if question.startswith("关页面") else 1.0] * len(texts)
+
+    monkeypatch.setattr(local_search, "rerank", score)
+    result = query(client, "完成录制后文件会保存吗？关页面前要注意什么？")
+    assert result["route"] == "search" and result["evidence"][0]["parts"] == [1, 2]
+    assert calls == ["完成录制后文件会保存吗", "关页面前要注意什么", "页面关闭前要注意什么"]
+    assert result["parts"][1] == calls[1]
+    assert [s["part"] for s in result["retrieval_steps"] if s["node"] == "rephrase"] == [2]
+
+
+@pytest.mark.parametrize(
+    ("question", "alternative"),
+    [
+        ("上传文件之后如何查看", "文件上传之后如何查看"),
+        ("重启设备之前需要保存吗", "设备重启之前需要保存吗"),
+        ("不关闭页面会怎样", None),
+        ("关不掉页面时怎么办", None),
+        ("导出XR99999之后怎么查看", None),
+        ("删除文件", None),
+    ],
+)
+def test_action_rewrite_preserves_constraints(question, alternative):
+    from agentkit.data_platform.query_plan import alternate_action_query
+
+    assert alternate_action_query(question) == alternative
+
+
+def test_rephrasing_cannot_lower_thresholds_or_bypass_identifiers(client, monkeypatch):
+    client.post("/ingest/batch", files=[document("manual.docx", "页面关闭后未保存资料将丢失。")])
+    monkeypatch.setattr(local_search, "rerank", lambda q, t: [-4.0] * len(t))
+    result = query(client, "关闭页面前怎么做")
+    assert result["route"] == "no_match" and result["missing"] == [1]
+    assert any(s["node"] == "rephrase" and s["accepted"] == 0 for s in result["retrieval_steps"])
+    result = query(client, "关闭页面前怎么处理 XR99999")
+    assert result["route"] == "no_match"
+    assert all(s["node"] != "rephrase" for s in result["retrieval_steps"])

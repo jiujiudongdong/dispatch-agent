@@ -18,12 +18,13 @@ from qdrant_client.models import FieldCondition, Filter, MatchValue
 
 from agentkit.common.result import RetrievalResult
 from agentkit.data_platform.chunker import extract_nums
-from agentkit.data_platform.query_plan import grams, split_query
+from agentkit.data_platform.query_plan import alternate_action_query, grams, split_query
 from agentkit.data_platform.version import active_version
 from agentkit.risk_platform import Violation
 
 COLLECTION = "uploaded_bge_zh_v15"
 MAX_CHUNKS = 5000
+MIN_RERANK_LOGIT = -3.5
 INDEX_LOCK = threading.RLock()
 MODEL_LOCK = threading.RLock()
 DEFAULT_DIR = Path(__file__).resolve().parents[2] / "retrieval-lab" / "agentic" / "models"
@@ -215,7 +216,9 @@ class LocalSearch:
                         if not all(term in rows[i]["text"] for term in conditions):
                             continue
                         if i in exact or (
-                            not required and sim[i] >= config.threshold and value >= -3.5
+                            not required
+                            and sim[i] >= config.threshold
+                            and value >= MIN_RERANK_LOGIT
                         ):
                             confidence[i] = max(confidence.get(i, 0), float(sim[i]))
                             scores[i] = (
@@ -231,6 +234,25 @@ class LocalSearch:
                     and (exact or max(logits) >= -2)
                 ):
                     break
+            # Retry only missed short action clauses. Keep both thresholds and the
+            # original question; unrelated neighbouring questions must not lend evidence.
+            alternative = alternate_action_query(part) if not scores and not required else None
+            if alternative:
+                with self.node("rephrase", part=index) as log:
+                    alt_sim = matrix @ np.asarray(embed([alternative])[0], dtype=np.float32)
+                    batch = [
+                        i
+                        for i in np.argsort(-alt_sim).tolist()
+                        if alt_sim[i] >= config.threshold
+                        and all(term in rows[i]["text"] for term in conditions)
+                    ][:12]
+                    if batch:
+                        logits = rerank(alternative, [rows[i]["text"] for i in batch])
+                        for i, value in zip(batch, logits, strict=True):
+                            if value >= MIN_RERANK_LOGIT:
+                                confidence[i] = max(confidence.get(i, 0), float(alt_sim[i]))
+                                scores[i] = value + 12 * float(alt_sim[i]) + 2.5 * duration_hits(i)
+                    log.update(pairs=len(batch), accepted=len(scores))
             lane = sorted(scores, key=scores.get, reverse=True)
             if not lane:
                 self.missing.append(index)

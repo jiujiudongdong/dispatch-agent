@@ -1,0 +1,512 @@
+{
+  "snapshot": "v20261226_0912",
+  "overall": {
+    "count": 50,
+    "positive": 45,
+    "negative": 5,
+    "strict_recall_at_5": 0.6444,
+    "equivalent_recall_at_5": 0.6667,
+    "strict_complete": 28,
+    "rejected_negative": 5,
+    "rejected_positive": 2,
+    "p95_ms": 873
+  },
+  "categories": {
+    "场景问答": {
+      "count": 30,
+      "positive": 30,
+      "negative": 0,
+      "strict_recall_at_5": 0.5667,
+      "equivalent_recall_at_5": 0.6,
+      "strict_complete": 17,
+      "rejected_negative": 0,
+      "rejected_positive": 2,
+      "p95_ms": 723
+    },
+    "无依据": {
+      "count": 5,
+      "positive": 0,
+      "negative": 5,
+      "strict_recall_at_5": null,
+      "equivalent_recall_at_5": null,
+      "strict_complete": 0,
+      "rejected_negative": 5,
+      "rejected_positive": 0,
+      "p95_ms": 859
+    },
+    "编号定位": {
+      "count": 10,
+      "positive": 10,
+      "negative": 0,
+      "strict_recall_at_5": 1.0,
+      "equivalent_recall_at_5": 1.0,
+      "strict_complete": 10,
+      "rejected_negative": 0,
+      "rejected_positive": 0,
+      "p95_ms": 505
+    },
+    "跨文件": {
+      "count": 5,
+      "positive": 5,
+      "negative": 0,
+      "strict_recall_at_5": 0.4,
+      "equivalent_recall_at_5": 0.4,
+      "strict_complete": 1,
+      "rejected_negative": 0,
+      "rejected_positive": 0,
+      "p95_ms": 1026
+    }
+  },
+  "cases": [
+    {
+      "case": "lab-04-01",
+      "category": "场景问答",
+      "ms": 662,
+      "expected": 1,
+      "count": 4,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-04-02",
+      "category": "场景问答",
+      "ms": 356,
+      "expected": 1,
+      "count": 5,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-04-03",
+      "category": "编号定位",
+      "ms": 436,
+      "expected": 1,
+      "count": 1,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-04-04",
+      "category": "场景问答",
+      "ms": 391,
+      "expected": 1,
+      "count": 5,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-04-05",
+      "category": "场景问答",
+      "ms": 898,
+      "expected": 1,
+      "count": 4,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-04-06",
+      "category": "场景问答",
+      "ms": 430,
+      "expected": 1,
+      "count": 1,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-04-07",
+      "category": "编号定位",
+      "ms": 403,
+      "expected": 1,
+      "count": 1,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-04-08",
+      "category": "场景问答",
+      "ms": 682,
+      "expected": 1,
+      "count": 0,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-04-09",
+      "category": "跨文件",
+      "ms": 678,
+      "expected": 2,
+      "count": 5,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-04-10",
+      "category": "无依据",
+      "ms": 727,
+      "expected": 0,
+      "count": 0,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-13-01",
+      "category": "场景问答",
+      "ms": 404,
+      "expected": 1,
+      "count": 5,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-13-02",
+      "category": "场景问答",
+      "ms": 381,
+      "expected": 1,
+      "count": 3,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-13-03",
+      "category": "编号定位",
+      "ms": 418,
+      "expected": 1,
+      "count": 1,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-13-04",
+      "category": "场景问答",
+      "ms": 325,
+      "expected": 1,
+      "count": 4,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-13-05",
+      "category": "场景问答",
+      "ms": 361,
+      "expected": 1,
+      "count": 5,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-13-06",
+      "category": "场景问答",
+      "ms": 388,
+      "expected": 1,
+      "count": 5,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-13-07",
+      "category": "编号定位",
+      "ms": 378,
+      "expected": 1,
+      "count": 1,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-13-08",
+      "category": "场景问答",
+      "ms": 413,
+      "expected": 1,
+      "count": 5,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-13-09",
+      "category": "跨文件",
+      "ms": 873,
+      "expected": 2,
+      "count": 5,
+      "strict": 2,
+      "equivalent": 2
+    },
+    {
+      "case": "lab-13-10",
+      "category": "无依据",
+      "ms": 788,
+      "expected": 0,
+      "count": 0,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-17-01",
+      "category": "场景问答",
+      "ms": 353,
+      "expected": 1,
+      "count": 5,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-17-02",
+      "category": "场景问答",
+      "ms": 420,
+      "expected": 1,
+      "count": 5,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-17-03",
+      "category": "编号定位",
+      "ms": 439,
+      "expected": 1,
+      "count": 1,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-17-04",
+      "category": "场景问答",
+      "ms": 325,
+      "expected": 1,
+      "count": 2,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-17-05",
+      "category": "场景问答",
+      "ms": 356,
+      "expected": 1,
+      "count": 5,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-17-06",
+      "category": "场景问答",
+      "ms": 403,
+      "expected": 1,
+      "count": 5,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-17-07",
+      "category": "编号定位",
+      "ms": 505,
+      "expected": 1,
+      "count": 1,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-17-08",
+      "category": "场景问答",
+      "ms": 378,
+      "expected": 1,
+      "count": 5,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-17-09",
+      "category": "跨文件",
+      "ms": 823,
+      "expected": 2,
+      "count": 5,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-17-10",
+      "category": "无依据",
+      "ms": 850,
+      "expected": 0,
+      "count": 0,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-20-01",
+      "category": "场景问答",
+      "ms": 706,
+      "expected": 1,
+      "count": 5,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-20-02",
+      "category": "场景问答",
+      "ms": 440,
+      "expected": 1,
+      "count": 5,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-20-03",
+      "category": "编号定位",
+      "ms": 448,
+      "expected": 1,
+      "count": 1,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-20-04",
+      "category": "场景问答",
+      "ms": 432,
+      "expected": 1,
+      "count": 5,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-20-05",
+      "category": "场景问答",
+      "ms": 389,
+      "expected": 1,
+      "count": 5,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-20-06",
+      "category": "场景问答",
+      "ms": 434,
+      "expected": 1,
+      "count": 3,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-20-07",
+      "category": "编号定位",
+      "ms": 383,
+      "expected": 1,
+      "count": 1,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-20-08",
+      "category": "场景问答",
+      "ms": 388,
+      "expected": 1,
+      "count": 5,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-20-09",
+      "category": "跨文件",
+      "ms": 1026,
+      "expected": 2,
+      "count": 5,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-20-10",
+      "category": "无依据",
+      "ms": 859,
+      "expected": 0,
+      "count": 0,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-09-01",
+      "category": "场景问答",
+      "ms": 688,
+      "expected": 1,
+      "count": 1,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-09-02",
+      "category": "场景问答",
+      "ms": 386,
+      "expected": 1,
+      "count": 5,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-09-03",
+      "category": "编号定位",
+      "ms": 378,
+      "expected": 1,
+      "count": 1,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-09-04",
+      "category": "场景问答",
+      "ms": 723,
+      "expected": 1,
+      "count": 0,
+      "strict": 0,
+      "equivalent": 0
+    },
+    {
+      "case": "lab-09-05",
+      "category": "场景问答",
+      "ms": 384,
+      "expected": 1,
+      "count": 5,
+      "strict": 0,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-09-06",
+      "category": "场景问答",
+      "ms": 428,
+      "expected": 1,
+      "count": 5,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-09-07",
+      "category": "编号定位",
+      "ms": 464,
+      "expected": 1,
+      "count": 1,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-09-08",
+      "category": "场景问答",
+      "ms": 329,
+      "expected": 1,
+      "count": 5,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-09-09",
+      "category": "跨文件",
+      "ms": 766,
+      "expected": 2,
+      "count": 5,
+      "strict": 1,
+      "equivalent": 1
+    },
+    {
+      "case": "lab-09-10",
+      "category": "无依据",
+      "ms": 817,
+      "expected": 0,
+      "count": 0,
+      "strict": 0,
+      "equivalent": 0
+    }
+  ]
+}

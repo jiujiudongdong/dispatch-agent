@@ -60,3 +60,19 @@ def split_query(q):
 
 def grams(s):
     return [m[0] or m[1] for m in re.finditer(r"[a-z0-9]+|(?=([\u4e00-\u9fff]{2}))", s.lower())]
+
+
+def alternate_action_query(part: str) -> str | None:
+    """Try a nominal form of a short action clause without dropping the time or question."""
+    verbs = {"关": "关闭", "开": "打开", "删": "删除", "存": "保存"}
+    match = re.fullmatch(
+        r"(关闭|打开|删除|保存|安装|上传|下载|提交|导出|导入|启动|重启|退出|切换|关|开|删|存)"
+        r"([\u4e00-\u9fff]{2,8}?)(之前|之后|前|后|时)(.{1,50})",
+        part,
+    )
+    if not match:
+        return None
+    verb, subject, when, rest = match.groups()
+    if re.search(r"[不没无未别再的了]", subject):
+        return None
+    return subject + verbs.get(verb, verb) + when + rest

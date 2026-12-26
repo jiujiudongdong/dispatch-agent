@@ -264,7 +264,7 @@ function showEvidence(data){
  }
  if(data.retrieval_steps?.length){
   const log=put(root,"details","");put(log,"summary","检索过程 · "+data.trace_id.slice(0,8));
-  const labels={snapshot:"加载快照",hybrid:"向量与 BM25 融合",rerank:"交叉编码器重排",supplement:"补检",coverage:"证据覆盖检查"};
+  const labels={snapshot:"加载快照",hybrid:"向量与 BM25 融合",rerank:"交叉编码器重排",supplement:"补检",rephrase:"调整语序补检",coverage:"证据覆盖检查"};
   for(const step of data.retrieval_steps){
    const count=step.chunks??step.candidates??step.pairs??step.selected;
    put(log,"small",[step.part?"问题 "+step.part:"",labels[step.node]||step.node,count+" 段",step.accepted!=null?"通过 "+step.accepted+" 段":"",step.elapsed_ms+" ms"].filter(Boolean).join(" · "));
