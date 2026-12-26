@@ -43,6 +43,8 @@ class Chunk:
     clause: str
     text: str
     nums: list[str] = field(default_factory=list)
+    block: int | None = None
+    page: int | None = None
 
 
 @dataclass
@@ -53,6 +55,8 @@ class _Item:
     clause: str
     text: str
     is_table: bool = False
+    block: int | None = None
+    page: int | None = None
 
 
 def count_tokens(text: str) -> int:
@@ -167,7 +171,7 @@ def _split_children(text: str, size: int, overlap: int) -> list[str]:
     return children
 
 
-def _build_items(doc: ParsedDoc) -> list[_Item]:
+def _build_items(doc: ParsedDoc, *, preserve_sources: bool = False) -> list[_Item]:
     """把块序列归并为"标题小节 / 独立表格"两类结构单元。"""
     items: list[_Item] = []
     order = 0
@@ -183,7 +187,17 @@ def _build_items(doc: ParsedDoc) -> list[_Item]:
             buf = []
             section_order = -1
 
-    for block in doc.blocks:
+    for position, block in enumerate(doc.blocks, 1):
+        # Numbered cases are independently citable. Never blend adjacent entries.
+        if (
+            preserve_sources
+            and block.kind == "paragraph"
+            and re.match(r"^[A-Z]{1,6}[-/]?\d{2,}\b", block.text)
+        ):
+            flush()
+            items.append(_Item(order, clause, block.text, block=position, page=block.page))
+            order += 1
+            continue
         if block.kind == "heading":
             flush()
             clause = block.text
@@ -201,7 +215,16 @@ def _build_items(doc: ParsedDoc) -> list[_Item]:
                 row_text = "\n".join(" | ".join(r) for r in rows)
                 if row_text:
                     text = f"{block.text}\n{row_text}"
-            items.append(_Item(order=order, clause=clause, text=text, is_table=True))
+            items.append(
+                _Item(
+                    order=order,
+                    clause=clause,
+                    text=text,
+                    is_table=True,
+                    block=position,
+                    page=block.page,
+                )
+            )
             order += 1
         else:
             if section_order < 0:
@@ -219,7 +242,9 @@ def chunk_document(doc: ParsedDoc, config: RunConfig) -> list[Chunk]:
         source = doc.meta.get("source")
         file_name = Path(source).name if source else "unknown"
         stem = Path(file_name).stem or "unknown"
-        items = sorted(_build_items(doc), key=lambda it: it.order)
+        items = sorted(
+            _build_items(doc, preserve_sources=config.local_retrieval), key=lambda it: it.order
+        )
 
         chunks: list[Chunk] = []
         parent_idx = 0
@@ -234,6 +259,8 @@ def chunk_document(doc: ParsedDoc, config: RunConfig) -> list[Chunk]:
                         parent_id=None,
                         file=file_name,
                         clause=item.clause,
+                        block=item.block,
+                        page=item.page,
                         text=item.text,
                         nums=extract_nums(item.text),
                     )
@@ -248,6 +275,8 @@ def chunk_document(doc: ParsedDoc, config: RunConfig) -> list[Chunk]:
                         parent_id=None,
                         file=file_name,
                         clause=item.clause,
+                        block=item.block,
+                        page=item.page,
                         text=parent_text,
                         nums=extract_nums(parent_text),
                     )
@@ -261,6 +290,8 @@ def chunk_document(doc: ParsedDoc, config: RunConfig) -> list[Chunk]:
                             parent_id=pid,
                             file=file_name,
                             clause=item.clause,
+                            block=item.block,
+                            page=item.page,
                             text=child_text,
                             nums=extract_nums(child_text),
                         )

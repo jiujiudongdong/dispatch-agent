@@ -30,6 +30,10 @@ input[type=checkbox]{accent-color:var(--mint);width:17px;height:17px;vertical-al
 #files .item{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;padding:10px 0}
 footer{max-width:1500px;margin:auto;padding:20px 3%;font-size:13px;color:#96adba}
 [hidden]{display:none!important}@media(max-width:940px){main{grid-template-columns:1fr}header{gap:12px}.stage{aspect-ratio:16/9}.controls,.pad{padding:15px}header a{margin:0 12px 0 0}}
+#evidence details{padding:12px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+#evidence summary{cursor:pointer;color:var(--mint);font-weight:550}
+#evidence p{white-space:pre-wrap;line-height:1.65;margin:10px 0;color:#d5e1e7}
+#evidence small{display:block;margin-top:8px;color:#a9bfcd}
 </style>
 <header><h1><svg viewBox="0 0 40 40" width="35" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 16V6h10m12 0h10v10M4 24v10h10m12 0h10V24"/><circle cx="20" cy="20" r="7"/></svg>现场协作 <span class="badge">AR 浏览器原型</span></h1>
 <div><a href="/demo/">文档与评测</a><a href="/platform">中台记录 ↗</a></div></header>
@@ -70,7 +74,7 @@ footer{max-width:1500px;margin:auto;padding:20px 3%;font-size:13px;color:#96adba
 <h2>规范查阅与问答</h2><p class="muted">仅输入通用业务问题，不要粘贴现场身份标识。照片、录像及名单内容不会自动附加到问答。</p>
 <p class="muted">离线操作帮助</p><div id="guides" class="row"><button>如何拍照</button><button>如何保存录像</button><button>如何核验车牌</button><button>如何核验人员编号</button></div><br>
 <label class="block" for="mode">查询方式</label>
-<select id="mode"><option value="chat">已入库规范问答</option><option value="local">单份文件查原文 · 离线</option></select>
+<select id="mode"><option value="chat">已入库规范问答</option><option value="search">已入库资料 · 只检索原文</option><option value="local">单份文件查原文 · 离线</option></select>
 <div id="local" hidden>
 <label class="block" for="reference">选择 PDF 文字版或 DOCX</label>
 <input id="reference" type="file" accept=".pdf,.docx">
@@ -79,7 +83,7 @@ footer{max-width:1500px;margin:auto;padding:20px 3%;font-size:13px;color:#96adba
 <label class="block" id="prompt" for="question">问题</label>
 <textarea id="question" rows="3" placeholder="例如，示例规范对记录留存有何要求？"></textarea>
 <button class="primary" id="ask">查询依据</button>
-<div id="answer" role="status">回答会显示可核对的来源。</div>
+<div id="answer" role="status">回答会显示可核对的来源。</div><div id="evidence"></div>
 </div>
 </section>
 </main>
@@ -230,13 +234,34 @@ for(const tab of ["check","qa"])$(tab+"Tab").onclick=()=>{
  $("checks").hidden=tab!=="check";$("qa").hidden=tab!=="qa";
  $("checkTab").setAttribute("aria-pressed",tab==="check");$("qaTab").setAttribute("aria-pressed",tab==="qa")
 };
+function showEvidence(data){
+ const root=$("evidence");root.replaceChildren();
+ const put=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
+ for(const [i,part] of (data.parts||[]).entries())put(root,"small","问题 "+(i+1)+" · "+part+(data.missing?.includes(i+1)?"　依据不足":""));
+ for(const e of data.evidence||[]){
+  const card=put(root,"details","");
+  put(card,"summary","["+e.number+"] "+(e.file||e.chunk)+(e.parts?.length?"　问题 "+e.parts.join("、"):""));
+  put(card,"p",e.text);
+  put(card,"small",[e.page?"第 "+e.page+" 页":"",e.block?"解析段落 "+e.block:"",e.clause,e.chunk,e.version].filter(Boolean).join(" · "));
+  if(["search","evidence_only"].includes(data.route)&&e.number===1)card.open=true;
+ }
+ if(data.retrieval_steps?.length){
+  const log=put(root,"details","");put(log,"summary","检索过程 · "+data.trace_id.slice(0,8));
+  const labels={snapshot:"加载快照",hybrid:"向量与 BM25 融合",rerank:"交叉编码器重排",supplement:"补检",coverage:"证据覆盖检查"};
+  for(const step of data.retrieval_steps){
+   const count=step.chunks??step.candidates??step.pairs??step.selected;
+   put(log,"small",[step.part?"问题 "+step.part:"",labels[step.node]||step.node,count+" 段",step.accepted!=null?"通过 "+step.accepted+" 段":"",step.elapsed_ms+" ms"].filter(Boolean).join(" · "));
+  }
+ }
+}
 function modeChanged(){
+ $("evidence").replaceChildren();
  const local=$("mode").value==="local";
  $("local").hidden=!local;
  $("prompt").textContent=local?"关键词 · 同一段内同时出现":"问题";
  $("question").placeholder=local?"例如，录像 保存":"例如，示例规范对记录留存有何要求？";
  $("question").value="";$("ask").textContent=local?"查找原文":"查询依据";
- $("answer").textContent=local?"输入关键词查看原文出处。":"回答会显示可核对的来源。"
+ $("answer").textContent=local?"输入关键词查看原文出处。" :$("mode").value==="search"?"只检索原文，不调用生成模型。":"回答会显示可核对的来源。"
 }
 $("mode").onchange=modeChanged;
 $("reference").onchange=()=>{$("answer").textContent="输入关键词查看原文出处。"};
@@ -244,7 +269,7 @@ for(const b of document.querySelectorAll("#guides button")) b.onclick=()=>{
  if(!$("ask").disabled){$("mode").value="chat";modeChanged();$("question").value=b.textContent;$("ask").click()}
 };
 $("ask").onclick=async()=>{
- const question=$("question").value.trim();if(!question)return;
+ const question=$("question").value.trim();if(!question)return; $("evidence").replaceChildren();
  const local=$("mode").value==="local",file=$("reference").files[0];
  if(local&&(!file||file.size>10485760)){$("answer").textContent="请选择 10 MiB 以内的 PDF 或 DOCX。";return}
  $("mode").disabled=$("reference").disabled=$("question").disabled=$("ask").disabled=true;
@@ -257,18 +282,34 @@ $("ask").onclick=async()=>{
    $("answer").textContent=file.name+"\n\n"+(parts.join("\n\n")||"未找到同时包含这些关键词的正文段落。请更换关键词或核对原件。");
    return
   }
-  const r=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question})});
+  const r=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,mode:$("mode").value})});
   if(!r.ok)throw Error((await r.json()).error?.message||"提问失败");
-  let answer="";
-  for(const block of (await r.text()).split("\n\n")){
-   const [name,line]=block.split("\n");if(!line)continue;const data=JSON.parse(line.slice(6));
-   if(name==="event: answer")answer+=data.delta;
-   if(name==="event: error")answer=data.message;
-   if(name==="event: done"){
-    if(data.route==="pending_review")answer="此问题需要人工核验。";
-    if(data.citations?.length)answer+="\n\n来源  "+data.citations.join(" · ")
+  let answer="",buffer="",finished=false;
+  const names={intent:"意图判断",rewrite:"问题改写",retrieve:"检索",generate:"生成候选回答",verify:"引用核验",fallback:"回退",human:"转人工"};
+  const progress=[];
+  const reader=r.body.getReader(),decoder=new TextDecoder();
+  while(true){
+   const {value,done}=await reader.read();
+   buffer+=decoder.decode(value,{stream:!done});
+   const blocks=buffer.split("\n\n");buffer=blocks.pop();
+   for(const block of blocks){
+    const [name,line]=block.split("\n");if(!line)continue;const data=JSON.parse(line.slice(6));
+    if(name==="event: node"){
+     progress.push((names[data.node]||data.node)+" "+(data.elapsed_ms/1000).toFixed(1)+"s");
+     $("answer").textContent="已完成　"+progress.join(" · ")+"\n正在处理，请稍候…";
+    }
+    if(name==="event: answer")answer+=data.delta;
+    if(name==="event: error")answer=data.message;
+    if(name==="event: done"){
+     finished=true;showEvidence(data);
+     if(progress.length){const line=document.createElement("small");line.textContent=progress.join(" · ");$("evidence").prepend(line)}
+     if(data.route==="pending_review")answer="此问题需要人工核验。";
+     if(data.citations?.length)answer+="\n\n来源  "+data.citations.join(" · ")
+    }
    }
+   if(done)break
   }
+  if(!finished)throw Error("连接中断，未收到完整结果，请重试。");
   $("answer").textContent=answer||"没有可用依据。"
  }catch(e){$("answer").textContent=e.message}finally{$("mode").disabled=$("reference").disabled=$("question").disabled=$("ask").disabled=false}
 };

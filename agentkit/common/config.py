@@ -42,8 +42,11 @@ class RunConfig:
     """
 
     # retrieval
+    local_retrieval: bool = field(default_factory=lambda: _env_bool("LOCAL_RETRIEVAL"))
     top_k: int = field(default_factory=lambda: _env_int("TOP_K", 5))
     threshold: float = field(default_factory=lambda: _env_float("THRESHOLD", 0.5))
+
+    structured_output: bool = field(default_factory=lambda: _env_bool("STRUCTURED_OUTPUT"))
 
     # generation
     temperature: float = field(default_factory=lambda: _env_float("TEMPERATURE", 0.7))
@@ -79,6 +82,8 @@ class RunConfig:
     def as_env_dict(self) -> dict[str, str]:
         """Export as printable env var dict (no secrets)."""
         return {
+            "LOCAL_RETRIEVAL": str(self.local_retrieval),
+            "STRUCTURED_OUTPUT": str(self.structured_output),
             "TOP_K": str(self.top_k),
             "THRESHOLD": str(self.threshold),
             "TEMPERATURE": str(self.temperature),

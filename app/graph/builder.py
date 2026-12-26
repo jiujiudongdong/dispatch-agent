@@ -66,7 +66,7 @@ def build_graph(
     graph.add_node("fallback", partial(fallback_node, run_config=config))
     graph.add_node("human", partial(human_node, run_config=config))
 
-    graph.set_entry_point("rewrite")
+    graph.set_entry_point("intent" if config.local_retrieval else "rewrite")
     graph.add_edge("rewrite", "intent")
     graph.add_conditional_edges(
         "intent",

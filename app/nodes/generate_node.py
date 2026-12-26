@@ -21,7 +21,7 @@ def generate_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     logger = node_logger(state, "generate", run_config)
     logger.info("node start")
     started = time.perf_counter()
-    question = state.get("rewritten") or state.get("question", "")
+    question = state.get("question") or state.get("rewritten", "")
     context = context_from_docs(state.get("docs") or [])
 
     prompt = render(
@@ -46,7 +46,8 @@ def generate_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     payload = parse_json_object(raw)
     if payload:
         answer = str(payload.get("answer") or "").strip()
-        citations = [str(c) for c in (payload.get("citations") or [])]
+        refs = payload.get("citations")
+        citations = [str(c) for c in refs] if isinstance(refs, list) else []
     else:
         answer = raw.strip()
         citations = []

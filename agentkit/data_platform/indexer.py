@@ -84,6 +84,8 @@ def _payload(tagged: TaggedChunk, tenant: str, index_version: str) -> dict:
     return {
         "chunk_id": chunk.chunk_id,
         "parent_id": chunk.parent_id,
+        "page": chunk.page,
+        "block": chunk.block,
         "file": chunk.file,
         "clause": chunk.clause,
         "text": chunk.text,

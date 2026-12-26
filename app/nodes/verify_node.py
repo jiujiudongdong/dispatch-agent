@@ -8,7 +8,7 @@ from agentkit.common.config import RunConfig
 from app.llm import LLM
 from app.nodes.common import (
     citations_text,
-    context_from_docs,
+    evidence_for,
     history_entry,
     node_logger,
     parse_json_object,
@@ -25,9 +25,11 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     logger.info("node start")
     started = time.perf_counter()
     retry_count = int(state.get("retry_count") or 0)
-    question = state.get("rewritten") or state.get("question", "")
+    question = state.get("question") or state.get("rewritten", "")
     answer = state.get("answer") or ""
-    context = context_from_docs(state.get("docs") or [])
+    docs = state.get("docs") or []
+    evidence = evidence_for(docs, state.get("citations") or [])
+    context = "\n\n".join(f"[{e['number']}] 来源：{e['file']}\n{e['text']}" for e in evidence)
 
     prompt = render(
         load_prompt("verify", run_config.prompt_version),
@@ -51,14 +53,11 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     elapsed = int((time.perf_counter() - started) * 1000)
 
     # 即使模型声称自检通过，也要求逐条引用可追溯到本轮检索结果。
-    citations = state.get("citations") or []
-    sources = set()
-    for doc in state.get("docs") or []:
-        metadata = doc.get("metadata") or {}
-        sources.update([doc.get("doc_id"), metadata.get("file"), *(metadata.get("nums") or [])])
-    if not citations or any(not c or c not in sources for c in citations):
+    required = {n for doc in docs for n in doc.get("metadata", {}).get("parts", [])}
+    covered = {n for item in evidence for n in item["parts"]}
+    if not evidence or not required.issubset(covered):
         passed = False
-        reason = "缺少可验证的来源"
+        reason = "引用缺失、歧义或未覆盖全部子问题"
     if passed:
         logger.info("node done", elapsed_ms=elapsed, token_usage=usage, passed=True)
         return {

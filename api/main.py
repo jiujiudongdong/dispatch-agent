@@ -9,18 +9,21 @@ from __future__ import annotations
 import json
 import uuid
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from qdrant_client import QdrantClient
+from starlette.concurrency import run_in_threadpool
 
 from agentkit.common.config import RunConfig
 from agentkit.common.errors import AgentKitError, VersionError
 from agentkit.common.platform import Ledger
 from agentkit.common.result import RetrievalResult, RunResult
 from agentkit.common.trace import generate_trace_id
+from agentkit.data_platform import local_search
 from agentkit.data_platform.catalog import record_document
 from agentkit.data_platform.chunker import chunk_document
 from agentkit.data_platform.indexer import OllamaEmbedder, build_index
@@ -46,6 +49,7 @@ from app.field import check_question, guide_answer
 from app.graph.agent_state import initial_state
 from app.graph.builder import build_graph, graph_config
 from app.llm import OllamaLLM
+from app.nodes.common import evidence_for
 
 app = FastAPI(title="Dispatch Agent · AR 现场记录与规范问答", version="0.2.0-alpha.1")
 
@@ -87,7 +91,7 @@ def make_llm(config: RunConfig):
 
 
 def make_embedder(config: RunConfig):
-    return OllamaEmbedder(config)
+    return local_search.embed if config.local_retrieval else OllamaEmbedder(config)
 
 
 def make_qdrant(config: RunConfig) -> QdrantClient:
@@ -125,48 +129,40 @@ async def ingest(
     file: UploadFile = File(...),  # noqa: B008 - FastAPI 依赖注入惯例
     tenant: str = Form("default"),  # noqa: B008 - FastAPI 依赖注入惯例
 ):
+    return await _ingest(request, [file], tenant)
+
+
+@app.post("/ingest/batch")
+async def ingest_batch(request: Request, files: list[UploadFile], tenant: str = Form("default")):
+    return await _ingest(request, files, tenant)
+
+
+async def _ingest(request, files, tenant):
     trace_id = generate_trace_id()
     request.state.trace_id = trace_id
     config = make_config()
     config.trace_id = trace_id
-
     ledger = Ledger(config.sqlite_path)
     try:
         validate_id(tenant)
-        suffix, content = await read_upload(file, {".pdf", ".docx"})
-        check_document(content, suffix)
-        check_text(file.filename or "")
-        doc = parse_document(Path(file.filename).name, config, content=content)
-        check_parsed(doc)
-        chunks = chunk_document(doc, config)
-        if not chunks:
-            raise Violation("EMPTY_DOCUMENT", "未检测到可索引内容", 422)
-        scores = score_chunks(chunks, config)
-        tagged = tag_chunks(chunks, config)
-        version = generate_version()
-        try:
-            register_version(version, config)
-        except VersionError:
-            version = f"{version}_{uuid.uuid4().hex[:4]}"
-            register_version(version, config)
-
-        client = make_qdrant(config)
-        try:
-            stats = build_index(
-                tagged,
-                config,
-                version,
-                tenant=tenant,
-                embedder=make_embedder(config),
-                client=client,
-            )
-        finally:
-            client.close()
-        if not stats.indexed:
-            raise Violation("EMPTY_INDEX", "未生成可用索引，保留原版本", 422)
-        activate_version(version, config)
-        summary = record_document(ledger, trace_id, version, content, scores, stats.indexed)
-        audit(ledger, trace_id, "ingest", "allowed", "OK")
+        if not 1 <= len(files) <= 20:
+            raise Violation("BATCH_COUNT", "请选择 1 至 20 份资料", 422)
+        uploads = []
+        names = set()
+        total = 0
+        for file in files:
+            suffix, content = await read_upload(file, {".pdf", ".docx"})
+            total += len(content)
+            if total > 50 * 1024 * 1024:
+                raise Violation("BATCH_BYTES", "单批文件总量不能超过 50 MiB", 413)
+            name = Path((file.filename or "").replace(chr(92), "/")).name
+            check_text(name)
+            stem = Path(name).stem.casefold()
+            if stem in names:
+                raise Violation("DUPLICATE", "同一批文件的主文件名不能重复", 422)
+            names.add(stem)
+            uploads.append((name, suffix, content))
+        return await run_in_threadpool(_index_batch, uploads, tenant, config, ledger)
     except Violation as exc:
         return _deny(ledger, trace_id, "ingest", exc)
     except AgentKitError:
@@ -174,27 +170,88 @@ async def ingest(
         return _error(422, "文档解析或建索引失败", trace_id)
     except Exception:
         audit(ledger, trace_id, "ingest", "error", "INGEST_ERROR")
-        return _error(500, "入库失败，请稍后重试", trace_id)
+        return _error(500, "入库失败，请检查模型及运行环境", trace_id)
 
+
+def _index_batch(uploads, tenant, config, ledger):
+    trace_id = config.trace_id
+    prepared = []
+    count = 0
+    for name, suffix, content in uploads:
+        check_document(content, suffix)
+        doc = parse_document(name, config, content=content)
+        check_parsed(doc)
+        chunks = chunk_document(doc, config)
+        if not chunks:
+            raise Violation("EMPTY_DOCUMENT", "未检测到可索引内容", 422)
+        count += sum(c.parent_id is not None or ":t" in c.chunk_id for c in chunks)
+        if config.local_retrieval and count > local_search.MAX_CHUNKS:
+            raise Violation("SNAPSHOT_LIMIT", "本地检索最多支持 5000 个分块，请缩小文档集", 422)
+        prepared.append((content, score_chunks(chunks, config), tag_chunks(chunks, config)))
+    with local_search.INDEX_LOCK:
+        version = generate_version()
+        try:
+            register_version(version, config)
+        except VersionError:
+            version = f"{version}_{uuid.uuid4().hex[:8]}"
+            register_version(version, config)
+        client = make_qdrant(config)
+        results = []
+        try:
+            embedder = make_embedder(config)
+            options = {"collection_name": local_search.COLLECTION} if config.local_retrieval else {}
+            for _, _, tagged in prepared:
+                stats = build_index(
+                    tagged,
+                    config,
+                    version,
+                    tenant=tenant,
+                    embedder=embedder,
+                    client=client,
+                    **options,
+                )
+                if not stats.indexed:
+                    raise Violation("EMPTY_INDEX", "未生成可用索引，保留原版本", 422)
+                results.append(stats)
+        finally:
+            client.close()
+        reports = [
+            record_document(ledger, trace_id, version, content, scores, stats.indexed)
+            for (content, scores, _), stats in zip(prepared, results, strict=True)
+        ]
+        activate_version(version, config)
+    audit(ledger, trace_id, "ingest", "allowed", "OK")
     return {
         "trace_id": trace_id,
         "index_version": version,
-        "chunks": stats.indexed,
-        "skipped_parents": stats.skipped,
-        "rejected": summary["rejected"],
-        "quality": summary["quality"],
+        "documents": len(results),
+        "chunks": sum(r.indexed for r in results),
+        "skipped_parents": sum(r.skipped for r in results),
+        "rejected": sum(r["rejected"] for r in reports),
+        "quality": round(sum(r["quality"] for r in reports) / len(reports), 1),
     }
 
 
 # ---------- /chat ----------
 class ChatRequest(BaseModel):
     question: str
+    mode: Literal["chat", "search"] = "chat"
     session_id: str = "default"
     trace_id: str | None = None
 
 
 def _sse(event: str, payload: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+
+
+def _steps(retriever):
+    if not isinstance(retriever, local_search.LocalSearch):
+        return {}
+    return {
+        "parts": redact(retriever.parts),
+        "missing": retriever.missing,
+        "retrieval_steps": retriever.events,
+    }
 
 
 @app.post("/chat")
@@ -217,7 +274,7 @@ def chat(request: Request, req: ChatRequest):
 
     def event_stream():
         try:
-            local = guide_answer(req.question)
+            local = guide_answer(req.question) if req.mode == "chat" else None
             if local:
                 audit(ledger, trace_id, "chat", "allowed", "LOCAL_GUIDE")
                 yield _sse("answer", {"delta": local})
@@ -237,18 +294,68 @@ def chat(request: Request, req: ChatRequest):
                 )
                 yield _sse("done", {"trace_id": trace_id, "route": "no_match", "citations": []})
                 return
+            if retriever is None and config.local_retrieval:
+                retriever = local_search.LocalSearch()
+            if req.mode == "search":
+                from agentkit.data_platform.retriever import retrieve
+                from app.nodes.common import docs_to_state
+
+                docs = docs_to_state(
+                    (retriever or retrieve)(req.question, config, tenant="default")
+                )
+                for doc in docs:
+                    check_text(doc["content"])
+                evidence = evidence_for(docs, [f"[{n}]" for n in range(1, min(len(docs), 5) + 1)])
+                audit(
+                    ledger, trace_id, "chat", "allowed" if docs else "no_match", "EVIDENCE_SEARCH"
+                )
+                yield _sse(
+                    "answer",
+                    {
+                        "delta": "以下为候选原文，请核对上下文。"
+                        if evidence
+                        else "资料不足，暂不提供结论。"
+                    },
+                )
+                yield _sse(
+                    "done",
+                    redact(
+                        {
+                            "trace_id": trace_id,
+                            "route": "search" if evidence else "no_match",
+                            "evidence": evidence,
+                            **_steps(retriever),
+                        }
+                    ),
+                )
+                return
             graph = build_graph(make_llm(config), config, retriever=retriever)
-            result = graph.invoke(
+            emitted = 0
+            result = {}
+            # Stream progress only. Unverified intermediate answers stay on the server.
+            for state in graph.stream(
                 initial_state(req.question, trace_id=trace_id),
                 graph_config(req.session_id),
-            )
+                stream_mode="values",
+            ):
+                result = state
+                history = state.get("history", [])
+                for item in history[emitted:]:
+                    yield _sse("node", {"node": item["node"], "elapsed_ms": item["elapsed_ms"]})
+                emitted = len(history)
             result = _protect_result(result, ledger, trace_id, "chat")
-            for item in result.get("history", []):
-                yield _sse(
-                    "node",
-                    {"node": item["node"], "elapsed_ms": item["elapsed_ms"]},
-                )
             answer = result.get("answer") or ""
+            docs = result.get("docs") or []
+            if docs and (
+                result.get("degraded")
+                or any(h["node"] == "fallback" for h in result.get("history", []))
+            ):
+                answer = "生成或引用核验未通过。以下仅展示候选原文，请人工核对。"
+                result["route"] = "evidence_only"
+                result["citations"] = [f"[{n}]" for n in range(1, min(len(docs), 5) + 1)]
+            if not docs and result.get("route") == "done":
+                result["route"] = "no_match"
+                answer = "资料不足，暂不提供结论。请补充资料或联系人工核对。"
             for start in range(0, len(answer), 24):
                 yield _sse("answer", {"delta": answer[start : start + 24]})
             yield _sse(
@@ -257,6 +364,10 @@ def chat(request: Request, req: ChatRequest):
                     "trace_id": trace_id,
                     "route": result.get("route"),
                     "citations": result.get("citations", []),
+                    "evidence": redact(
+                        evidence_for(result.get("docs") or [], result.get("citations") or [])
+                    ),
+                    **(_steps(retriever) if result.get("route") != "pending_review" else {}),
                 },
             )
         except Violation as exc:
@@ -297,7 +408,10 @@ def eval_run(request: Request, req: EvalRequest):
             if not case.question or len(case.question) > 4000:
                 raise Violation("QUESTION_LENGTH", "请检查用例问题长度", 422)
             check_text(case.case_id + " " + case.category)
-        graph = build_graph(make_llm(config), config, retriever=make_retriever())
+        retriever = make_retriever()
+        if retriever is None and config.local_retrieval:
+            retriever = local_search.LocalSearch()
+        graph = build_graph(make_llm(config), config, retriever=retriever)
 
         def entry(question: str, case_config: RunConfig) -> RunResult:
             case_trace = case_config.trace_id or generate_trace_id()

@@ -25,15 +25,18 @@ def retrieve_node(
     logger.info("node start")
     started = time.perf_counter()
     query = state.get("rewritten") or state.get("question", "")
+    if run_config.local_retrieval:
+        query = state.get("question") or query
     tenant: str = state.get("tenant") or "default"
 
     docs: list[RetrievalResult] = []
     try:
         fn: Retriever = retriever
         if fn is None:
+            from agentkit.data_platform.local_search import LocalSearch
             from agentkit.data_platform.retriever import retrieve as default_retrieve
 
-            fn = default_retrieve
+            fn = LocalSearch() if run_config.local_retrieval else default_retrieve
         docs = fn(query, run_config, tenant=tenant)
     except Exception as exc:  # noqa: BLE001 - 检索失败按空召回处理，走 fallback
         logger.error("retrieve failed, route fallback", error=repr(exc))

@@ -57,10 +57,45 @@ def docs_to_state(docs: list[RetrievalResult]) -> list[dict[str, Any]]:
     return [asdict(d) for d in docs]
 
 
+def evidence_for(docs, citations):
+    """Only unique references among the five blocks visible to the model are usable."""
+    matches = []
+    for citation in citations:
+        candidates = []
+        for pos, doc in enumerate(docs[:5], 1):
+            meta = doc.get("metadata") or {}
+            aliases = [
+                f"[{pos}]",
+                str(pos),
+                doc.get("doc_id"),
+                meta.get("file"),
+                *(meta.get("nums") or []),
+            ]
+            if citation and citation in aliases:
+                candidates.append(
+                    {
+                        "number": pos,
+                        "file": meta.get("file"),
+                        "chunk": doc.get("doc_id"),
+                        "clause": meta.get("clause"),
+                        "page": meta.get("page"),
+                        "block": meta.get("block"),
+                        "version": meta.get("index_version"),
+                        "parts": meta.get("parts", []),
+                        "text": doc["content"],
+                    }
+                )
+        if len(candidates) != 1:
+            return []
+        if candidates[0] not in matches:
+            matches.append(candidates[0])
+    return matches
+
+
 def context_from_docs(docs: list[dict[str, Any]], limit: int = 5) -> str:
     """把召回文档拼成带来源标注的上下文。"""
-    parts: list[str] = []
-    for idx, doc in enumerate(docs[:limit], start=1):
+    parts = []
+    for idx, doc in enumerate(docs[:limit], 1):
         meta = doc.get("metadata") or {}
         source = meta.get("file") or doc.get("doc_id") or f"doc{idx}"
         parts.append(f"[{idx}] 来源：{source}\n{doc.get('content', '')}")

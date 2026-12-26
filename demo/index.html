@@ -59,10 +59,10 @@
 <main>
   <section>
     <h2>1. 上传入库</h2>
-    <input id="file" type="file" accept=".pdf,.docx" />
+    <input id="file" multiple type="file" accept=".pdf,.docx" />
     <input id="tenant" type="text" value="default" placeholder="tenant（租户）" />
     <button id="btn-ingest">上传并入库</button>
-    <p class="hint">仅支持 PDF / DOCX；返回 index_version 与 chunk 数。</p>
+    <p class="hint">可选 1–20 份 PDF / DOCX。全批成功后替换当前快照，保留旧文档请一并选择。</p>
     <pre id="ingest-out">等待上传…</pre>
   </section>
 
@@ -93,11 +93,11 @@
       return;
     }
     const form = new FormData();
-    form.append("file", fileInput.files[0]);
+    for(const file of fileInput.files)form.append("files",file);
     form.append("tenant", $("tenant").value || "default");
     $("ingest-out").textContent = "上传中…";
     try {
-      const resp = await fetch("/ingest", { method: "POST", body: form });
+      const resp = await fetch("/ingest/batch", { method: "POST", body: form });
       const body = await resp.json();
       $("ingest-out").textContent = JSON.stringify(body, null, 2);
     } catch (err) {

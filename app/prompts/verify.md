@@ -14,22 +14,22 @@ version: v1
 
 ## 回答规则
 
-逐条核对答案中的事实与编号是否能在上下文中找到出处。
-
-用户问题：{{question}}
-
-候选引用：{{citations}}
-
-答案：
-{{answer}}
-
-上下文：
-{{context}}
+逐项比对回答与所引原文。全部有原文支持、答全问题时通过。
 
 ## 输出格式
 
-仅输出 JSON：{"pass": true|false, "reason": "简要理由"}
+返回 JSON 对象，pass 为布尔值，reason 用一句中文说明。
 
 ## 兜底规则
 
-无法核对时输出 {"pass": false, "reason": "无法核对"}。
+缺少证据时判为不通过。
+
+引用 {{citations}}
+原文
+{{context}}
+
+用户问题
+{{question}}
+
+待核验的回答
+{{answer}}

@@ -17,7 +17,7 @@ def intent_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     logger = node_logger(state, "intent", run_config)
     logger.info("node start")
     started = time.perf_counter()
-    question = state.get("rewritten") or state.get("question", "")
+    question = state.get("question") or state.get("rewritten", "")
 
     prompt = render(load_prompt("intent", run_config.prompt_version), question=question)
     raw = ""
