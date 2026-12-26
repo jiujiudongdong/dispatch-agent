@@ -1,0 +1,285 @@
+[
+  {
+    "id": "ops-01",
+    "question": "配置项以环境变量注入容器，更新 ConfigMap 后为什么没生效？",
+    "expected": [
+      {
+        "source": "configmap",
+        "contains": [
+          "环境变量",
+          "不会被自动更新"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-02",
+    "question": "同一个 CronJob 的上一次还没跑完，怎么让这次直接跳过？",
+    "expected": [
+      {
+        "source": "cron-jobs",
+        "contains": [
+          "Forbid",
+          "不允许并发"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-03",
+    "question": "为什么 Deployment 创建以后就改不了标签选择算符了？",
+    "expected": [
+      {
+        "source": "deployment",
+        "contains": [
+          "创建后",
+          "不可变"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-04",
+    "question": "我需要每台符合条件的机器都跑一个采集进程，用什么控制器？",
+    "expected": [
+      {
+        "source": "daemonset",
+        "contains": [
+          "DaemonSet",
+          "所有符合条件的节点"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-05",
+    "question": "Pod 里好几个 Init 容器是一起跑还是排队跑？",
+    "expected": [
+      {
+        "source": "init-containers",
+        "contains": [
+          "Init",
+          "按顺序"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-06",
+    "question": "移除 Pod 之后 emptyDir 里的临时文件还在吗？",
+    "expected": [
+      {
+        "source": "volumes",
+        "contains": [
+          "emptyDir",
+          "永久删除"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-07",
+    "question": "集群扩了几台机器，团队的资源配额也会跟着增加吗？",
+    "expected": [
+      {
+        "source": "resource-quotas",
+        "contains": [
+          "添加节点",
+          "不会自动"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-08",
+    "question": "Kubernetes 拉镜像失败后重试间隔最大能到多久？",
+    "expected": [
+      {
+        "source": "images",
+        "contains": [
+          "300 秒",
+          "延迟"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-09",
+    "question": "切到别的名字空间还能用同一个资源名吗？顺便问下，服务的 NodePort 默认能选哪些端口？",
+    "expected": [
+      {
+        "source": "namespaces",
+        "contains": [
+          "名字空间",
+          "跨名字空间",
+          "资源名称"
+        ]
+      },
+      {
+        "source": "service",
+        "contains": [
+          "30000-32767"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-10",
+    "question": "新版本上线出错，Deployment 怎么保留回滚的历史？另外，生产环境的镜像为什么不建议标 latest？",
+    "expected": [
+      {
+        "source": "deployment",
+        "contains": [
+          "修订历史",
+          "ReplicaSet"
+        ]
+      },
+      {
+        "source": "images",
+        "contains": [
+          "latest",
+          "难以追踪"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-11",
+    "question": "为什么 StatefulSet 里的 Pod 可以有稳定的网络标识？另外，容器启动很慢时该配哪种探针？",
+    "expected": [
+      {
+        "source": "statefulset",
+        "contains": [
+          "稳定的网络标识",
+          "稳定的存储"
+        ]
+      },
+      {
+        "source": "pod-lifecycle",
+        "contains": [
+          "较长时间",
+          "启动探针"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-12",
+    "question": "挂起 CronJob 会不会把已经在跑的那批任务停掉？另外，初始化容器失败时 kubelet 怎么处理？",
+    "expected": [
+      {
+        "source": "cron-jobs",
+        "contains": [
+          "不会影响",
+          "已经开始的任务"
+        ]
+      },
+      {
+        "source": "init-containers",
+        "contains": [
+          "失败",
+          "重启该 Init 容器"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-13",
+    "question": "配置文件想放进 ConfigMap，容量有没有上限？另外，提交资源请求超过配额会返回什么状态码？",
+    "expected": [
+      {
+        "source": "configmap",
+        "contains": [
+          "1 MiB"
+        ]
+      },
+      {
+        "source": "resource-quotas",
+        "contains": [
+          "配额",
+          "403"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-14",
+    "question": "没给容器镜像写标签时实际会用哪个？另外，Service 没写 targetPort 时会转发到哪个端口？",
+    "expected": [
+      {
+        "source": "images",
+        "contains": [
+          "不指定标签",
+          "latest"
+        ]
+      },
+      {
+        "source": "service",
+        "contains": [
+          "targetPort",
+          "相同的值"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-15",
+    "question": "DaemonSet 所在的节点被移出集群，原来的 Pod 怎么办？另外，滚动更新的最大不可用比例默认是多少？",
+    "expected": [
+      {
+        "source": "daemonset",
+        "contains": [
+          "节点从集群移除",
+          "回收"
+        ]
+      },
+      {
+        "source": "deployment",
+        "contains": [
+          "最大不可用比例",
+          "25%"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-16",
+    "question": "多个初始化容器没跑完，主容器能先启动吗？另外，想等探测通过才给 Pod 发流量，应该用哪种探针？",
+    "expected": [
+      {
+        "source": "init-containers",
+        "contains": [
+          "成功完成",
+          "主容器才会启动"
+        ]
+      },
+      {
+        "source": "pod-lifecycle",
+        "contains": [
+          "请求流量",
+          "就绪态探针"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ops-17",
+    "question": "怎样在表格里冻结首行？",
+    "expected": []
+  },
+  {
+    "id": "ops-18",
+    "question": "员工请年假最多能连续休几天？",
+    "expected": []
+  },
+  {
+    "id": "ops-19",
+    "question": "快递单丢了怎么查询这票货物的签收时间？",
+    "expected": []
+  },
+  {
+    "id": "ops-20",
+    "question": "Kubernetes 培训的线下考试中心在哪里？",
+    "expected": []
+  }
+]

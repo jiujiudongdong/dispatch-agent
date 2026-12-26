@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import time
 
@@ -35,6 +36,38 @@ def intent_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
             "risk": "high",
             "history": [
                 history_entry("intent", elapsed, token_usage("", ""), policy="human_required")
+            ],
+        }
+    if (
+        run_config.ranked_excerpts
+        and run_config.local_retrieval
+        and run_config.structured_output
+        and callable(getattr(llm, "route_label", None))
+    ):
+        prompt = render(load_prompt("route_label", run_config.prompt_version), question=question)
+        raw = ""
+        try:
+            raw = llm.route_label(prompt)
+            if not isinstance(raw, str):
+                raw = ""
+            label = json.loads(raw)
+        except Exception:
+            label = "unknown"
+        risk = "normal" if label == "普通" else "high"
+        return {
+            "intent": {
+                "intent": "query" if risk == "normal" else "human_required",
+                "confidence": None,
+                "risk": risk,
+            },
+            "risk": risk,
+            "history": [
+                history_entry(
+                    "intent",
+                    int((time.perf_counter() - started) * 1000),
+                    token_usage(prompt, raw),
+                    policy="route_label",
+                )
             ],
         }
     raw = ""

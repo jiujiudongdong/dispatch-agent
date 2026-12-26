@@ -1,0 +1,1852 @@
+[
+  {
+    "case": "lab-01-09",
+    "elapsed_ms": 9099,
+    "preview_ms": 2832,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 1523
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1287
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 193
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 6051
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 1.66,
+        "chunks": 997,
+        "vocabulary": "recording"
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 24.59,
+        "part": 1,
+        "expansion_terms": 2,
+        "candidates": 44,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 316.11,
+        "part": 1,
+        "skipped": 2,
+        "pairs": 10,
+        "accepted": 9
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 422.7,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 18
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 26.22,
+        "part": 2,
+        "expansion_terms": 2,
+        "candidates": 50,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 331.79,
+        "part": 2,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 12
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 397.14,
+        "part": 2,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 24
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.09,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 685,
+    "mode": "extractive",
+    "output_tokens": 10,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR17504"
+      ],
+      [
+        "XR02504"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「现场演练录像回放没有声音，测试员先检查音量并重启原型，仍无音频波形，一度判定拾音异常。」\n「实际触发条件是现行演示版默认无声，录像文件本就不含音轨。」\n「操作顺序是打开播放器音轨信息，查看“默认无声”标记，再检查录制设置。」\n\n问题 2 [2]\n案例原文摘答\n「XR02504 云视觉误发连续静帧。」\n「演练主动云视觉时，测试员本想只分析一张所选静帧，却开启连拍后逐张点选，结果多张预览进入待发送队列。」\n「反例发生在“主动启用”被误解为授权连续发送。」",
+    "attributed_hits": 1,
+    "models": [
+      "intent",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-02-09",
+    "elapsed_ms": 14005,
+    "preview_ms": 2964,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 1697
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1246
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 153
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 6236
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 0
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 4623
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.1,
+        "chunks": 997,
+        "vocabulary": "recording"
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 27.53,
+        "part": 1,
+        "expansion_terms": 3,
+        "candidates": 46,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 402.03,
+        "part": 1,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 11
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 461.23,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 19
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 31.64,
+        "part": 2,
+        "expansion_terms": 4,
+        "candidates": 54,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 369.04,
+        "part": 2,
+        "skipped": 1,
+        "pairs": 11,
+        "accepted": 4
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 399.43,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 15
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.17,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 1176,
+    "mode": "extractive",
+    "output_tokens": 16,
+    "expected": 2,
+    "candidate_hits": 1,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR17504"
+      ],
+      [
+        "XR03505"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「XR17504 默认无声被当成麦克风故障。」\n「现场演练录像回放没有声音，测试员先检查音量并重启原型，仍无音频波形，一度判定拾音异常。」\n「实际触发条件是现行演示版默认无声，录像文件本就不含音轨。」\n「操作顺序是打开播放器音轨信息，查看“默认无声”标记，再检查录制设置。」\n「修复在开始页和回放页明确提示；」\n「验收时新录像显示无音轨图标，开启实验配音选项后才记录测试音。」\n「例外是外部屏幕录制可能另行收录环境声，需单独标注。」\n\n问题 2 [2]\n案例原文摘答\n「XR03505 手动下载遗漏导致素材不在本地。」\n「现场演练看起来顺利，录像也保存在浏览器样本库，但复核共享文件夹时找不到“柜台布局走查”。」\n「触发条件是演示版不会自动下载为本地文件。」\n「操作顺序为回到录像片段管理，选中该60秒段，点“手动下载”，选择虚构演示目录，再校验文件可离线播放。」\n「下载列表出现对应文件，大小与720p时长估算相符；」\n「浏览器清理过站点数据时，先从演练备份包导入，不能把云端静帧当录像替代。」",
+    "attributed_hits": 1,
+    "models": [
+      "intent",
+      "verify",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-03-09",
+    "elapsed_ms": 9420,
+    "preview_ms": 3905,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 2431
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1451
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 132
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 5360
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 1.98,
+        "chunks": 997,
+        "vocabulary": "recording"
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 25.36,
+        "part": 1,
+        "expansion_terms": 0,
+        "candidates": 58,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 313.15,
+        "part": 1,
+        "skipped": 3,
+        "pairs": 9,
+        "accepted": 2
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 352.74,
+        "part": 1,
+        "skipped": 1,
+        "pairs": 11,
+        "accepted": 3
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 41.35,
+        "part": 2,
+        "expansion_terms": 6,
+        "candidates": 52,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 360.68,
+        "part": 2,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 11
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 348.21,
+        "part": 2,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 19
+      },
+      {
+        "node": "rephrase",
+        "elapsed_ms": 472.17,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 20
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 512.73,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 23
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.14,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 647,
+    "mode": "extractive",
+    "output_tokens": 10,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 2,
+    "cited": [
+      [
+        "XR03501"
+      ],
+      [
+        "XR05504"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「XR03501 跨卷同名片段误归档。」\n「演示员在“海岸卷”和“灯塔卷”各建同名“日落试录”，复盘时只看缩略图就把海岸段拖入灯塔卷。」\n「触发条件是两卷均有同名对象且预览首帧相近。」\n\n问题 2 [2]\n案例原文摘答\n「用历史版1.0回放31秒演练录像时，上传提示超出30秒；」\n「同一脚本在现行演示版可录到60秒。」\n「切换到现行演示版，重新录制31秒并手动下载保存，再拖入浏览器工作台；」",
+    "attributed_hits": 2,
+    "models": [
+      "intent",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-05-09",
+    "elapsed_ms": 11771,
+    "preview_ms": 2755,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 1474
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1261
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 87
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 4655
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 0
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 4246
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.33,
+        "chunks": 997,
+        "vocabulary": "recording"
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 23.83,
+        "part": 1,
+        "expansion_terms": 0,
+        "candidates": 50,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 303.58,
+        "part": 1,
+        "skipped": 3,
+        "pairs": 9,
+        "accepted": 5
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 348.72,
+        "part": 1,
+        "skipped": 1,
+        "pairs": 11,
+        "accepted": 9
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 30.13,
+        "part": 2,
+        "expansion_terms": 5,
+        "candidates": 46,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 327.88,
+        "part": 2,
+        "skipped": 1,
+        "pairs": 11,
+        "accepted": 11
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 435.47,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 17
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.09,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 1053,
+    "mode": "extractive",
+    "output_tokens": 16,
+    "expected": 2,
+    "candidate_hits": 1,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR05502"
+      ],
+      [
+        "XR06106"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「XR05502 标题断行误判。」\n「一张静帧里标题在拐弯处断成两行，自动复核把后半句当成批注。」\n「先框选标题区，再选“合并换行”，预览中标题连成一句且批注计数为零；」\n「若折行处有模糊缺口，手动补空格并标记待查。」\n\n问题 2 [2]\n案例原文摘答\n「XR06106 历史版1.0与现行录像限制对照。」\n「在录制演示前打开“版本能力说明”，选择历史版1.0。」\n「页面显示单段录像最长30秒；」\n「切到现行演示版后，上限变为60秒、最高720p、默认无声，拍摄内容保存在浏览器中，需手动下载。」\n「若测试中录到60秒，录制自动停止并生成可预览片段；」\n「存储不足时提示先下载或删除样片。」",
+    "attributed_hits": 1,
+    "models": [
+      "intent",
+      "verify",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-06-09",
+    "elapsed_ms": 8419,
+    "preview_ms": 3652,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 2491
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1141
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 38
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 4704
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.14,
+        "chunks": 997,
+        "vocabulary": "recording"
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 38.48,
+        "part": 1,
+        "expansion_terms": 4,
+        "candidates": 55,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 443.59,
+        "part": 1,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 6
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 352.39,
+        "part": 1,
+        "skipped": 1,
+        "pairs": 11,
+        "accepted": 14
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 493.62,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 19
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 31.72,
+        "part": 2,
+        "expansion_terms": 3,
+        "candidates": 57,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 332.23,
+        "part": 2,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 4
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 384.71,
+        "part": 2,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 7
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 409.46,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 19
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.09,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 599,
+    "mode": "extractive",
+    "output_tokens": 10,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR06504"
+      ],
+      [
+        "XR13508"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「演示后测试员找不到刚拍的合成核验截图，其实拍摄只保存在浏览器下载记录或页面相册；」\n「先在结果页点“保存到本机”，再查浏览器下载项。」\n「若清理了站点数据且未手动下载，样本无法从云端找回。」\n\n问题 2 [2]\n案例原文摘答\n「XR13508 历史版本规则混用。」\n「在兼容测试集中，将历史版1.0的28秒录像与现行版55秒录像放进同一“30秒上限”验收组，导致55秒样本被误判超长。」\n「修复时新增版本字段，历史版1.0按30秒检查，现行演示版按60秒检查，分别保存播放结果，例外是无法确认版本时先标待核。」",
+    "attributed_hits": 1,
+    "models": [
+      "intent",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-11-09",
+    "elapsed_ms": 7434,
+    "preview_ms": 2192,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 1019
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1150
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 109
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 5109
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.15,
+        "chunks": 997,
+        "vocabulary": "recording"
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 32.39,
+        "part": 1,
+        "expansion_terms": 2,
+        "candidates": 45,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 0.01,
+        "part": 1,
+        "skipped": 12,
+        "pairs": 0,
+        "accepted": 0
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 0.01,
+        "part": 1,
+        "skipped": 12,
+        "pairs": 0,
+        "accepted": 0
+      },
+      {
+        "node": "rephrase",
+        "elapsed_ms": 298.3,
+        "part": 1,
+        "pairs": 10,
+        "accepted": 3
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 404.28,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 14
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 21.65,
+        "part": 2,
+        "expansion_terms": 0,
+        "candidates": 51,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 238.01,
+        "part": 2,
+        "skipped": 4,
+        "pairs": 8,
+        "accepted": 2
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 19.83,
+        "part": 2,
+        "skipped": 11,
+        "pairs": 1,
+        "accepted": 2
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.09,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 631,
+    "mode": "extractive",
+    "output_tokens": 10,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR16103"
+      ],
+      [
+        "XR08505"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「XR16103 云视觉静帧主动发送。」\n「测试员进入云视觉面板，先选择一张浏览器内生成的虚构静帧，再手动开启“主动启用”，确认发送范围仅包含当前所选图片。」\n「未勾选的录像、标签页和本地文件不会上传；」\n\n问题 2 [2]\n案例原文摘答\n「导入“看似成功但复核发现问题”的虚构演练记录后，直接搜索“成功验收”，结果把一条存在段落错位的反例排到验收通过案例下方。」\n「复核时改用精确短语“可复现的反例”，并打开原文高亮，才能看到触发条件和失败观察。」\n「修复索引分词时保留“反例、复核、错位”等限定词，重建该卷索引后，正例与反例分组显示；」",
+    "attributed_hits": 1,
+    "models": [
+      "intent",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-08-09",
+    "elapsed_ms": 10787,
+    "preview_ms": 4614,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 3303
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1290
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 121
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 6029
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 1.9,
+        "chunks": 997,
+        "vocabulary": "recording"
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 54.05,
+        "part": 1,
+        "expansion_terms": 5,
+        "candidates": 51,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 386.79,
+        "part": 1,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 12
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 378.83,
+        "part": 1,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 24
+      },
+      {
+        "node": "rephrase",
+        "elapsed_ms": 390.87,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 24
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 381.22,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 30
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 42.86,
+        "part": 2,
+        "expansion_terms": 6,
+        "candidates": 54,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 370.77,
+        "part": 2,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 10
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 352.5,
+        "part": 2,
+        "skipped": 1,
+        "pairs": 11,
+        "accepted": 20
+      },
+      {
+        "node": "rephrase",
+        "elapsed_ms": 471.76,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 22
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 467.42,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 29
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.12,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 674,
+    "mode": "extractive",
+    "output_tokens": 10,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 2,
+    "cited": [
+      [
+        "XR08502"
+      ],
+      [
+        "XR07504"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「XR08502 旧版30秒录像说明被新版60秒覆盖。」\n「先导入历史版1.0操作说明，再导入现行演示版说明；」\n「检索“单段录像上限”时，首条只显示60秒、720p、默认无声，30秒旧规则被折叠到修订记录。」\n\n问题 2 [2]\n案例原文摘答\n「XR07504 历史版30秒限制误套到现行录像。」\n「测试员把离线演练配置切换到历史版1.0后录制，连续操作55秒，结束时看到“已保存”。」\n「复核文件时长只有30秒，后半段没有进入分段提示，容易误判为断网丢帧。」",
+    "attributed_hits": 2,
+    "models": [
+      "intent",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-07-09",
+    "elapsed_ms": 9079,
+    "preview_ms": 3722,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 2040
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1663
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 139
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 5191
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 1.71,
+        "chunks": 997,
+        "vocabulary": "recording"
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 38.0,
+        "part": 1,
+        "expansion_terms": 4,
+        "candidates": 49,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 443.73,
+        "part": 1,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 8
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 442.61,
+        "part": 1,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 12
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 34.18,
+        "part": 2,
+        "expansion_terms": 5,
+        "candidates": 58,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 307.89,
+        "part": 2,
+        "skipped": 3,
+        "pairs": 9,
+        "accepted": 1
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 349.74,
+        "part": 2,
+        "skipped": 1,
+        "pairs": 11,
+        "accepted": 2
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 419.32,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 12
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.16,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 630,
+    "mode": "extractive",
+    "output_tokens": 10,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR07502"
+      ],
+      [
+        "XR14505"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「演练中主动开启云视觉，选了一张虚构表单静帧待发送，网络中断后切到离线标注。」\n「恢复时页面显示发送成功，初看无误，复核请求记录发现同一静帧因重试被发送三次。」\n「修复为同一请求幂等键只保留一次，验收核对仅一条记录且标注同步；」\n「若用户已取消选择，恢复后不得自动重发。」\n\n问题 2 [2]\n案例原文摘答\n「表面上录制成功，实际素材只暂存在浏览器本地。」\n「复现：录制后关闭页面再打开记录列表。」\n「修复应在关闭前提醒未下载素材；」\n「验收为手动下载成功后才标记已归档，清理浏览器数据的例外需先二次确认。」",
+    "attributed_hits": 1,
+    "models": [
+      "intent",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-16-09",
+    "elapsed_ms": 8528,
+    "preview_ms": 3134,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 1955
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1157
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 125
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 5248
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.28,
+        "chunks": 997,
+        "vocabulary": "recording"
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 31.91,
+        "part": 1,
+        "expansion_terms": 4,
+        "candidates": 61,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 389.81,
+        "part": 1,
+        "skipped": 1,
+        "pairs": 11,
+        "accepted": 3
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 356.52,
+        "part": 1,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 3
+      },
+      {
+        "node": "rephrase",
+        "elapsed_ms": 397.47,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 7
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 30.21,
+        "part": 2,
+        "expansion_terms": 5,
+        "candidates": 51,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 349.79,
+        "part": 2,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 9
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 393.7,
+        "part": 2,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 15
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.26,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 649,
+    "mode": "extractive",
+    "output_tokens": 10,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 2,
+    "cited": [
+      [
+        "XR16502"
+      ],
+      [
+        "XR12508"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「反例步骤是不清空本地配置就从现行演示版切到1.0，再开始超过半分钟的录像。」\n「修复验收要在版本切换时显式刷新限制文案与计时条，现行版显示60秒、1.0显示30秒，到达上限自动停止并允许预览；」\n「异常时提示重新选择版本。」\n\n问题 2 [2]\n案例原文摘答\n「测试员清理浏览器缓存后，未下载的电源巡检录像消失；」\n「复现步骤是录制后不下载，直接清除站点数据，再回到录像列表。」\n「修复验收为清除前提示有未下载演示素材，并提供下载入口；」\n「若已清理则只能重新演练。」\n「不得承诺系统会永久保留，也不把缓存清理描述成正式归档流程。」",
+    "attributed_hits": 2,
+    "models": [
+      "intent",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-12-09",
+    "elapsed_ms": 8512,
+    "preview_ms": 3103,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 1787
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1297
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 98
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 5286
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 1.97,
+        "chunks": 997,
+        "vocabulary": "recording"
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 37.1,
+        "part": 1,
+        "expansion_terms": 2,
+        "candidates": 63,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 290.46,
+        "part": 1,
+        "skipped": 2,
+        "pairs": 10,
+        "accepted": 2
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 357.95,
+        "part": 1,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 2
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 402.06,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 14
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 25.78,
+        "part": 2,
+        "expansion_terms": 3,
+        "candidates": 56,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 336.27,
+        "part": 2,
+        "skipped": 2,
+        "pairs": 10,
+        "accepted": 4
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 331.94,
+        "part": 2,
+        "skipped": 1,
+        "pairs": 11,
+        "accepted": 4
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.23,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 628,
+    "mode": "extractive",
+    "output_tokens": 10,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 2,
+    "cited": [
+      [
+        "XR12506"
+      ],
+      [
+        "XR15504"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「测试员拍摄电源模块静帧后等待识别，结果没有任何返回，误以为网络坏了；」\n「实际云视觉仅在主动启用并选择静帧后发送。」\n「复现：关闭云视觉，拍照、点击普通保存，检查请求记录无外发图像。」\n\n问题 2 [2]\n案例原文摘答\n「复核人员打开历史版1.0生成的30秒演练包，按现行版60秒规则期望后30秒仍有录像，结果时间线后段只有事件点。」\n「操作顺序是导入旧包、匹配当前时钟、播放、导出。」\n「问题来自版本能力差异而非时钟错误。」\n「验收时应读取样本版本标记，1.0按30秒截断，超范围事件显示“仅元数据”，不得补造画面。」",
+    "attributed_hits": 2,
+    "models": [
+      "intent",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-15-09",
+    "elapsed_ms": 7688,
+    "preview_ms": 2320,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 1060
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1238
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 108
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 5238
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.21,
+        "chunks": 997,
+        "vocabulary": "recording"
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 21.07,
+        "part": 1,
+        "expansion_terms": 0,
+        "candidates": 54,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 457.62,
+        "part": 1,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 1
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 403.15,
+        "part": 1,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 1
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 19.44,
+        "part": 2,
+        "expansion_terms": 0,
+        "candidates": 59,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 155.02,
+        "part": 2,
+        "skipped": 7,
+        "pairs": 5,
+        "accepted": 1
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 0.01,
+        "part": 2,
+        "skipped": 12,
+        "pairs": 0,
+        "accepted": 1
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.17,
+        "parts": 2,
+        "missing": 0,
+        "selected": 2
+      }
+    ],
+    "input_tokens": 632,
+    "mode": "extractive",
+    "output_tokens": 10,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 2,
+    "cited": [
+      [
+        "XR15502"
+      ],
+      [
+        "XR10508"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「演示员用最高720p、默认无声模式拍摄45秒设备切换样片，依次触发登录、切窗、共享三个合成事件。」\n「现场预览时间线看似吻合，逐帧复核发现共享静帧比事件标记晚约6帧，源于浏览器合成帧提交延迟。」\n「修复验收需在主动云视觉仅发送所选静帧时核对帧号，丢帧则标记待补采。」\n\n问题 2 [2]\n案例原文摘答\n「在“摊位动线”卷检索“红色样品盒”，结果混入另一卷“消防演练道具”的红盒；」\n「初次演练因前三条命中看似准确。」\n「复现：两卷使用相似静帧和同名标签，限定当前卷检索。」\n「修复后索引须带卷标识，筛选结果逐条显示所属卷；」\n「例外是用户主动选择“全部演示卷”，才允许跨卷返回并明确分组。」",
+    "attributed_hits": 2,
+    "models": [
+      "intent",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-10-09",
+    "elapsed_ms": 9551,
+    "preview_ms": 3936,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 2573
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1345
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 155
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 5436
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.15,
+        "chunks": 997,
+        "vocabulary": "recording"
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 35.77,
+        "part": 1,
+        "expansion_terms": 6,
+        "candidates": 46,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 432.72,
+        "part": 1,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 12
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 498.99,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 20
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 32.5,
+        "part": 2,
+        "expansion_terms": 1,
+        "candidates": 57,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 429.37,
+        "part": 2,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 3
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 563.07,
+        "part": 2,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 3
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 574.84,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 14
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.23,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 627,
+    "mode": "extractive",
+    "output_tokens": 10,
+    "expected": 2,
+    "candidate_hits": 1,
+    "citation_hits": 0,
+    "cited": [
+      [
+        "XR01207"
+      ],
+      [
+        "XR19105"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「XR01207 画面有声音图标但实际无声误解。」\n「测试员看到控制栏的喇叭图标，以为录制会收录解说，回放时却没有声音并怀疑摄像头损坏。」\n「先说明演示版默认无声，再观察预览画面是否随桌面卡片移动；」\n\n问题 2 [2]\n案例原文摘答\n「随后主动启用云视觉，仅选择当前一张静帧发送。」\n「预期未启用时不发送，启用后也只发送所选静帧而非整段录像。」\n「若进度条显示连续上传视频，应判定超出原型范围。」",
+    "attributed_hits": 0,
+    "models": [
+      "intent",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-14-09",
+    "elapsed_ms": 8446,
+    "preview_ms": 3178,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 1909
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1250
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 98
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 5144
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 1.98,
+        "chunks": 997,
+        "vocabulary": "recording"
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 30.51,
+        "part": 1,
+        "expansion_terms": 0,
+        "candidates": 58,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 192.66,
+        "part": 1,
+        "skipped": 5,
+        "pairs": 7,
+        "accepted": 1
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 417.95,
+        "part": 1,
+        "skipped": 1,
+        "pairs": 11,
+        "accepted": 2
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 474.27,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 7
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 29.61,
+        "part": 2,
+        "expansion_terms": 3,
+        "candidates": 59,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 349.58,
+        "part": 2,
+        "skipped": 2,
+        "pairs": 10,
+        "accepted": 7
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 409.13,
+        "part": 2,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 19
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.24,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 618,
+    "mode": "extractive",
+    "output_tokens": 10,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR07503"
+      ],
+      [
+        "XR18502"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「联网后刷新看似内容完整，复核版本对比发现甲的三段修改被乙的旧草稿覆盖。」\n「修复增加冲突分段合并与差异确认，验收能同时保留双方改动；」\n「若两处改了同一句，弹出并排选择，不静默覆盖。」\n\n问题 2 [2]\n案例原文摘答\n「演练中连续录制58秒后暂停，再继续录15秒，界面显示两段可播，导出的单个文件却只有后15秒。」\n「复核应检查合成时间轴是否自动拼接。」\n「修复后总时长应为73秒并提示超过单段上限需拆分；」",
+    "attributed_hits": 1,
+    "models": [
+      "intent",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-18-09",
+    "elapsed_ms": 13874,
+    "preview_ms": 3327,
+    "route": "evidence_only",
+    "issue": "verification_failed",
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 1933
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1370
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 142
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 5790
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 0
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 4592
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.29,
+        "chunks": 997,
+        "vocabulary": "recording"
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 33.4,
+        "part": 1,
+        "expansion_terms": 1,
+        "candidates": 59,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 380.91,
+        "part": 1,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 2
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 499.57,
+        "part": 1,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 2
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 31.72,
+        "part": 2,
+        "expansion_terms": 3,
+        "candidates": 39,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 447.41,
+        "part": 2,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 12
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 535.41,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 18
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.1,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 1130,
+    "mode": "unverified",
+    "output_tokens": 16,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 0,
+    "cited": [],
+    "answer": "生成或引用核验未通过。以下仅展示候选原文，请人工核对。回答未通过原文核对，请检查问题中的条件或版本。",
+    "attributed_hits": 0,
+    "models": [
+      "intent",
+      "verify",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-19-09",
+    "elapsed_ms": 8318,
+    "preview_ms": 2933,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 1792
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1122
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 118
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 5240
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.39,
+        "chunks": 997,
+        "vocabulary": "recording"
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 47.64,
+        "part": 1,
+        "expansion_terms": 6,
+        "candidates": 50,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 335.9,
+        "part": 1,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 7
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 241.0,
+        "part": 1,
+        "skipped": 3,
+        "pairs": 9,
+        "accepted": 7
+      },
+      {
+        "node": "rephrase",
+        "elapsed_ms": 356.35,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 7
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 28.26,
+        "part": 2,
+        "expansion_terms": 5,
+        "candidates": 55,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 408.38,
+        "part": 2,
+        "skipped": 0,
+        "pairs": 12,
+        "accepted": 10
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 369.53,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 20
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.08,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 653,
+    "mode": "extractive",
+    "output_tokens": 10,
+    "expected": 2,
+    "candidate_hits": 1,
+    "citation_hits": 0,
+    "cited": [
+      [
+        "XR12501"
+      ],
+      [
+        "XR16502"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「演示测试员演练机柜电源巡检，先点录制再展示指示灯，讲到第61秒时画面仍在转，停止后回放只到60秒，末尾异常声未入镜；」\n「复现时持续录制65秒，观察文件时长为60秒。」\n「修复后应在55秒出现提示并可分段续录。」\n\n问题 2 [2]\n案例原文摘答\n「反例步骤是不清空本地配置就从现行演示版切到1.0，再开始超过半分钟的录像。」\n「修复验收要在版本切换时显式刷新限制文案与计时条，现行版显示60秒、1.0显示30秒，到达上限自动停止并允许预览；」\n「异常时提示重新选择版本。」",
+    "attributed_hits": 0,
+    "models": [
+      "intent",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  }
+]

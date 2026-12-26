@@ -19,11 +19,14 @@ from app.nodes.common import (
     support_spans,
     token_usage,
 )
+from app.nodes.excerpts import draft
 from app.prompts.loader import load_prompt, render
 
 
 def generate_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     """Answer each planned part with only its own sources, then verify as a whole."""
+    if excerpt := draft(state, run_config, llm):
+        return excerpt
     parts = state.get("query_parts") or []
     if len(parts) <= 1:
         return _single(state, llm=llm, run_config=run_config)

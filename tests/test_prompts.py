@@ -21,6 +21,8 @@ TEMPLATE_NAMES = (
     "verify",
     "verify_brief",
     "verify_focused",
+    "route_label",
+    "judge_excerpts",
     "fallback",
     "compress",
 )

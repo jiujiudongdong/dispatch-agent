@@ -131,6 +131,15 @@ def qa_status():
         if cfg.structured_output and cfg.verification_model
         else cfg.model_name,
         "structured": cfg.structured_output,
+        "vocabulary_profile": cfg.vocabulary_profile if cfg.local_retrieval else None,
+        "ranked_excerpts": bool(
+            cfg.local_retrieval
+            and cfg.structured_output
+            and cfg.ranked_excerpts
+            and cfg.brief_verification
+            and cfg.extractive_first
+            and not cfg.quote_selection
+        ),
         "extractive_first": bool(
             cfg.local_retrieval
             and cfg.structured_output

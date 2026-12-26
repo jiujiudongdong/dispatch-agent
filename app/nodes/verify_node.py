@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 
 from agentkit.common.config import RunConfig
@@ -15,6 +16,7 @@ from app.nodes.common import (
     parse_json_object,
     token_usage,
 )
+from app.nodes.excerpts import render_selection
 from app.prompts.loader import load_prompt, render
 
 MAX_RETRY = 1
@@ -37,6 +39,7 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     issue = "verification_failed" if passed else "invalid_citations"
     usage = {"prompt": 0, "completion": 0}
     checked = 0
+    declined = []
     if passed:
         context = "\n\n".join(f"[{e['number']}] 来源：{e['file']}\n{e['text']}" for e in evidence)
         last = (state.get("history") or [{}])[-1]
@@ -61,10 +64,35 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
         )
         raw = ""
         try:
-            raw = llm(prompt) or ""
-            payload = parse_json_object(raw)
-            passed = payload.get("pass") is True
-            reason = str(payload.get("reason") or "")
+            if focused and "windows" in last:
+                ref_answer, refs, marked = render_selection(
+                    state, last["windows"], expanded=last.get("expanded") is True
+                )
+                if ref_answer != answer or refs != state["citations"]:
+                    raise ValueError("Changed excerpt")
+                prompt = render(
+                    load_prompt("judge_excerpts", run_config.prompt_version),
+                    question=question,
+                    context=marked,
+                )
+                raw = llm.judge_excerpts(prompt, len(refs))
+                if not isinstance(raw, str):
+                    raw = ""
+                votes = json.loads(raw)
+                valid_votes = (
+                    isinstance(votes, list)
+                    and len(votes) == len(refs)
+                    and all(type(v) is bool for v in votes)
+                )
+                passed = valid_votes and all(votes)
+                if valid_votes:
+                    declined = [n for n, vote in enumerate(votes, 1) if not vote]
+                reason = "摘答逐问核验通过" if passed else "摘答未覆盖原问或证据不足"
+            else:
+                raw = llm(prompt) or ""
+                payload = parse_json_object(raw)
+                passed = payload.get("pass") is True
+                reason = str(payload.get("reason") or "")
         except Exception as exc:
             logger.warning("verify llm failed, treat as not passed", error=repr(exc))
             passed = False
@@ -85,13 +113,22 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
         }
 
     if retry_count < MAX_RETRY:
-        logger.info("node done", elapsed_ms=elapsed, token_usage=usage, retry=True, issue=issue)
+        logger.info(
+            "node done",
+            elapsed_ms=elapsed,
+            token_usage=usage,
+            retry=True,
+            issue=issue,
+            declined=declined,
+        )
         return {
             "verify_passed": False,
             "verify_reason": reason,
             "retry_count": retry_count + 1,
             "route": "retry",
-            "history": [history_entry("verify", elapsed, usage, retry=True, issue=issue)],
+            "history": [
+                history_entry("verify", elapsed, usage, retry=True, issue=issue, declined=declined)
+            ],
         }
 
     # 两次不通过：降级为仅返回引用原文

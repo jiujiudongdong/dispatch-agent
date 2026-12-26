@@ -18,6 +18,7 @@ from qdrant_client.models import FieldCondition, Filter, MatchValue
 
 from agentkit.common.result import RetrievalResult
 from agentkit.data_platform.chunker import extract_nums
+from agentkit.data_platform.context_rank import context_scores, use_recording_terms
 from agentkit.data_platform.query_plan import (
     alternate_action_query,
     detail_score,
@@ -252,6 +253,8 @@ class LocalSearch:
                 self.missing = list(range(1, len(self.parts) + 1))
                 return []
             rows, matrix, tokens, freq, lengths, avg = points
+            recording = use_recording_terms(freq, len(rows), config.vocabulary_profile)
+            log["vocabulary"] = "recording" if recording else "general"
         # Exact identifiers already constrain the candidate pool. For other compound
         # requests reserve recall budget for each part before scoring shared evidence.
         multi = len(self.parts) > 1
@@ -289,8 +292,10 @@ class LocalSearch:
                         lanes.append(pool)
                         lane_scores.append({pool[0]: 1.0})
                         continue
-                operation, cues = operation_query(part) if multi and not required else ("", ())
-                expansion = symptom_terms(part) if multi and not required else []
+                operation, cues = (
+                    operation_query(part) if recording and multi and not required else ("", ())
+                )
+                expansion = symptom_terms(part) if recording and multi and not required else []
                 expanded = part + " " + " ".join(expansion)
                 variants = list(dict.fromkeys(filter(None, (part, expanded.strip(), operation))))
                 vectors = embed(variants)
@@ -367,6 +372,30 @@ class LocalSearch:
                         )
                     )
                     log.update(expansion_terms=len(expansion))
+                context, windows = {}, {}
+                if not recording and not required:
+                    context, windows = context_scores(part, rows, tokens, freq, pool)
+                    by_context = sorted(
+                        context,
+                        key=lambda i: context[i] + float(sim[i]) * 9 + 12 * fused[i],
+                        reverse=True,
+                    )
+                    pool = list(dict.fromkeys(pool[:5] + by_context[:7] + pool))
+                    log["context_candidates"] = len(windows)
+                    # A short, lexically strong passage can carry the entire answer
+                    # even when its longer surrounding paragraph is off topic.
+                    extras = [
+                        i
+                        for i, _ in lexical.most_common(6)
+                        if i in windows and sim[i] < config.threshold and context.get(i, 0) >= 1
+                    ]
+                    pool = list(dict.fromkeys(pool[:6] + extras + pool))
+                    local = [i for i in pool[:12] if i in windows]
+                    if local:
+                        local_vectors = embed([windows[i] for i in local])
+                        for i, v in zip(local, local_vectors, strict=True):
+                            sim[i] = max(sim[i], np.dot(v, vectors[0]))
+                    log["window_embeddings"] = len(local)
                 log.update(candidates=len(pool), exact=len(exact))
             scores = {}
             logit_history = []
@@ -388,19 +417,25 @@ class LocalSearch:
                         log.update(pairs=0, accepted=len(scores))
                         continue
                     batch = eligible
-                    logits = rerank(part, [rows[i]["text"] for i in batch])
+                    logits = rerank(part, [windows.get(i, rows[i]["text"]) for i in batch])
                     logit_history.extend(logits)
                     for i, value in zip(batch, logits, strict=True):
                         if i in exact or value >= MIN_RERANK_LOGIT:
                             confidence[i] = max(confidence.get(i, 0), float(sim[i]))
                             scores[i] = (
                                 value
-                                + (diagnostic_bonus(part, rows[i]["text"]) if multi else 0)
+                                + (
+                                    diagnostic_bonus(part, rows[i]["text"])
+                                    if multi and recording
+                                    else 0
+                                )
                                 + 12 * float(sim[i])
                                 + 20 * (i in exact)
                                 + 2.5 * duration_hits(i)
                             )
                     log.update(pairs=len(batch), accepted=len(scores))
+                if context and len(scores) >= 3 and max(logits) >= 1:
+                    break
                 if multi and operation and scores and not secondary and max(logits) >= 0:
                     break
                 if (
@@ -483,7 +518,10 @@ class LocalSearch:
                             confidence[i] = max(confidence.get(i, 0), float(alt_sim[i]))
                             scores[i] = value + 12 * float(alt_sim[i]) + 2.5 * duration_hits(i)
                     log.update(pairs=len(batch), accepted=len(scores))
-            if multi and not required:
+            if not recording and not required:
+                for i in scores:
+                    scores[i] += context.get(i, 0)
+            if recording and multi and not required:
                 for i in scores:
                     scores[i] += (
                         detail_score(part, rows[i]["text"])

@@ -150,6 +150,41 @@ class OllamaLLM:
         options["format"] = {"anyOf": [grounded, {"const": {"citations": [], "answer": ""}}]}
         return _local_json(self._config, prompt, options, self.calls)
 
+    def route_label(self, prompt):
+        """Return a low-token risk decision, never manufacture a confidence score."""
+        if not self._config.structured_output:
+            raise ValueError("Local structured output required")
+        return _local_json(
+            self._config,
+            prompt,
+            {
+                "format": {"type": "string", "enum": ["普通", "转人工"]},
+                "num_predict": 10,
+            },
+            self.calls,
+        )
+
+    def judge_excerpts(self, prompt, count):
+        if not self._config.structured_output or not 1 <= count <= 5:
+            raise ValueError("Expected one to five extractive tasks")
+        config = self._config
+        if config.verification_model:
+            config = replace(config, model_name=config.verification_model)
+        return _local_json(
+            config,
+            prompt,
+            {
+                "format": {
+                    "type": "array",
+                    "items": {"type": "boolean"},
+                    "minItems": count,
+                    "maxItems": count,
+                },
+                "num_predict": 8 + 6 * count,
+            },
+            self.calls,
+        )
+
     def select_anchor(self, prompt, choices):
         """One local sentence per task, or abstain. The caller checks each selection again."""
         if (

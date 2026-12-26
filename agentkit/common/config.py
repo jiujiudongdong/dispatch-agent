@@ -43,6 +43,7 @@ class RunConfig:
 
     # retrieval
     retrieval_first: bool = field(default_factory=lambda: _env_bool("RETRIEVAL_FIRST"))
+    vocabulary_profile: str = field(default_factory=lambda: _env("VOCABULARY_PROFILE", "auto"))
     local_retrieval: bool = field(default_factory=lambda: _env_bool("LOCAL_RETRIEVAL"))
     top_k: int = field(default_factory=lambda: _env_int("TOP_K", 5))
     threshold: float = field(default_factory=lambda: _env_float("THRESHOLD", 0.5))
@@ -52,6 +53,7 @@ class RunConfig:
     verification_model: str | None = field(default_factory=lambda: _env("VERIFY_MODEL_NAME", None))
 
     # generation
+    ranked_excerpts: bool = field(default_factory=lambda: _env_bool("RANKED_EXCERPTS"))
     extractive_first: bool = field(default_factory=lambda: _env_bool("EXTRACTIVE_FIRST"))
     quote_selection: bool = field(default_factory=lambda: _env_bool("EXPERIMENTAL_QUOTE_SELECTION"))
     compact_refs: bool = field(default_factory=lambda: _env_bool("COMPACT_REFS"))
@@ -91,10 +93,12 @@ class RunConfig:
     def as_env_dict(self) -> dict[str, str]:
         """Export as printable env var dict (no secrets)."""
         return {
+            "VOCABULARY_PROFILE": self.vocabulary_profile,
             "LOCAL_RETRIEVAL": str(self.local_retrieval),
             "STRUCTURED_OUTPUT": str(self.structured_output),
             "RETRIEVAL_FIRST": str(self.retrieval_first),
             "COMPACT_GENERATION": str(self.compact_generation),
+            "RANKED_EXCERPTS": str(self.ranked_excerpts),
             "EXTRACTIVE_FIRST": str(self.extractive_first),
             "COMPACT_REFS": str(self.compact_refs),
             "EXPERIMENTAL_QUOTE_SELECTION": str(self.quote_selection),

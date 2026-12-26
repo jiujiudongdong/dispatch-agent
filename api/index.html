@@ -332,6 +332,7 @@ async function refreshStatus(){
   $("availability").textContent=(s.indexed?"已有知识库版本":"尚未入库")+(warm[s.preload]||"")+" · "+note[s.provider];
   if(s.preload==="loading")refreshTimer=setTimeout(refreshStatus,3000);
   $("settings").textContent="检索 "+s.retrieval+"　生成 "+s.model+"　核验 "+s.verifier+"　结构化输出 "+(s.structured?"开启":"关闭")+
+   (s.ranked_excerpts?"\n简短问题优先摘录原句，逐问核验后展示。需要归纳时可勾选「生成摘要」。":"")+
    "\n这里只检查索引登记和本机模型列表。BGE、重排文件和生成效果需通过实际查询确认。"+
    "\n跨文件示例使用 retrieval-lab/知识库 中的 20 份 DOCX。批量导入会替换当前快照。";
  }catch{$("availability").textContent="配置读取失败，仍可查示例 PDF";$("settings").textContent=""}

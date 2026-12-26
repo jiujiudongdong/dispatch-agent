@@ -1,0 +1,53 @@
+{
+  "commit": "a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7",
+  "files": {
+    "deployment": {
+      "path": "workloads/controllers/deployment.md",
+      "sha256": "f1d53396649c17183110c4dea603d15b4533ab1ab0144e02dd64cfe1fc997424"
+    },
+    "statefulset": {
+      "path": "workloads/controllers/statefulset.md",
+      "sha256": "2b7243ef0b89759eb276e9f4b23e9b41b3192d5fceac54c7f00af8c260a8ffc6"
+    },
+    "daemonset": {
+      "path": "workloads/controllers/daemonset.md",
+      "sha256": "8c790395b13475c4ef54b2eee2112df0dfabdb44af0c35e5e00afb80dceb7301"
+    },
+    "cron-jobs": {
+      "path": "workloads/controllers/cron-jobs.md",
+      "sha256": "6d5a4de9926ace43685e28027dc7c37831b3d60fba7f6104fd534ac6a89d55f7"
+    },
+    "init-containers": {
+      "path": "workloads/pods/init-containers.md",
+      "sha256": "bf71bd6943dc5f279b1ac5fbe6eda5c66a571c82ec9e39fc0020fd8a8faa90f1"
+    },
+    "pod-lifecycle": {
+      "path": "workloads/pods/pod-lifecycle.md",
+      "sha256": "318313ccec195c62f68e8f0696dd2449b05fa535de0cec2dadd1669ca32f7e74"
+    },
+    "images": {
+      "path": "containers/images.md",
+      "sha256": "7dd4385989435f312eda8f74c451f4e5c10d44c960c10edc0cde933b7d6384a7"
+    },
+    "configmap": {
+      "path": "configuration/configmap.md",
+      "sha256": "f33cb6d104e0bc4381cd44deaa6493b727ede09f1b7f997888a5aa5effcf7bd5"
+    },
+    "service": {
+      "path": "services-networking/service.md",
+      "sha256": "a7567cef468ef7fa1327c0ca64152d5fea8bb502d96fd8574bf4564ba39139ad"
+    },
+    "volumes": {
+      "path": "storage/volumes.md",
+      "sha256": "46226d615fe3a4edb18ff5e15309617104f515583c0a653d20c5a013e79b310a"
+    },
+    "resource-quotas": {
+      "path": "policy/resource-quotas.md",
+      "sha256": "33dbb2a132ba9ad2979f5cb95f9b850ac5a11fa9078ccf05cd473344dde9b22b"
+    },
+    "namespaces": {
+      "path": "overview/working-with-objects/namespaces.md",
+      "sha256": "58d0c846436f5070c15c3de6d73c477be7e072347bd823b3567583fa418e9a6b"
+    }
+  }
+}

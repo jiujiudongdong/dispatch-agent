@@ -1,0 +1,371 @@
+{
+  "source_commit": "a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7",
+  "documents": 12,
+  "chunks": 494,
+  "cases_sha256": "0b48795af91fe3bdd5a125e64486d459ab3ba599e2025bb4fc30cae100b1d3db",
+  "metrics": {
+    "questions": 20,
+    "targets": 24,
+    "hits_at_5": 17,
+    "cross_questions": 8,
+    "cross_targets": 16,
+    "cross_hits_at_5": 11,
+    "cross_complete": 4,
+    "cross_assigned_complete": 4,
+    "negative": 4,
+    "negative_rejected": 4,
+    "median_search_ms": 1193.0
+  },
+  "cases": [
+    {
+      "id": "ops-01",
+      "ms": 6840,
+      "expected": 1,
+      "route": "search",
+      "hit_ranks": [
+        1
+      ],
+      "assigned_ranks": [
+        1
+      ],
+      "retrieved": [
+        "configmap:p15:c1",
+        "configmap:p17:c0",
+        "configmap:p18:c2",
+        "configmap:p19:c1",
+        "volumes:p9:c1"
+      ]
+    },
+    {
+      "id": "ops-02",
+      "ms": 1019,
+      "expected": 1,
+      "route": "search",
+      "hit_ranks": [
+        null
+      ],
+      "assigned_ranks": [
+        null
+      ],
+      "retrieved": [
+        "cron-jobs:p14:c3",
+        "cron-jobs:p6:c1",
+        "cron-jobs:p14:c1",
+        "cron-jobs:p14:c0",
+        "cron-jobs:p14:c2"
+      ]
+    },
+    {
+      "id": "ops-03",
+      "ms": 1267,
+      "expected": 1,
+      "route": "search",
+      "hit_ranks": [
+        1
+      ],
+      "assigned_ranks": [
+        1
+      ],
+      "retrieved": [
+        "deployment:p14:c0",
+        "deployment:p14:c1",
+        "deployment:p37:c0",
+        "deployment:p8:c0",
+        "deployment:p37:c1"
+      ]
+    },
+    {
+      "id": "ops-04",
+      "ms": 276,
+      "expected": 1,
+      "route": "no_match",
+      "hit_ranks": [
+        null
+      ],
+      "assigned_ranks": [
+        null
+      ],
+      "retrieved": []
+    },
+    {
+      "id": "ops-05",
+      "ms": 1063,
+      "expected": 1,
+      "route": "search",
+      "hit_ranks": [
+        1
+      ],
+      "assigned_ranks": [
+        1
+      ],
+      "retrieved": [
+        "init-containers:p2:c1",
+        "init-containers:p1:c0",
+        "init-containers:p0:c0",
+        "init-containers:p2:c0",
+        "init-containers:p4:c1"
+      ]
+    },
+    {
+      "id": "ops-06",
+      "ms": 968,
+      "expected": 1,
+      "route": "search",
+      "hit_ranks": [
+        1
+      ],
+      "assigned_ranks": [
+        1
+      ],
+      "retrieved": [
+        "volumes:p11:c0",
+        "pod-lifecycle:p31:c2",
+        "volumes:p46:c0",
+        "statefulset:p24:c4",
+        "pod-lifecycle:p44:c1"
+      ]
+    },
+    {
+      "id": "ops-07",
+      "ms": 806,
+      "expected": 1,
+      "route": "search",
+      "hit_ranks": [
+        1
+      ],
+      "assigned_ranks": [
+        1
+      ],
+      "retrieved": [
+        "resource-quotas:p12:c0",
+        "resource-quotas:p12:c1",
+        "resource-quotas:p0:c1",
+        "resource-quotas:p0:c0",
+        "resource-quotas:p6:c1"
+      ]
+    },
+    {
+      "id": "ops-08",
+      "ms": 1119,
+      "expected": 1,
+      "route": "search",
+      "hit_ranks": [
+        2
+      ],
+      "assigned_ranks": [
+        2
+      ],
+      "retrieved": [
+        "pod-lifecycle:p20:c0",
+        "images:p6:c0",
+        "images:p9:c1",
+        "volumes:p28:c1",
+        "images:p9:c0"
+      ]
+    },
+    {
+      "id": "ops-09",
+      "ms": 4755,
+      "expected": 2,
+      "route": "search",
+      "hit_ranks": [
+        3,
+        2
+      ],
+      "assigned_ranks": [
+        3,
+        2
+      ],
+      "retrieved": [
+        "namespaces:p1:c1",
+        "service:p17:c0",
+        "namespaces:p0:c0",
+        "service:p19:c0",
+        "service:p17:c1"
+      ]
+    },
+    {
+      "id": "ops-10",
+      "ms": 4317,
+      "expected": 2,
+      "route": "search",
+      "hit_ranks": [
+        3,
+        2
+      ],
+      "assigned_ranks": [
+        3,
+        2
+      ],
+      "retrieved": [
+        "deployment:p15:c0",
+        "images:p3:c1",
+        "deployment:p32:c0",
+        "images:p1:c2",
+        "deployment:p15:c1"
+      ]
+    },
+    {
+      "id": "ops-11",
+      "ms": 3868,
+      "expected": 2,
+      "route": "search",
+      "hit_ranks": [
+        1,
+        2
+      ],
+      "assigned_ranks": [
+        1,
+        2
+      ],
+      "retrieved": [
+        "statefulset:p7:c0",
+        "pod-lifecycle:p32:c0",
+        "statefulset:p1:c0",
+        "pod-lifecycle:p29:c1",
+        "pod-lifecycle:p31:c2"
+      ]
+    },
+    {
+      "id": "ops-12",
+      "ms": 3729,
+      "expected": 2,
+      "route": "search",
+      "hit_ranks": [
+        1,
+        null
+      ],
+      "assigned_ranks": [
+        1,
+        null
+      ],
+      "retrieved": [
+        "cron-jobs:p8:c0",
+        "init-containers:p7:c0",
+        "cron-jobs:p13:c0",
+        "pod-lifecycle:p29:c0",
+        "pod-lifecycle:p2:c0"
+      ]
+    },
+    {
+      "id": "ops-13",
+      "ms": 3708,
+      "expected": 2,
+      "route": "search",
+      "hit_ranks": [
+        null,
+        2
+      ],
+      "assigned_ranks": [
+        null,
+        2
+      ],
+      "retrieved": [
+        "configmap:p13:c0",
+        "resource-quotas:p0:c1",
+        "configmap:p1:c0",
+        "deployment:p30:c2",
+        "resource-quotas:p10:c0"
+      ]
+    },
+    {
+      "id": "ops-14",
+      "ms": 3952,
+      "expected": 2,
+      "route": "search",
+      "hit_ranks": [
+        null,
+        null
+      ],
+      "assigned_ranks": [
+        null,
+        null
+      ],
+      "retrieved": [
+        "images:p3:c1",
+        "service:p7:c0",
+        "images:p4:c1",
+        "service:p17:c1",
+        "images:p4:c0"
+      ]
+    },
+    {
+      "id": "ops-15",
+      "ms": 6097,
+      "expected": 2,
+      "route": "search",
+      "hit_ranks": [
+        1,
+        null
+      ],
+      "assigned_ranks": [
+        1,
+        null
+      ],
+      "retrieved": [
+        "daemonset:p0:c0",
+        "deployment:p41:c0",
+        "daemonset:p10:c0",
+        "statefulset:p22:c0",
+        "deployment:p42:c1"
+      ]
+    },
+    {
+      "id": "ops-16",
+      "ms": 5569,
+      "expected": 2,
+      "route": "search",
+      "hit_ranks": [
+        3,
+        2
+      ],
+      "assigned_ranks": [
+        3,
+        2
+      ],
+      "retrieved": [
+        "init-containers:p7:c0",
+        "pod-lifecycle:p31:c0",
+        "init-containers:p3:c0",
+        "pod-lifecycle:p31:c2",
+        "init-containers:p1:c0"
+      ]
+    },
+    {
+      "id": "ops-17",
+      "ms": 116,
+      "expected": 0,
+      "route": "no_match",
+      "hit_ranks": [],
+      "assigned_ranks": [],
+      "retrieved": []
+    },
+    {
+      "id": "ops-18",
+      "ms": 110,
+      "expected": 0,
+      "route": "no_match",
+      "hit_ranks": [],
+      "assigned_ranks": [],
+      "retrieved": []
+    },
+    {
+      "id": "ops-19",
+      "ms": 135,
+      "expected": 0,
+      "route": "no_match",
+      "hit_ranks": [],
+      "assigned_ranks": [],
+      "retrieved": []
+    },
+    {
+      "id": "ops-20",
+      "ms": 452,
+      "expected": 0,
+      "route": "no_match",
+      "hit_ranks": [],
+      "assigned_ranks": [],
+      "retrieved": []
+    }
+  ]
+}

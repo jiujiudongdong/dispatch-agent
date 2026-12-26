@@ -134,6 +134,13 @@ def _heading_level(line: str) -> int | None:
     if token.startswith("第") and token[-1] in "章节条款":
         return {"章": 1, "节": 2, "条": 3, "款": 4}[token[-1]]
     if token[0].isdigit():
+        # Wrapped quantities (e.g. "512 MB。" or "30 秒后重试。") and
+        # ordinary prose must not detach a limit from its preceding condition.
+        if re.match(
+            r"^\s*\d+(?:\.\d+)?\s+(?:[KMGT]?i?[Bb](?:/s)?\b|[毫微]?秒|分钟|小时|[个台次天年月日项条张份页人行段]|[%％])",
+            line,
+        ) or (token.isdecimal() and re.search(r"[。！？；]", line)):
+            return None
         core = token.rstrip("、. ")
         return core.count(".") + 1
     return 2  # 附件 / 附录
