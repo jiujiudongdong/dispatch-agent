@@ -10,7 +10,12 @@ from typing import Any, TextIO
 
 def generate_trace_id() -> str:
     """Generate a UUID4 trace_id."""
-    return uuid.uuid4().hex
+    from agentkit.risk_platform import SENSITIVE
+
+    while True:
+        value = uuid.uuid4().hex
+        if not SENSITIVE.search(value):
+            return value
 
 
 class TraceLogger:

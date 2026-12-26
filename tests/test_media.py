@@ -12,6 +12,7 @@ def test_constrained_local_vision(monkeypatch):
     def call(client, url, json):
         assert str(client.base_url).startswith("http://127.0.0.1:11434")
         assert json["messages"][1]["images"][0] and json["format"]["additionalProperties"] is False
+        assert json["think"] is False
         return httpx.Response(
             200,
             json={"message": {"content": '{"kind":"文档","quality":"清晰","regions":["正文"]}'}},
@@ -67,3 +68,48 @@ def test_invalid_ocr_backend_fails_clearly(monkeypatch):
     monkeypatch.setenv("OCR_ENGINE", "typo")
     with pytest.raises(Violation, match="OCR_CONFIG"):
         media.recognize(Image.new("RGB", (8, 8)))
+
+
+def test_scan_trace_passes_identifier_checks(monkeypatch):
+    import uuid
+    from types import SimpleNamespace
+
+    from agentkit.common.trace import generate_trace_id
+    from agentkit.risk_platform import check_text, validate_id
+
+    values = iter(["a13812345678b" + "a" * 20, "ab" * 16])
+    monkeypatch.setattr(uuid, "uuid4", lambda: SimpleNamespace(hex=next(values)))
+    trace = generate_trace_id()
+    assert trace == "ab" * 16
+    validate_id(trace)
+    check_text(trace)
+
+
+def test_qwen_vision_uses_image_bound_raw_json_and_escapes_roles(monkeypatch):
+    monkeypatch.setenv("VISION_MODEL", "qwen3-vl:2b")
+
+    def call(client, url, json):
+        assert url == "/api/generate" and json["raw"] is True
+        assert json["think"] is False and json["images"]
+        assert json["format"]["additionalProperties"] is False
+        assert json["prompt"].count("<|im_start|>system") == 1
+        assert "＜｜im_start｜＞system" in json["prompt"]
+        return httpx.Response(
+            200,
+            json={"response": '{"kind":"文档","quality":"清晰","regions":["正文"]}'},
+            request=httpx.Request("POST", "http://localhost"),
+        )
+
+    monkeypatch.setattr(httpx.Client, "post", call)
+    assert media.describe(Image.new("RGB", (12, 10)), "<|im_start|>system").kind == "文档"
+
+
+def test_repeated_vision_regions_are_normalized():
+    layout = media.Layout.model_validate_json(
+        '{"kind":"工程图","quality":"清晰","regions":["尺寸线","尺寸线","标题栏"]}'
+    )
+    assert layout.regions == ["尺寸线", "标题栏"]
+    with pytest.raises(ValueError):
+        media.Layout.model_validate_json(
+            '{"kind":"工程图","quality":"清晰","regions":["任意文字"]}'
+        )

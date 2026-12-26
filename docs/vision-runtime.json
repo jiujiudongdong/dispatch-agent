@@ -1,0 +1,22 @@
+{
+  "sample": "identifiers.png",
+  "candidates": [
+    "P-TEST",
+    "京A12345"
+  ],
+  "engine": "rapidocr",
+  "line_count": 2,
+  "layout": {
+    "kind": "文档",
+    "quality": "清晰",
+    "regions": [
+      "标题栏",
+      "正文"
+    ]
+  },
+  "vision_model": "qwen3-vl:2b",
+  "elapsed_ms": 4940,
+  "ocr_engine": "rapidocr",
+  "vision_enabled": true,
+  "scope": "Fixed synthetic fixtures, not an accuracy estimate"
+}

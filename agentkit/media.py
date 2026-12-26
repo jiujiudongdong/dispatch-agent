@@ -14,7 +14,7 @@ from typing import Literal
 
 import httpx
 from PIL import Image, ImageOps
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from agentkit.risk_platform import Violation, check_text, fingerprint
 
@@ -37,6 +37,11 @@ class Layout(BaseModel):
     regions: list[
         Literal["标题栏", "明细表", "尺寸线", "引线", "正文", "页眉", "表格", "签章", "其他"]
     ] = Field(max_length=10)
+
+    @field_validator("regions")
+    @classmethod
+    def unique_regions(cls, values):
+        return list(dict.fromkeys(values))
 
 
 class Evidence(BaseModel):
@@ -161,6 +166,7 @@ def describe(image: Image.Image, focus: str) -> Layout:
     payload = {
         "model": model,
         "stream": False,
+        "think": False,
         "format": Layout.model_json_schema(),
         "options": {"temperature": 0, "num_predict": 256, "num_ctx": 4096},
         "keep_alive": "2m",
@@ -182,9 +188,33 @@ def describe(image: Image.Image, focus: str) -> Layout:
             trust_env=False,
             timeout=httpx.Timeout(float(os.environ.get("VISION_TIMEOUT_S", "180")), connect=2),
         ) as client:
-            response = client.post("/api/chat", json=payload)
+            endpoint = "/api/chat"
+            content_key = "chat"
+            if model.lower().startswith("qwen3-vl:"):
+                # The local Qwen3-VL chat renderer can consume a short output
+                # budget before emitting a structured answer. A raw one-image
+                # prompt explicitly closes the thought turn before JSON decoding.
+                safe_focus = focus.replace("<|", "＜｜").replace("|>", "｜＞")
+                system = payload["messages"][0]["content"]
+                raw_prompt = (
+                    "<|im_start|>system\n" + system + "<|im_end|>\n"
+                    "<|im_start|>user\n<|vision_start|>[img-0]<|vision_end|>\n"
+                    "请观察版面。关注点：" + safe_focus + "<|im_end|>\n"
+                    "<|im_start|>assistant\n<think>\n\n</think>\n"
+                )
+                payload = {k: v for k, v in payload.items() if k != "messages"}
+                payload.update(
+                    raw=True,
+                    prompt=raw_prompt,
+                    images=[base64.b64encode(stream.getvalue()).decode("ascii")],
+                )
+                endpoint = "/api/generate"
+                content_key = "raw"
+            response = client.post(endpoint, json=payload)
             response.raise_for_status()
-            return Layout.model_validate_json(response.json()["message"]["content"])
+            data = response.json()
+            text = data["response"] if content_key == "raw" else data["message"]["content"]
+            return Layout.model_validate_json(text)
     except httpx.HTTPError as exc:
         raise Violation(
             "VISION_UNAVAILABLE", "本机 Ollama 或指定视觉模型不可用，可关闭视觉增强后重试", 503

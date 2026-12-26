@@ -1,0 +1,16 @@
+{
+  "question": "根据 XR01503，回放无声应先检查什么？另外，XR05504 记录的历史版单段最长多少秒？",
+  "answer": "问题 1 [1]\n根据 XR01503 文档，回放无声应先检查录制设置，确认‘录制音频’默认关闭。\n\n问题 2 [2]\n历史版单段最长30秒。",
+  "citations": [
+    "[1]",
+    "[2]"
+  ],
+  "source_files": [
+    "01-相机授权与启动-虚构.docx",
+    "05-文字识别复核-虚构.docx"
+  ],
+  "model": "deepseek-r1:8b",
+  "elapsed_ms": 71807,
+  "route": "done",
+  "scope": "One fixed synthetic case"
+}

@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated, Literal
-from uuid import uuid4
 
 from fastapi import FastAPI, Form, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
@@ -13,6 +12,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from agentkit.common.platform import Ledger
+from agentkit.common.trace import generate_trace_id
 from agentkit.media import IMAGE_TYPES, inspect_image
 from agentkit.risk_platform import Violation, audit, fingerprint, read_upload, validate_id
 from app.field import Check, Registry, candidates, compare, find_passages, registry_from_env
@@ -59,7 +59,7 @@ def mount_field(
 
     @app.exception_handler(Violation)
     async def blocked(request: Request, exc: Violation):
-        trace = uuid4().hex
+        trace = generate_trace_id()
         audit(ledger_factory(), trace, "field", "blocked", exc.code)
         return JSONResponse(
             {"error": {"message": exc.message, "code": exc.code, "trace_id": trace}},
@@ -69,7 +69,7 @@ def mount_field(
     @app.post("/field/scan", tags=["现场记录"])
     async def scan(file: UploadFile, use_vision: Annotated[bool, Form()] = False):
         suffix, content = await read_upload(file, IMAGE_TYPES)
-        trace = uuid4().hex
+        trace = generate_trace_id()
         image = await run_in_threadpool(
             inspect_image, content, suffix, "文档或现场图片版面", use_vision
         )
@@ -98,7 +98,7 @@ def mount_field(
                 for row in ledger_factory().overview(1, req.capture_id)["data"]["recent"]
             ):
                 raise Violation("UNKNOWN_CAPTURE", "没有对应的采集记录", 422)
-        trace = req.capture_id or uuid4().hex
+        trace = req.capture_id or generate_trace_id()
         verdict = compare(req, registry)
         ledger = ledger_factory()
         ledger.record(
@@ -114,7 +114,7 @@ def mount_field(
     @app.post("/field/reference", tags=["规范查阅"])
     async def reference(file: UploadFile, keywords: Annotated[str, Form(max_length=300)]):
         suffix, content = await read_upload(file, {".pdf", ".docx"})
-        trace = uuid4().hex
+        trace = generate_trace_id()
         matches = await run_in_threadpool(find_passages, content, suffix, keywords, trace)
         ledger = ledger_factory()
         ledger.record(
@@ -133,7 +133,7 @@ def mount_field(
 
     @app.post("/field/receipts", tags=["现场记录"])
     def receipt(item: Receipt):
-        trace = uuid4().hex
+        trace = generate_trace_id()
         ledger_factory().record(
             "data", trace, "local_" + item.kind, "declared", sha256=item.sha256, size=item.size
         )
