@@ -105,18 +105,29 @@ def test_snapshot_and_tenant_boundaries(client):
 )
 def test_langgraph_checks_each_part(client, monkeypatch, citations, route):
     client.post("/ingest/batch", files=batch())
-    llm = FakeLLM(answer=json.dumps({"answer": "answer", "citations": citations}))
+    llm = FakeLLM()
     prompts = []
 
     def generate(prompt):
         prompts.append(prompt)
+        if "[answer]" in prompt:
+            n = 1 if "storage.docx" in prompt else 2
+            refs = ["[1]"] if f"[{n}]" in citations else ["[8]"] if "[8]" in citations else []
+            return json.dumps({"answer": f"response {n}", "citations": refs})
         return llm(prompt)
 
     monkeypatch.setattr(main, "make_llm", lambda _: generate)
     done = query(client, QUESTION, "chat")
     assert done["route"] == route
     assert len(done["evidence"]) == 2
-    assert any(QUESTION in prompt for prompt in prompts if "[answer]" in prompt)
+    answers = [p for p in prompts if "[answer]" in p]
+    assert "storage.docx" in answers[0] and "camera.docx" not in answers[0]
+    if route == "done":
+        assert "camera.docx" in answers[1] and "storage.docx" not in answers[1]
+        assert done["citations"] == ["[1]", "[2]"]
+        assert any(QUESTION in p and "response 2" in p for p in prompts if "[verify]" in p)
+    else:
+        assert not any("[verify]" in p for p in prompts)
     if citations == ["[1]"]:
         assert all("camera.docx" not in p for p in prompts if "[verify]" in p)
 

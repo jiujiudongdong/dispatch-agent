@@ -50,6 +50,7 @@ def retrieve_node(
     logger.info("node done", elapsed_ms=elapsed, retrieved=len(docs_state), route=route)
     return {
         "docs": docs_state,
+        **({"query_parts": list(getattr(fn, "parts", []))} if run_config.local_retrieval else {}),
         "route": route,
         "history": [history_entry("retrieve", elapsed, None, retrieved=len(docs_state))],
     }

@@ -15,6 +15,7 @@ class AgentState(TypedDict, total=False):
     """图状态。"""
 
     question: str
+    query_parts: list[str]
     rewritten: str
     intent: dict[str, Any]
     risk: str  # normal | high
