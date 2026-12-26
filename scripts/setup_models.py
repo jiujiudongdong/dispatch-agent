@@ -5,14 +5,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from pathlib import Path
 
 import httpx
-from pathlib import Path
 from dotenv import load_dotenv
 
 
 def main():
-    load_dotenv(Path(__file__).resolve().parents[1]/".env")
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
     parser = argparse.ArgumentParser()
     parser.add_argument("--vision-only", action="store_true")
     args = parser.parse_args()
