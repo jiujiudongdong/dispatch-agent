@@ -244,3 +244,31 @@ def test_empty_index_skips_generation(client, monkeypatch):
     assert "没有可用的规范依据" in response.text
     assert '"route": "no_match"' in response.text
     assert "event: error" not in response.text
+
+
+def test_eval_reports_strict_source_coverage(client, tmp_path):
+    sample = {
+        "cases": [
+            {
+                "case_id": "partial",
+                "category": "cross",
+                "question": "查询合成规范的要求？",
+                "source_groups": [["GB/T 19001-2016", "alternate"], ["not-present"]],
+            }
+        ]
+    }
+    path = tmp_path / "explicit.json"
+    path.write_text(json.dumps(sample), encoding="utf8")
+    response = client.post("/eval/run", json={"cases_path": str(path)})
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["metrics"]["recall_at_k"] == 0.5
+    assert result["evidence_metrics"]["recall_at_5"] == 0.5
+    assert result["evidence_metrics"]["complete_at_5"] == 0
+    assert result["evidence_metrics"]["citation_complete"] == 0
+    assert not result["gate_passed"]
+    report = Path(result["report_path"])
+    assert "多来源证据覆盖" in report.read_text(encoding="utf8")
+    artifact = json.loads(report.with_suffix(".json").read_text(encoding="utf8"))
+    assert artifact["evidence"]["cases"][0]["source_recall"] == 0.5
+    assert not artifact["gate_passed"] and artifact["failures"]

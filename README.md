@@ -4,6 +4,10 @@
 
 ![现场工作台](docs/images/workbench.png)
 
+## 严格评测 Harness
+
+[多来源评测与实测门禁](docs/evidence-harness.md)支持等效来源组、来源找齐率、MRR、段落引用解析和逐题归因。真实模型验收保留了 CPU 延迟不达标的门禁结果。
+
 ## 上传资料后直接检索
 
 [本地 BGE 与重排模型配置](docs/local-retrieval.md) · [主应用逐题回归记录](docs/search-regression.json)

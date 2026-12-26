@@ -104,6 +104,25 @@ def render_report(
             f"| {_fmt('p95_latency_ms', cat_metrics.p95_latency_ms)} |"
         )
 
+    from agentkit.eval_platform.evidence_report import evidence_summary
+
+    evidence = evidence_summary(metrics)
+    if evidence["explicit_cases"]:
+        lines += [
+            "",
+            "## 多来源证据覆盖",
+            "",
+            f"显式标注 {evidence['explicit_cases']} 题。按前五段计算，组内为等效来源，组间分别必需，每段最多匹配一组。",
+            f"Recall@5 {evidence['recall_at_5']:.2%}，找齐率 {evidence['complete_at_5']:.2%}，MRR@5 {evidence['mrr_at_5']:.4f}。",
+            "",
+            "| 用例 | 来源召回 | 找齐来源 | 引用覆盖 |",
+            "|---|---:|---|---|",
+        ]
+        for row in metrics.case_evals:
+            if row.source_recall is not None:
+                lines.append(
+                    f"| {row.case_id} | {row.source_recall:.2%} | {row.complete} | {row.citation_ok} |"
+                )
     lines += ["", "## 不通过用例清单", ""]
     if not metrics.bad_cases:
         lines.append("无")

@@ -436,9 +436,16 @@ def eval_run(request: Request, req: EvalRequest):
             ]
             return RunResult(
                 answer=None
-                if any(item["node"] == "fallback" for item in result.get("history", []))
+                if result.get("degraded")
+                or any(item["node"] == "fallback" for item in result.get("history", []))
                 else result.get("answer"),
                 citations=result.get("citations") or [],
+                token_usage={
+                    key: sum(
+                        h.get("token_usage", {}).get(key, 0) for h in result.get("history", [])
+                    )
+                    for key in ("prompt", "completion")
+                },
                 docs=docs,
                 prompt_id=case_config.prompt_version,
                 trace_id=case_trace,
@@ -446,6 +453,9 @@ def eval_run(request: Request, req: EvalRequest):
 
         runs = run_cases(cases, entry, config)
         metrics = compute_metrics(runs, cases)
+        from agentkit.eval_platform.evidence_report import evidence_summary
+
+        evidence_metrics = evidence_summary(metrics)
 
         version = active_version(config)
         report_path = Path("data/reports") / f"eval_{trace_id}.md"
@@ -459,6 +469,27 @@ def eval_run(request: Request, req: EvalRequest):
         )
         values = metrics_to_dict(metrics)
         gate = record_run(ledger, trace_id, values, limits, runs, version)
+        report_path.with_suffix(".json").write_text(
+            json.dumps(
+                {
+                    "trace_id": trace_id,
+                    "index_version": version,
+                    "metrics": metrics_to_dict(metrics),
+                    "evidence": evidence_metrics,
+                    "estimated_tokens": {
+                        k: sum((r.result.token_usage or {}).get(k, 0) for r in runs if r.result)
+                        for k in ("prompt", "completion")
+                    },
+                    "token_accounting": "character/word estimates from node history, not billed tokens",
+                    "thresholds": limits,
+                    "gate_passed": gate.passed,
+                    "failures": gate.failures,
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf8",
+        )
         audit(ledger, trace_id, "evaluate", "allowed", "RUN_COMPLETED")
     except Violation as exc:
         return _deny(ledger, trace_id, "evaluate", exc)
@@ -475,4 +506,5 @@ def eval_run(request: Request, req: EvalRequest):
         "gate_passed": gate.passed,
         "failures": gate.failures,
         "metrics": values,
+        "evidence_metrics": evidence_metrics,
     }

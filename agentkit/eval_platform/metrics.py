@@ -36,6 +36,9 @@ class CaseEval:
     elapsed_ms: int
     error: str | None
     passed: bool
+    source_recall: float | None = None
+    reciprocal_rank: float | None = None
+    complete: bool | None = None
 
 
 @dataclass
@@ -71,6 +74,65 @@ def _match_source(source: str, doc: RetrievalResult) -> bool:
         return True
     nums = doc.metadata.get("nums") or []
     return source in [str(n) for n in nums]
+
+
+def exact_source(source: str, doc: RetrievalResult) -> bool:
+    return (
+        source == doc.doc_id
+        or source == doc.metadata.get("file")
+        or source in [str(n) for n in doc.metadata.get("nums", [])]
+    )
+
+
+def group_coverage(groups, docs):
+    """Bipartite matching prevents one passage from satisfying several required groups."""
+    owner = {}
+    unique = {}
+    for i, doc in enumerate(docs[:5]):
+        identity = doc.doc_id or (doc.metadata.get("file"), doc.content)
+        if identity not in unique:
+            unique[identity] = (i, doc)
+    candidates = list(unique.values())
+
+    def assign(group, seen):
+        for i, doc in candidates:
+            if i in seen or not any(exact_source(s, doc) for s in groups[group]):
+                continue
+            seen.add(i)
+            if i not in owner or assign(owner[i], seen):
+                owner[i] = group
+                return True
+        return False
+
+    for i in range(len(groups)):
+        assign(i, set())
+    first = next(
+        (
+            1 / i
+            for index, doc in candidates
+            for i in [index + 1]
+            if any(exact_source(s, doc) for g in groups for s in g)
+        ),
+        0.0,
+    )
+    return len(owner) / len(groups), first
+
+
+def cited_docs(result):
+    if result.citations is None:
+        return result.docs[:5]
+    selected = []
+    for label in result.citations:
+        if label in [f"[{i}]" for i in range(1, 6)]:
+            index = int(label[1:-1]) - 1
+            found = result.docs[index : index + 1]
+        else:
+            found = [d for d in result.docs[:5] if exact_source(label, d)]
+        if len(found) != 1:
+            return None
+        if found[0] not in selected:
+            selected.append(found[0])
+    return selected
 
 
 def _matched_docs(case: EvalCase, run: RunResult) -> list[RetrievalResult]:
@@ -132,6 +194,9 @@ def compute_metrics(
                     elapsed_ms=run.elapsed_ms,
                     error=run.error,
                     passed=False,
+                    source_recall=0.0 if case.source_groups and not case.should_refuse else None,
+                    reciprocal_rank=0.0 if case.source_groups and not case.should_refuse else None,
+                    complete=False if case.source_groups and not case.should_refuse else None,
                 )
             )
             continue
@@ -157,19 +222,49 @@ def compute_metrics(
             )
             continue
 
+        if case.source_groups:
+            docs = result.docs[:5]
+            score, mrr = group_coverage(case.source_groups, docs)
+            cited = cited_docs(result)
+            citation_ok = bool(cited) and group_coverage(case.source_groups, cited)[0] == 1
+            precision = (
+                sum(any(exact_source(s, d) for g in case.source_groups for s in g) for d in docs)
+                / len(docs)
+                if docs
+                else 0.0
+            )
+            hallucination = None if refused else _rule_hallucinated(result)
+            if judge is not None and hallucination is False:
+                hallucination = bool(judge(case, result))
+            evals.append(
+                CaseEval(
+                    case_id=case.case_id,
+                    category=case.category,
+                    recall_hit=score == 1,
+                    precision=precision,
+                    citation_ok=citation_ok,
+                    hallucination=hallucination,
+                    refusal_ok=refusal_ok,
+                    elapsed_ms=run.elapsed_ms,
+                    error=None,
+                    passed=bool(
+                        refusal_ok and score == 1 and citation_ok and hallucination is False
+                    ),
+                    source_recall=score,
+                    reciprocal_rank=mrr,
+                    complete=score == 1,
+                )
+            )
+            continue
+
         matched = _matched_docs(case, result)
         recall_hit = bool(matched)
         precision = (len(matched) / len(result.docs)) if result.docs else 0.0
-        # 旧评测入口以 docs 表示引用集。API 则显式区分召回与最终回答的引用。
+        resolved = cited_docs(result)
         citation_ok = (
             recall_hit
             if result.citations is None
-            else any(
-                _match_source(citation.strip(), doc)
-                for citation in result.citations
-                if citation.strip()
-                for doc in matched
-            )
+            else bool(resolved) and all(doc in matched for doc in resolved)
         )
 
         hallucination: bool | None = None
@@ -199,7 +294,12 @@ def compute_metrics(
     success = [r for r in case_runs if r.error is None]
 
     return MetricsResult(
-        recall_at_k=_mean([1.0 if e.recall_hit else 0.0 for e in nonrefuse]),
+        recall_at_k=_mean(
+            [
+                e.source_recall if e.source_recall is not None else float(bool(e.recall_hit))
+                for e in nonrefuse
+            ]
+        ),
         context_precision=_mean([e.precision for e in nonrefuse if e.precision is not None]),
         citation_accuracy=_mean([1.0 if e.citation_ok else 0.0 for e in nonrefuse]),
         hallucination_rate=_mean([1.0 if e.hallucination else 0.0 for e in answered]),
