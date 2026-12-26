@@ -16,6 +16,27 @@ $env:SQLITE_PATH="data/local-demo.db"
 python -m scripts.start
 ```
 
+### Mac / Linux 首次运行
+
+使用 Python 3.12，从项目根目录执行。先安装并启动本机 Ollama；复制的 .env 已指定本轮文本模型与结构化输出。准备命令需要联网下载模型，下载完成后再启动工作台。
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -c requirements/constraints-py312.txt -e ".[retrieval,ocr]"
+cp .env.example .env
+.venv/bin/python -m scripts.setup_models
+.venv/bin/python retrieval-lab/agentic/download.py
+.venv/bin/python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('BAAI/bge-small-zh-v1.5')"
+export LOCAL_RETRIEVAL=true
+export QDRANT_PATH=data/local-demo-index
+export SQLITE_PATH=data/local-demo.db
+.venv/bin/python -m scripts.start
+```
+
+export 只对当前终端及其子进程生效；新终端重新启动时需再次设置这三个变量，或将值写入 .env。首次运行需通过文档页面导入完整资料，克隆仓库不会自带已激活索引。Mac 命令根据项目依赖和入口整理，本轮真实模型耗时记录来自 Windows CPU，尚未完成 Mac 全链路实测。
+
+若检索已返回来源，但问答提示核验失败，请保留模型标签、非敏感配置和原始 JSON 响应排查。citations 为空、越界或有歧义时会被拒绝，这是来源约束生效，不应删除校验使未核验答案通过。工作台中的“只检索原文”可先验证资料与索引；它不验证生成模型是否正常。先读 [功能与结果解释](first-look.md) 再做完整模型测试。
+
 重排模型默认为 `retrieval-lab/agentic/models` 中的量化多语言 MiniLM，可通过 `RERANK_DIR` 指定现有目录。切换后端时应使用独立目录和数据库并重新导入资料。请使用本机单进程服务，原型的活跃版本指针由整个数据库共享。查询工作台只读 default 租户。不要把租户参数当作身份认证。
 
 ## 使用方法
