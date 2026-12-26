@@ -35,3 +35,35 @@ def test_vision_invalid_output(monkeypatch):
     monkeypatch.setattr(httpx.Client, "post", call)
     with pytest.raises(Violation, match="VISION_INVALID"):
         media.describe(Image.new("RGB", (12, 10)), "版面")
+
+
+def test_auto_ocr_falls_back_to_real_cpu_engine(monkeypatch):
+    monkeypatch.setenv("OCR_ENGINE", "auto")
+    monkeypatch.setattr(media.sys, "platform", "win32")
+
+    async def missing(_):
+        raise Violation("OCR_LANGUAGE", "missing language", 503)
+
+    monkeypatch.setattr(media, "_windows", missing)
+    expected = [media.Line(text="SAMPLE", box=[[0, 0], [4, 0], [4, 4], [0, 4]], confidence=0.9)]
+    monkeypatch.setattr(media, "_rapid_lines", lambda _: expected)
+    assert media.recognize(Image.new("RGB", (8, 8))) == ("rapidocr", expected)
+
+
+def test_explicit_windows_ocr_does_not_hide_setup_errors(monkeypatch):
+    monkeypatch.setenv("OCR_ENGINE", "windows")
+    monkeypatch.setattr(media.sys, "platform", "win32")
+
+    async def missing(_):
+        raise Violation("OCR_LANGUAGE", "missing language", 503)
+
+    monkeypatch.setattr(media, "_windows", missing)
+    monkeypatch.setattr(media, "_rapid_lines", lambda _: pytest.fail("explicit backend"))
+    with pytest.raises(Violation, match="OCR_LANGUAGE"):
+        media.recognize(Image.new("RGB", (8, 8)))
+
+
+def test_invalid_ocr_backend_fails_clearly(monkeypatch):
+    monkeypatch.setenv("OCR_ENGINE", "typo")
+    with pytest.raises(Violation, match="OCR_CONFIG"):
+        media.recognize(Image.new("RGB", (8, 8)))

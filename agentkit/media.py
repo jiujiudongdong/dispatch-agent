@@ -113,20 +113,35 @@ def _rapid():
     return RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
 
 
-def recognize(image: Image.Image) -> tuple[str, list[Line]]:
-    try:
-        if sys.platform == "win32":
-            return "windows_ocr", asyncio.run(_windows(image))
-        import numpy as np
+def _rapid_lines(image: Image.Image) -> list[Line]:
+    import numpy as np
 
-        rows, _ = _rapid()(np.asarray(image)[:, :, ::-1].copy())
-        return "rapidocr", [
-            Line(text=text, box=box, confidence=score) for box, text, score in (rows or [])
-        ]
+    rows, _ = _rapid()(np.asarray(image)[:, :, ::-1].copy())
+    return [Line(text=text, box=box, confidence=score) for box, text, score in (rows or [])]
+
+
+def recognize(image: Image.Image) -> tuple[str, list[Line]]:
+    engine = os.environ.get("OCR_ENGINE", "auto").strip().lower()
+    if engine not in {"auto", "windows", "rapidocr"}:
+        raise Violation("OCR_CONFIG", "OCR_ENGINE 必须为 auto、windows 或 rapidocr", 422)
+    if engine == "windows" and sys.platform != "win32":
+        raise Violation("OCR_CONFIG", "Windows OCR 只能在 Windows 上使用", 422)
+    try:
+        if engine == "windows":
+            return "windows_ocr", asyncio.run(_windows(image))
+        if engine == "auto" and sys.platform == "win32":
+            try:
+                return "windows_ocr", asyncio.run(_windows(image))
+            except Exception:
+                # Missing SDK or language pack is handled by the bundled CPU models.
+                pass
+        return "rapidocr", _rapid_lines(image)
     except Violation:
         raise
     except Exception as exc:
-        raise Violation("OCR_UNAVAILABLE", "本地 OCR 不可用，请检查语言包或图片依赖", 503) from exc
+        raise Violation(
+            "OCR_UNAVAILABLE", "本地 OCR 不可用，请检查语言包或 RapidOCR 依赖", 503
+        ) from exc
 
 
 def model_name() -> str:
@@ -147,7 +162,8 @@ def describe(image: Image.Image, focus: str) -> Layout:
         "model": model,
         "stream": False,
         "format": Layout.model_json_schema(),
-        "options": {"temperature": 0, "num_predict": 256},
+        "options": {"temperature": 0, "num_predict": 256, "num_ctx": 4096},
+        "keep_alive": "2m",
         "messages": [
             {
                 "role": "system",
@@ -162,7 +178,9 @@ def describe(image: Image.Image, focus: str) -> Layout:
     }
     try:
         with httpx.Client(
-            base_url="http://127.0.0.1:11434", trust_env=False, timeout=httpx.Timeout(60, connect=2)
+            base_url="http://127.0.0.1:11434",
+            trust_env=False,
+            timeout=httpx.Timeout(float(os.environ.get("VISION_TIMEOUT_S", "180")), connect=2),
         ) as client:
             response = client.post("/api/chat", json=payload)
             response.raise_for_status()

@@ -1,0 +1,15 @@
+{
+  "sample": "identifiers.png",
+  "candidates": [
+    "P-TEST",
+    "京A12345"
+  ],
+  "engine": "rapidocr",
+  "line_count": 2,
+  "layout": null,
+  "vision_model": null,
+  "elapsed_ms": 1364,
+  "ocr_engine": "rapidocr",
+  "vision_enabled": false,
+  "scope": "Fixed synthetic fixtures, not an accuracy estimate"
+}

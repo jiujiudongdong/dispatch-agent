@@ -16,9 +16,13 @@
 
 独立实验包含 20 份合成文档、150 道开发题与 50 道原留出题。45 道可回答题的严格 Recall@5 从原问向量的 46.67% 提升至混合检索和重排后的 68.89%。二轮补检版本未进一步提升该指标，P95 从 903 ms 增至 1545 ms。克隆后打开 `retrieval-lab/agentic/二轮检索对照.html` 即可查看逐题证据和节点耗时，无需模型。
 
+## OCR 与本地视觉
+
+[模型准备和真实图片验收](docs/media-setup.md)。图片与扫描 PDF 可用 RapidOCR 直接识别，视觉增强使用本机 Qwen3-VL 2B。
+
 ## 容器启动
 
-[部署与持久化说明](docs/container.md)。在仓库运行 docker compose up --build -d，可启动基础工作台。模型和扫描件 OCR 另行配置。
+[部署与持久化说明](docs/container.md)。在仓库运行 docker compose up --build -d，可启动基础工作台。基础镜像包含 RapidOCR，增加 --profile models 可自动准备本地模型。
 
 ## 本地运行
 
@@ -36,7 +40,7 @@ Linux/macOS 使用 `python3 -m venv .venv`，然后运行 `.venv/bin/python -m p
 
 ## 不用模型也能试用
 
-1. 导入 [合成编号图片](examples/identifiers.png)。Windows 具备中文 OCR 语言包时点击识别，选择 P-TEST 或京A12345，核对原件并确认后提交。也可直接手填示例编号。
+1. 导入 [合成编号图片](examples/identifiers.png)。配置 RapidOCR 或 Windows 中文语言包后点击识别，选择 P-TEST 或京A12345，核对原件并确认后提交。也可直接手填示例编号。
 2. 命中合成名单仅提示人工复核。输入 P-OTHER 查看未命中提示。勾选授权是原型交互，不能代替机构权限服务。
 3. 在“规范问答”点击离线操作问题，或切到“单份文件查原文”，上传 [合成操作说明](examples/reference.pdf)，输入“录像 保存”，查看原文与页码。
 4. 允许摄像头后拍照、录像。默认静音、最高 720p、单段最多 60 秒。保存后检查回放，关闭页面前下载需要的文件。设备中断后保存已生成的片段。

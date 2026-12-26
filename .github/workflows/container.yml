@@ -10,10 +10,14 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+      - name: Validate the OCR and local-model Compose profiles
+        run: docker compose --profile models config --quiet
       - name: Build image
         run: docker build -t agent-smoke .
       - name: Run the real sample check in the image
         run: docker run --rm agent-smoke python -m scripts.check_release
+      - name: Check real scanned-image OCR in the image
+        run: docker run --rm agent-smoke python -m scripts.check_media_runtime
       - name: Start with a persistent data volume
         run: docker run -d --name agent-smoke -v agent-data:/app/data agent-smoke
       - name: Wait for the HTTP health check

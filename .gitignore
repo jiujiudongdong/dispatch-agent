@@ -68,3 +68,6 @@ captures/
 # 发布验证环境与生成结果
 .release-*/
 *.y4m
+
+# Local runtime verification outputs
+data/reports/
