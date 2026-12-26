@@ -10,9 +10,13 @@ services:
       OCR_ENGINE: rapidocr
       VISION_MODEL: qwen3-vl:2b
       VISION_TIMEOUT_S: "180"
-      MODEL_NAME: deepseek-r1:8b
+      MODEL_NAME: qwen3-vl:2b
+      VERIFY_MODEL_NAME: deepseek-r1:8b
       EMBEDDING_MODEL: nomic-embed-text
       STRUCTURED_OUTPUT: "true"
+      RETRIEVAL_FIRST: "true"
+      COMPACT_GENERATION: "true"
+      TEMPERATURE: "0"
       LLM_TIMEOUT_S: "165"
     restart: unless-stopped
     init: true
@@ -48,7 +52,8 @@ services:
         condition: service_healthy
     environment:
       VISION_MODEL: qwen3-vl:2b
-      MODEL_NAME: deepseek-r1:8b
+      MODEL_NAME: qwen3-vl:2b
+      VERIFY_MODEL_NAME: deepseek-r1:8b
       EMBEDDING_MODEL: nomic-embed-text
     command: ["python", "-m", "scripts.setup_models"]
     restart: "no"

@@ -14,6 +14,10 @@
 
 「文档与评测」支持同时导入多份文档。「规范问答」提供两种查询方式。选择「只检索原文」可直接查看候选段落、来源和检索步骤，选择「已入库规范问答」会调用生成模型，核对引用后再返回答案。只有本地增强模式启用自动拆问、BM25 和重排。
 
+## 问答响应优化
+
+[同题性能对比与逐节点证据](docs/qa-latency.md)。空检索跳过模型，有依据问题按节点选择生成与核验模型。候选原文提前展示，最终回答保留完整核验。实测报告同时保留未达到 5 秒延迟门禁的结果。
+
 ## 独立检索实验
 
 [运行说明与评测口径](retrieval-lab/agentic/README.md) · [原始验收结果](retrieval-lab/agentic/final-report.json) · [规范查阅技能](skills/reference-review/SKILL.md)
@@ -53,7 +57,7 @@ Linux/macOS 使用 `python3 -m venv .venv`，然后运行 `.venv/bin/python -m p
 
 ## 知识库问答
 
-生成式问答使用本机 Ollama 的 OpenAI 兼容接口。复制 `.env.example` 为 `.env`，配置并部署 `MODEL_NAME` 与 `EMBEDDING_MODEL` 对应模型后，通过文档页面导入合成 PDF/DOCX。未建库时直接提示缺少依据。
+生成式问答使用本机 Ollama 的 OpenAI 兼容接口。复制 `.env.example` 为 `.env`，配置并部署 `MODEL_NAME`、`VERIFY_MODEL_NAME` 与 `EMBEDDING_MODEL` 对应模型后，通过文档页面导入合成 PDF/DOCX。未建库时直接提示缺少依据。
 
 文档处理支持清洗、父子分块、向量检索、编号精确匹配和 RRF 融合。LangGraph 编排改写、意图、检索、生成、验证、兜底与人工节点。本机 BGE 与交叉编码器的回归结果见上方链接。生成质量尚未全面评测。基础采集、手填核验和单份文件查原文无需模型。
 

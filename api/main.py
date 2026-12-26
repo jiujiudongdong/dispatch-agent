@@ -329,8 +329,10 @@ def chat(request: Request, req: ChatRequest):
                     ),
                 )
                 return
-            graph = build_graph(make_llm(config), config, retriever=retriever)
+            llm = make_llm(config)
+            graph = build_graph(llm, config, retriever=retriever)
             emitted = 0
+            evidence_sent = False
             result = {}
             # Stream progress only. Unverified intermediate answers stay on the server.
             for state in graph.stream(
@@ -343,7 +345,44 @@ def chat(request: Request, req: ChatRequest):
                 for item in history[emitted:]:
                     yield _sse("node", {"node": item["node"], "elapsed_ms": item["elapsed_ms"]})
                 emitted = len(history)
+                if (
+                    not evidence_sent
+                    and state.get("docs")
+                    and state.get("risk") == "normal"
+                    and any(h["node"] == "intent" for h in history)
+                ):
+                    preview = evidence_for(
+                        state["docs"], [f"[{n}]" for n in range(1, min(len(state["docs"]), 5) + 1)]
+                    )
+                    if preview:
+                        yield _sse(
+                            "evidence",
+                            redact(
+                                {
+                                    "trace_id": trace_id,
+                                    "evidence": preview,
+                                    "status": "candidates",
+                                    "route": "pending_verification",
+                                    **_steps(retriever),
+                                }
+                            ),
+                        )
+                        evidence_sent = True
             result = _protect_result(result, ledger, trace_id, "chat")
+            from app.telemetry import model_summary
+
+            telemetry = model_summary(llm)
+            if telemetry["available"]:
+                ledger.record(
+                    "data",
+                    trace_id,
+                    "qa_performance",
+                    result.get("route") or "unknown",
+                    model_ms=telemetry["model_ms"],
+                    prompt_tokens=telemetry["prompt_tokens"],
+                    completion_tokens=telemetry["completion_tokens"],
+                    load_ms=telemetry["load_ms"],
+                )
             answer = result.get("answer") or ""
             docs = result.get("docs") or []
             if docs and (
@@ -363,6 +402,7 @@ def chat(request: Request, req: ChatRequest):
                 {
                     "trace_id": trace_id,
                     "route": result.get("route"),
+                    "generation": telemetry,
                     "citations": result.get("citations", []),
                     "evidence": redact(
                         evidence_for(result.get("docs") or [], result.get("citations") or [])
@@ -411,10 +451,14 @@ def eval_run(request: Request, req: EvalRequest):
         retriever = make_retriever()
         if retriever is None and config.local_retrieval:
             retriever = local_search.LocalSearch()
-        graph = build_graph(make_llm(config), config, retriever=retriever)
+        llm = make_llm(config)
+        graph = build_graph(llm, config, retriever=retriever)
+        provider_runs = []
 
         def entry(question: str, case_config: RunConfig) -> RunResult:
             case_trace = case_config.trace_id or generate_trace_id()
+            if hasattr(llm, "calls"):
+                llm.calls.clear()
             try:
                 check_text(question)
             except Violation as exc:
@@ -431,6 +475,9 @@ def eval_run(request: Request, req: EvalRequest):
                 audit(ledger, trace_id, "evaluate", "blocked", exc.code)
                 raise
             result = _protect_result(result, ledger, trace_id, "evaluate")
+            from app.telemetry import model_summary
+
+            provider_runs.append({"trace_id": case_trace, **model_summary(llm)})
             docs = [
                 RetrievalResult(**doc) for doc in result.get("docs", []) if isinstance(doc, dict)
             ]
@@ -480,6 +527,7 @@ def eval_run(request: Request, req: EvalRequest):
                         k: sum((r.result.token_usage or {}).get(k, 0) for r in runs if r.result)
                         for k in ("prompt", "completion")
                     },
+                    "provider_usage": provider_runs,
                     "token_accounting": "character/word estimates from node history, not billed tokens",
                     "thresholds": limits,
                     "gate_passed": gate.passed,

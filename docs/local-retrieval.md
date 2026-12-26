@@ -22,8 +22,8 @@ python -m scripts.start
 
 1. 在 [文档与评测](http://127.0.0.1:8012/demo/) 同时选取 `retrieval-lab/知识库` 下的 20 个合成 DOCX，保持 default 租户，等待入库完成。每批为一个完整快照，未选中的旧文档不会出现在新快照。单个文件最多 10 MiB，每批最多 20 份、50 MiB，主文件名不能重复。解析或索引失败不会激活半成品。历史版本及未激活的中间索引仍占用磁盘。
 2. 在 [现场工作台](http://127.0.0.1:8012/) 选择「规范问答 → 已入库资料 · 只检索原文」，输入「XR01503 的处理方法是什么？另外，XR05504 描述了什么限制？」。展开候选可以核对文件、编号段落、分块及版本。再查询 XR99999 验证缺失编号处理。此模式无需生成模型。
-3. 使用生成式问答时，先确保已在本机 Ollama 安装合适模型。工作台默认使用 OpenAI 兼容接口。本次单题联调用的是本机 DeepSeek-R1 8B。可在启动工作台前另行设置 `MODEL_NAME=deepseek-r1:8b`、`TEMPERATURE=0`、`STRUCTURED_OUTPUT=true`、`LLM_TIMEOUT_S=165`。结构化模式仅支持本机 Ollama 原生生成接口，使用 JSON Schema 约束意图、生成和核验结果。CPU 首次加载及生成可能需要一分钟以上。
-4. 开发者可向 `POST /chat` 发送 `{"mode":"search","question":"XR01503 如何处理？"}`，将 mode 改为 chat 可启用 LangGraph。SSE 先回传已完成节点的耗时，核验完成前不返回中间答案。done 事件含 evidence 和 trace_id。本地检索还返回 parts、missing 和 retrieval_steps。没有足够依据时返回 no_match，模型或核验失败但有候选时返回 evidence_only，高风险判断返回 pending_review。
+3. 使用生成式问答时，先运行本机 Ollama，并执行 `python -m scripts.setup_models`。复制 .env.example 中的模型配置：`MODEL_NAME=qwen3-vl:2b` 负责意图和回答生成，`VERIFY_MODEL_NAME=deepseek-r1:8b` 保留最终核验；`RETRIEVAL_FIRST=true` 在空检索时直接兜底，`COMPACT_GENERATION=true` 限制结构化输出长度。需同时开启 `STRUCTURED_OUTPUT=true`，使用温度 0。模型切换仍会消耗 CPU 时间，当前实测尚未达到 5 秒完整回答目标。对比方法、逐题耗时与失败的轻量核验实验见 [响应优化实测](qa-latency.md)。
+4. 开发者可向 `POST /chat` 发送 `{"mode":"search","question":"XR01503 如何处理？"}`，将 mode 改为 chat 可启用 LangGraph。SSE 先回传已完成节点的耗时。风险检查通过后回传 evidence 事件，标记为候选原文，供用户在等待期间查阅；核验完成前不返回中间答案。done 事件含 evidence、trace_id 和 generation 中的真实模型调用、token 与加载耗时。本地检索还返回 parts、missing 和 retrieval_steps。没有足够依据时返回 no_match，模型或核验失败但有候选时返回 evidence_only，高风险判断返回 pending_review。
 
 ## 实现范围
 

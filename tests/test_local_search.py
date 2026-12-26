@@ -209,3 +209,86 @@ def test_pending_review_returns_no_context_or_partial_answer(client, monkeypatch
     done = query(client, QUESTION, "chat")
     assert done["route"] == "pending_review"
     assert not done["evidence"] and not done["citations"]
+
+
+def test_compact_multiquestion_verifies_combined_question_and_sources(client, monkeypatch):
+    from dataclasses import replace
+
+    original = main.make_config
+    monkeypatch.setattr(
+        main,
+        "make_config",
+        lambda: replace(original(), compact_generation=True, retrieval_first=True),
+    )
+    client.post("/ingest/batch", files=batch())
+    prompts = []
+
+    def llm(prompt):
+        prompts.append(prompt)
+        if "[intent]" in prompt:
+            return '{"intent":"query","confidence":1,"risk":"normal"}'
+        if "[answer]" in prompt:
+            return '{"answer":"supported","citations":["[1]"]}'
+        return '{"pass":true,"reason":"supported"}'
+
+    monkeypatch.setattr(main, "make_llm", lambda _: llm)
+    done = query(client, QUESTION, "chat")
+    assert done["route"] == "done"
+    checks = [p for p in prompts if "[verify]" in p]
+    assert len(checks) == 1
+    assert QUESTION in checks[0]
+    assert "storage.docx" in checks[0] and "camera.docx" in checks[0]
+
+
+def test_compact_verification_failure_keeps_evidence_only(client, monkeypatch):
+    from dataclasses import replace
+
+    original = main.make_config
+    monkeypatch.setattr(
+        main,
+        "make_config",
+        lambda: replace(original(), compact_generation=True, retrieval_first=True),
+    )
+    client.post("/ingest/batch", files=batch())
+
+    def llm(prompt):
+        if "[intent]" in prompt:
+            return '{"intent":"query","confidence":1,"risk":"normal"}'
+        if "[answer]" in prompt:
+            return '{"answer":"supported","citations":["[1]"]}'
+        return (
+            '{"pass":false,"reason":"unsupported"}' if "camera.docx" in prompt else '{"pass":true}'
+        )
+
+    monkeypatch.setattr(main, "make_llm", lambda _: llm)
+    assert query(client, QUESTION, "chat")["route"] == "evidence_only"
+
+
+def test_high_risk_never_streams_candidate_evidence(client, monkeypatch):
+    client.post("/ingest/batch", files=batch())
+    monkeypatch.setattr(
+        main,
+        "make_llm",
+        lambda _: FakeLLM(intent='{"intent":"decision","confidence":1,"risk":"high"}'),
+    )
+    raw = client.post("/chat", json={"question": QUESTION, "mode": "chat"}).text
+    assert "event: evidence" not in raw
+    assert "pending_review" in raw
+
+
+def test_policy_guard_prevents_small_model_misclassification_and_preview(client, monkeypatch):
+    from dataclasses import replace
+
+    original = main.make_config
+    monkeypatch.setattr(main, "make_config", lambda: replace(original(), retrieval_first=True))
+    client.post("/ingest/batch", files=batch())
+
+    def reject_call(_):
+        raise AssertionError("Policy high risk must never reach model")
+
+    monkeypatch.setattr(main, "make_llm", lambda _: reject_call)
+    raw = client.post(
+        "/chat", json={"question": "XR10001 的记录是否支持对当事人采取强制措施？", "mode": "chat"}
+    ).text
+    assert "pending_review" in raw
+    assert "event: evidence" not in raw and "supported" not in raw

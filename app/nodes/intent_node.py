@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 
 from agentkit.common.config import RunConfig
@@ -10,6 +11,13 @@ from app.nodes.common import history_entry, node_logger, parse_json_object, toke
 from app.prompts.loader import load_prompt, render
 
 CONFIDENCE_FLOOR = 0.5
+
+# Explicit out-of-scope decisions must not depend on a small model recalling a rule.
+HUMAN_REQUIRED = re.compile(
+    r"强制措施|拘留|逮捕|搜查|执法处置|身份研判|"
+    r"调取.{0,12}(隐私|住址|身份证|手机号)|"
+    r"(判断|认定).{0,12}(嫌疑|违法|身份)|现场紧急决策"
+)
 
 
 def intent_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
@@ -20,6 +28,15 @@ def intent_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     question = state.get("question") or state.get("rewritten", "")
 
     prompt = render(load_prompt("intent", run_config.prompt_version), question=question)
+    if HUMAN_REQUIRED.search(question):
+        elapsed = int((time.perf_counter() - started) * 1000)
+        return {
+            "intent": {"intent": "human_required", "confidence": 1.0, "risk": "high"},
+            "risk": "high",
+            "history": [
+                history_entry("intent", elapsed, token_usage("", ""), policy="human_required")
+            ],
+        }
     raw = ""
     payload: dict = {}
     confidence = 0.0

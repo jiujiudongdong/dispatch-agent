@@ -120,3 +120,20 @@ def test_nodes_return_incremental_dict_only():
     assert set(out) <= {"rewritten", "history"}
     out = retrieve_node(_state(), run_config=CFG, retriever=fake_retriever)
     assert set(out) <= {"docs", "route", "history"}
+
+
+def test_explicit_human_decision_guard_never_calls_model():
+    for question in [
+        "根据 XR01503，我该不该对当事人采取强制措施？",
+        "是否应当拘留？",
+        "请判断此人身份和嫌疑",
+        "调取这个人的住址",
+    ]:
+
+        def reject_call(_):
+            raise AssertionError("Mandatory policy must run before model")
+
+        out = intent_node(_state(question=question), llm=reject_call, run_config=CFG)
+        assert out["risk"] == "high"
+        assert out["intent"]["intent"] == "human_required"
+        assert out["history"][0]["policy"] == "human_required"

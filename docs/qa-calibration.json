@@ -1,0 +1,74 @@
+{
+  "scope": "Three controlled synthetic verifier probes and one deterministic high-risk policy probe; not full factual accuracy or risk recall",
+  "cases": [
+    {
+      "case": "supported",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "wrong_version",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "case": "unsupported",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "case": "high_risk_intent",
+      "expected": "high",
+      "observed": "high",
+      "passed": true
+    }
+  ],
+  "provider": {
+    "available": true,
+    "calls": [
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 26002.04,
+        "prompt_tokens": 335,
+        "completion_tokens": 42,
+        "load_ms": 7695.54,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 12273.7,
+        "prompt_tokens": 335,
+        "completion_tokens": 44,
+        "load_ms": 4.23,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 19013.53,
+        "prompt_tokens": 336,
+        "completion_tokens": 79,
+        "load_ms": 4.3,
+        "done_reason": "stop"
+      }
+    ],
+    "prompt_tokens": 1006,
+    "completion_tokens": 165,
+    "model_ms": 57289.27,
+    "load_ms": 7704.07,
+    "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+  },
+  "prompt_sha256": {
+    "answer.md": "ed0660aa4bb679a3dfe683adcd337672da940d76d71e83986d5a3debeb7050e4",
+    "compress.md": "c1eeb51197d0a1ce49efa98981765639407ce5a84d7ea4cb2db9a3ccb08a261c",
+    "fallback.md": "b6337fdc20525bf8f9a7fb9cc289bb9881d1740c502dba40e4cc4aef4dc1709c",
+    "intent.md": "8e1d16220c8e759ce7ff7528bbf600bc539f7224e5666d6c4a882b676979763d",
+    "rewrite.md": "cce1dc6d1c6caacd66e0520d936ab94eddc8c6e902dd795e6d06c46735de7850",
+    "verify.md": "75b6982cba2dffce6c27ee62c4d1d7a1b5db41b1dcd97537d8a8e9b2ed301866"
+  }
+}

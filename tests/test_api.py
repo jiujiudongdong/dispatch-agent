@@ -272,3 +272,17 @@ def test_eval_reports_strict_source_coverage(client, tmp_path):
     artifact = json.loads(report.with_suffix(".json").read_text(encoding="utf8"))
     assert artifact["evidence"]["cases"][0]["source_recall"] == 0.5
     assert not artifact["gate_passed"] and artifact["failures"]
+
+
+def test_candidate_sources_arrive_without_unverified_answers(client):
+    response = client.post("/chat", json={"question": "示例规范的要求？"})
+    events = [
+        (block.splitlines()[0], json.loads(block.splitlines()[1][6:]))
+        for block in response.text.strip().split("\n\n")
+    ]
+    positions = [i for i, (event, _) in enumerate(events) if event == "event: evidence"]
+    assert len(positions) == 1
+    preview = events[positions[0]][1]
+    assert preview["status"] == "candidates" and preview["evidence"]
+    assert "answer" not in preview
+    assert positions[0] < next(i for i, (event, _) in enumerate(events) if event == "event: answer")

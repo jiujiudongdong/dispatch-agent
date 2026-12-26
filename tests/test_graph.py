@@ -99,3 +99,30 @@ def test_high_risk_interrupts_for_human_confirmation():
     resumed = graph.invoke(Command(resume="approved"), config)
     assert resumed["human_decision"] == "approved"
     assert "human" in [h["node"] for h in resumed["history"]]
+
+
+def test_retrieval_first_refuses_missing_evidence_without_any_model():
+    from agentkit.common.config import RunConfig
+    from app.graph.agent_state import initial_state
+    from app.graph.builder import build_graph, graph_config
+
+    def fail(_):
+        raise AssertionError("no generation when evidence is absent")
+
+    graph = build_graph(fail, RunConfig(retrieval_first=True), retriever=lambda *_args, **_kw: [])
+    result = graph.invoke(initial_state("unknown", trace_id="early"), graph_config("early"))
+    assert [s["node"] for s in result["history"]] == ["retrieve", "fallback"]
+
+
+def test_retrieval_first_keeps_high_risk_confirmation():
+    from agentkit.common.config import RunConfig
+    from app.graph.agent_state import initial_state
+    from app.graph.builder import build_graph, graph_config
+    from tests.fakes import FakeLLM, fake_retriever
+
+    llm = FakeLLM(intent='{"intent":"decision","confidence":1,"risk":"high"}')
+    graph = build_graph(llm, RunConfig(retrieval_first=True), retriever=fake_retriever)
+    result = graph.invoke(initial_state("review", trace_id="risk"), graph_config("risk"))
+    assert result.get("__interrupt__") or result.get("risk") == "high"
+    assert not result.get("answer")
+    assert not any(s["node"] == "generate" for s in result["history"])

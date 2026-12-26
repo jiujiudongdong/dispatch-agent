@@ -16,7 +16,7 @@ from app.llm import LLM
 from app.nodes.fallback_node import fallback_node
 from app.nodes.generate_node import generate_node
 from app.nodes.human_node import human_node
-from app.nodes.intent_node import intent_node
+from app.nodes.intent_node import HUMAN_REQUIRED, intent_node
 from app.nodes.retrieve_node import Retriever, retrieve_node
 from app.nodes.rewrite_node import rewrite_node
 from app.nodes.verify_node import verify_node
@@ -66,19 +66,37 @@ def build_graph(
     graph.add_node("fallback", partial(fallback_node, run_config=config))
     graph.add_node("human", partial(human_node, run_config=config))
 
-    graph.set_entry_point(
-        "intent" if (config.local_retrieval or config.structured_output) else "rewrite"
+    default_entry = (
+        "retrieve"
+        if config.retrieval_first
+        else "intent"
+        if (config.local_retrieval or config.structured_output)
+        else "rewrite"
+    )
+    graph.set_conditional_entry_point(
+        lambda state: (
+            "intent" if HUMAN_REQUIRED.search(state.get("question") or "") else default_entry
+        ),
+        {"intent": "intent", "retrieve": "retrieve", "rewrite": "rewrite"},
     )
     graph.add_edge("rewrite", "intent")
     graph.add_conditional_edges(
         "intent",
-        route_after_intent,
-        {"human": "human", "retrieve": "retrieve"},
+        (lambda s: "human" if s.get("risk") == "high" else "generate")
+        if config.retrieval_first
+        else route_after_intent,
+        {"human": "human", "generate": "generate"}
+        if config.retrieval_first
+        else {"human": "human", "retrieve": "retrieve"},
     )
     graph.add_conditional_edges(
         "retrieve",
-        route_after_retrieve,
-        {"generate": "generate", "fallback": "fallback"},
+        (lambda s: "intent" if s.get("docs") else "fallback")
+        if config.retrieval_first
+        else route_after_retrieve,
+        {"intent": "intent", "fallback": "fallback"}
+        if config.retrieval_first
+        else {"generate": "generate", "fallback": "fallback"},
     )
     graph.add_conditional_edges(
         "generate",

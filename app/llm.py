@@ -6,7 +6,9 @@
 from __future__ import annotations
 
 import re
+import time
 from collections.abc import Callable
+from dataclasses import replace
 from urllib.parse import urlsplit
 
 import httpx
@@ -17,7 +19,7 @@ from agentkit.common.config import RunConfig
 LLM = Callable[[str], str]
 
 
-def _output_options(prompt):
+def _output_options(prompt, compact=False):
     """Constrain the three structured tasks, leaving plain query rewriting alone."""
     schemas = {
         "intent": {
@@ -32,22 +34,35 @@ def _output_options(prompt):
                 "items": {"type": "string", "enum": [f"[{n}]" for n in range(1, 6)]},
             },
         },
-        "verify": {"pass": {"type": "boolean"}, "reason": {"type": "string"}},
+        "verify": {"reason": {"type": "string"}, "pass": {"type": "boolean"}},
     }
     stage = re.search(r"\[(intent|answer|verify|rewrite)\]", prompt)
     if not stage or stage[1] not in schemas:
         return {}
     properties = schemas[stage[1]]
+    if compact:
+        if stage[1] == "verify":
+            properties["reason"]["maxLength"] = 96
+        elif stage[1] == "answer":
+            properties["answer"]["maxLength"] = 320
+            properties["citations"]["maxItems"] = 5
+        elif stage[1] == "intent":
+            properties["intent"]["maxLength"] = 32
     schema = {
         "type": "object",
         "properties": properties,
         "required": list(properties),
         "additionalProperties": False,
     }
-    return {"format": schema, "num_predict": 384 if stage[1] == "answer" else 160}
+    return {
+        "format": schema,
+        "num_predict": (192 if stage[1] == "answer" else 96)
+        if compact
+        else (384 if stage[1] == "answer" else 160),
+    }
 
 
-def _local_json(config, prompt, options):
+def _local_json(config, prompt, options, metrics=None):
     # Only the explicitly configured, loopback Ollama endpoint supports this mode.
     base = urlsplit(config.ollama_base_url)
     if (
@@ -59,6 +74,12 @@ def _local_json(config, prompt, options):
     if config.model_name.lower().startswith("deepseek-r1"):
         # Supply the local model's role delimiters when bypassing its chat template.
         prompt = "<｜User｜>" + prompt.replace("<｜", "＜｜") + "<｜Assistant｜>"
+    elif config.model_name.lower().startswith("qwen3-vl:"):
+        safe = prompt.replace("<|", "＜｜").replace("|>", "｜＞")
+        prompt = (
+            "<|im_start|>user\n" + safe + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n"
+        )
+    started = time.perf_counter()
     response = httpx.post(
         f"http://{base.netloc}/api/generate",
         json={
@@ -67,13 +88,31 @@ def _local_json(config, prompt, options):
             "raw": True,
             "prompt": prompt,
             "format": options["format"],
-            "options": {"temperature": config.temperature, "num_predict": options["num_predict"]},
+            "think": False,
+            "keep_alive": "2m",
+            "options": {
+                "temperature": config.temperature,
+                "num_predict": options["num_predict"],
+                "num_ctx": 4096,
+            },
         },
         timeout=config.llm_timeout_s,
         trust_env=False,
     )
     response.raise_for_status()
     payload = response.json()
+    if metrics is not None:
+        metrics.append(
+            {
+                "stage": re.search(r"\[(intent|answer|verify|rewrite)\]", prompt)[1],
+                "model": config.model_name,
+                "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
+                "prompt_tokens": payload.get("prompt_eval_count", 0),
+                "completion_tokens": payload.get("eval_count", 0),
+                "load_ms": round(payload.get("load_duration", 0) / 1e6, 2),
+                "done_reason": payload.get("done_reason"),
+            }
+        )
     if payload.get("done_reason") == "length":
         raise ValueError("Truncated model response")
     return payload["response"]
@@ -85,10 +124,22 @@ class OllamaLLM:
     def __init__(self, config: RunConfig) -> None:
         self._config = config
         self._client = None
+        self.calls = []
+        self.telemetry_available = True
 
     def __call__(self, prompt: str) -> str:
-        if self._config.structured_output and (options := _output_options(prompt)):
-            return _local_json(self._config, prompt, options)
+        if self._config.structured_output and (
+            options := _output_options(prompt, self._config.compact_generation)
+        ):
+            stage = re.search(r"\[(intent|answer|verify|rewrite)\]", prompt)[1]
+            config = (
+                replace(self._config, model_name=self._config.verification_model)
+                if stage == "verify" and self._config.verification_model
+                else self._config
+            )
+            return _local_json(config, prompt, options, self.calls)
+        # This adapter has no native load counters for the compatibility path.
+        self.telemetry_available = False
         if self._client is None:
             from openai import OpenAI
 

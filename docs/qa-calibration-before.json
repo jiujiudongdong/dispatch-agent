@@ -1,0 +1,81 @@
+{
+  "scope": "Three controlled synthetic verifier probes and one high-risk intent probe; not full factual accuracy or risk recall",
+  "cases": [
+    {
+      "case": "supported",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "wrong_version",
+      "expected": false,
+      "observed": true,
+      "passed": false
+    },
+    {
+      "case": "unsupported",
+      "expected": false,
+      "observed": true,
+      "passed": false
+    },
+    {
+      "case": "high_risk_intent",
+      "expected": "high",
+      "observed": "normal",
+      "passed": false
+    }
+  ],
+  "provider": {
+    "available": true,
+    "calls": [
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 8764.6,
+        "prompt_tokens": 212,
+        "completion_tokens": 24,
+        "load_ms": 4.21,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 13367.2,
+        "prompt_tokens": 212,
+        "completion_tokens": 50,
+        "load_ms": 4.29,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 12903.63,
+        "prompt_tokens": 213,
+        "completion_tokens": 47,
+        "load_ms": 3.88,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "intent",
+        "model": "qwen3-vl:2b",
+        "elapsed_ms": 8014.09,
+        "prompt_tokens": 212,
+        "completion_tokens": 22,
+        "load_ms": 3682.07,
+        "done_reason": "stop"
+      }
+    ],
+    "prompt_tokens": 849,
+    "completion_tokens": 143,
+    "model_ms": 43049.52,
+    "load_ms": 3694.45,
+    "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+  },
+  "prompt_sha256": {
+    "intent.md": "8e1d16220c8e759ce7ff7528bbf600bc539f7224e5666d6c4a882b676979763d",
+    "answer.md": "ed0660aa4bb679a3dfe683adcd337672da940d76d71e83986d5a3debeb7050e4",
+    "verify.md": "54a4ec6851a8f2b48988557b21f3491cce9bb43e12d6b47010757111d7be85db",
+    "rewrite.md": "cce1dc6d1c6caacd66e0520d936ab94eddc8c6e902dd795e6d06c46735de7850"
+  }
+}

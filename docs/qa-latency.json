@@ -1,0 +1,1602 @@
+{
+  "snapshot": "v20261226_0912",
+  "fixture_sha256": "9a3d54d93b01bec3857489b6846e41127d3bce937a0ec24022d190a5863dc686",
+  "python": "3.12.0",
+  "platform": "Windows",
+  "profiles": {
+    "baseline": {
+      "model": "deepseek-r1:8b",
+      "retrieval_first": false,
+      "compact_generation": false,
+      "verification_model": null,
+      "warmup_ms": 241.55,
+      "n": 6,
+      "passed": 6,
+      "median_ms": 48958.649999999994,
+      "p95_ms": 53932.2,
+      "meets_5_second_p95": false,
+      "cases": [
+        {
+          "case": "single",
+          "repeat": 0,
+          "elapsed_ms": 53932.2,
+          "passed": true,
+          "verified": true,
+          "source_ok": true,
+          "fact_checks_ok": true,
+          "answer": "根据提供的资料，XR01503 的默认设置是无声被误判为麦克风故障。测试员录制一段口型与合成提示音同步的30秒样本，回放时听不到声音。先查看录制设置，确认“录制音频”默认关闭，再手动勾选并重新授权麦克风。",
+          "citations": [
+            "[1]"
+          ],
+          "nodes": [
+            {
+              "node": "intent",
+              "elapsed_ms": 11164,
+              "token_usage": {
+                "prompt": 195,
+                "completion": 7
+              }
+            },
+            {
+              "node": "retrieve",
+              "elapsed_ms": 454,
+              "token_usage": {},
+              "retrieved": 1
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 26971,
+              "token_usage": {
+                "prompt": 330,
+                "completion": 88
+              }
+            },
+            {
+              "node": "verify",
+              "elapsed_ms": 15330,
+              "token_usage": {
+                "prompt": 399,
+                "completion": 42
+              },
+              "passed": true,
+              "checked": 1
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [
+              {
+                "stage": "intent",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 11163.47,
+                "prompt_tokens": 203,
+                "completion_tokens": 26,
+                "load_ms": 4.28,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 26970.81,
+                "prompt_tokens": 291,
+                "completion_tokens": 88,
+                "load_ms": 4.17,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "verify",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 15329.48,
+                "prompt_tokens": 361,
+                "completion_tokens": 42,
+                "load_ms": 4.44,
+                "done_reason": "stop"
+              }
+            ],
+            "prompt_tokens": 855,
+            "completion_tokens": 156,
+            "model_ms": 53463.76,
+            "load_ms": 12.89,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        },
+        {
+          "case": "cross",
+          "repeat": 0,
+          "elapsed_ms": 48757.09,
+          "passed": true,
+          "verified": true,
+          "source_ok": true,
+          "fact_checks_ok": true,
+          "answer": "问题 1 [1]\n根据 XR01503 文档，回放无声应先检查录制设置，确认‘录制音频’默认关闭。\n\n问题 2 [2]\n历史版单段最长30秒。",
+          "citations": [
+            "[1]",
+            "[2]"
+          ],
+          "nodes": [
+            {
+              "node": "intent",
+              "elapsed_ms": 9478,
+              "token_usage": {
+                "prompt": 208,
+                "completion": 7
+              }
+            },
+            {
+              "node": "retrieve",
+              "elapsed_ms": 798,
+              "token_usage": {},
+              "retrieved": 2
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 11846,
+              "token_usage": {
+                "prompt": 327,
+                "completion": 30
+              },
+              "part": 1
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 10711,
+              "token_usage": {
+                "prompt": 315,
+                "completion": 12
+              },
+              "part": 2
+            },
+            {
+              "node": "verify",
+              "elapsed_ms": 15917,
+              "token_usage": {
+                "prompt": 478,
+                "completion": 26
+              },
+              "passed": true,
+              "checked": 1
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [
+              {
+                "stage": "intent",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 9477.78,
+                "prompt_tokens": 220,
+                "completion_tokens": 26,
+                "load_ms": 5.36,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 11845.97,
+                "prompt_tokens": 288,
+                "completion_tokens": 46,
+                "load_ms": 5.32,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 10710.72,
+                "prompt_tokens": 292,
+                "completion_tokens": 28,
+                "load_ms": 4.72,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "verify",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 15917.26,
+                "prompt_tokens": 470,
+                "completion_tokens": 30,
+                "load_ms": 4.75,
+                "done_reason": "stop"
+              }
+            ],
+            "prompt_tokens": 1270,
+            "completion_tokens": 130,
+            "model_ms": 47951.73,
+            "load_ms": 20.15,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        },
+        {
+          "case": "missing",
+          "repeat": 0,
+          "elapsed_ms": 10462.35,
+          "passed": true,
+          "verified": false,
+          "source_ok": true,
+          "fact_checks_ok": true,
+          "answer": "当前未获得足够的规范依据，请核对规范名称、版本或联系值班人员人工复核。",
+          "citations": [],
+          "nodes": [
+            {
+              "node": "intent",
+              "elapsed_ms": 9595,
+              "token_usage": {
+                "prompt": 188,
+                "completion": 7
+              }
+            },
+            {
+              "node": "retrieve",
+              "elapsed_ms": 862,
+              "token_usage": {},
+              "retrieved": 0
+            },
+            {
+              "node": "fallback",
+              "elapsed_ms": 0,
+              "token_usage": {}
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [
+              {
+                "stage": "intent",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 9595.48,
+                "prompt_tokens": 196,
+                "completion_tokens": 23,
+                "load_ms": 3.71,
+                "done_reason": "stop"
+              }
+            ],
+            "prompt_tokens": 196,
+            "completion_tokens": 23,
+            "model_ms": 9595.48,
+            "load_ms": 3.71,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        },
+        {
+          "case": "single",
+          "repeat": 1,
+          "elapsed_ms": 49174.59,
+          "passed": true,
+          "verified": true,
+          "source_ok": true,
+          "fact_checks_ok": true,
+          "answer": "根据提供的资料，XR01503 的默认设置是无声被误判为麦克风故障。测试员录制一段口型与合成提示音同步的30秒样本，回放时听不到声音。先查看录制设置，确认“录制音频”默认关闭，再手动勾选并重新授权麦克风。",
+          "citations": [
+            "[1]"
+          ],
+          "nodes": [
+            {
+              "node": "intent",
+              "elapsed_ms": 10885,
+              "token_usage": {
+                "prompt": 195,
+                "completion": 7
+              }
+            },
+            {
+              "node": "retrieve",
+              "elapsed_ms": 471,
+              "token_usage": {},
+              "retrieved": 1
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 22601,
+              "token_usage": {
+                "prompt": 330,
+                "completion": 88
+              }
+            },
+            {
+              "node": "verify",
+              "elapsed_ms": 15211,
+              "token_usage": {
+                "prompt": 399,
+                "completion": 42
+              },
+              "passed": true,
+              "checked": 1
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [
+              {
+                "stage": "intent",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 10885.43,
+                "prompt_tokens": 203,
+                "completion_tokens": 26,
+                "load_ms": 4.17,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 22600.79,
+                "prompt_tokens": 291,
+                "completion_tokens": 89,
+                "load_ms": 4.05,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "verify",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 15211.35,
+                "prompt_tokens": 361,
+                "completion_tokens": 42,
+                "load_ms": 4.22,
+                "done_reason": "stop"
+              }
+            ],
+            "prompt_tokens": 855,
+            "completion_tokens": 157,
+            "model_ms": 48697.57,
+            "load_ms": 12.44,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        },
+        {
+          "case": "cross",
+          "repeat": 1,
+          "elapsed_ms": 49160.21,
+          "passed": true,
+          "verified": true,
+          "source_ok": true,
+          "fact_checks_ok": true,
+          "answer": "问题 1 [1]\n根据 XR01503 文档，回放无声应先检查录制设置，确认‘录制音频’默认关闭。\n\n问题 2 [2]\n历史版单段最长30秒。",
+          "citations": [
+            "[1]",
+            "[2]"
+          ],
+          "nodes": [
+            {
+              "node": "intent",
+              "elapsed_ms": 9844,
+              "token_usage": {
+                "prompt": 208,
+                "completion": 7
+              }
+            },
+            {
+              "node": "retrieve",
+              "elapsed_ms": 743,
+              "token_usage": {},
+              "retrieved": 2
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 12071,
+              "token_usage": {
+                "prompt": 327,
+                "completion": 30
+              },
+              "part": 1
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 11020,
+              "token_usage": {
+                "prompt": 315,
+                "completion": 12
+              },
+              "part": 2
+            },
+            {
+              "node": "verify",
+              "elapsed_ms": 15475,
+              "token_usage": {
+                "prompt": 478,
+                "completion": 26
+              },
+              "passed": true,
+              "checked": 1
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [
+              {
+                "stage": "intent",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 9843.9,
+                "prompt_tokens": 220,
+                "completion_tokens": 26,
+                "load_ms": 4.74,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 12070.77,
+                "prompt_tokens": 288,
+                "completion_tokens": 46,
+                "load_ms": 4.22,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 11019.63,
+                "prompt_tokens": 292,
+                "completion_tokens": 28,
+                "load_ms": 5.06,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "verify",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 15474.95,
+                "prompt_tokens": 470,
+                "completion_tokens": 30,
+                "load_ms": 4.68,
+                "done_reason": "stop"
+              }
+            ],
+            "prompt_tokens": 1270,
+            "completion_tokens": 130,
+            "model_ms": 48409.25,
+            "load_ms": 18.7,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        },
+        {
+          "case": "missing",
+          "repeat": 1,
+          "elapsed_ms": 8728.91,
+          "passed": true,
+          "verified": false,
+          "source_ok": true,
+          "fact_checks_ok": true,
+          "answer": "当前未获得足够的规范依据，请核对规范名称、版本或联系值班人员人工复核。",
+          "citations": [],
+          "nodes": [
+            {
+              "node": "intent",
+              "elapsed_ms": 8129,
+              "token_usage": {
+                "prompt": 188,
+                "completion": 7
+              }
+            },
+            {
+              "node": "retrieve",
+              "elapsed_ms": 596,
+              "token_usage": {},
+              "retrieved": 0
+            },
+            {
+              "node": "fallback",
+              "elapsed_ms": 0,
+              "token_usage": {}
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [
+              {
+                "stage": "intent",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 8129.24,
+                "prompt_tokens": 196,
+                "completion_tokens": 23,
+                "load_ms": 4.21,
+                "done_reason": "stop"
+              }
+            ],
+            "prompt_tokens": 196,
+            "completion_tokens": 23,
+            "model_ms": 8129.24,
+            "load_ms": 4.21,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        }
+      ],
+      "prompt_sha256": {
+        "intent.md": "8e1d16220c8e759ce7ff7528bbf600bc539f7224e5666d6c4a882b676979763d",
+        "answer.md": "ed0660aa4bb679a3dfe683adcd337672da940d76d71e83986d5a3debeb7050e4",
+        "verify.md": "54a4ec6851a8f2b48988557b21f3491cce9bb43e12d6b47010757111d7be85db",
+        "rewrite.md": "cce1dc6d1c6caacd66e0520d936ab94eddc8c6e902dd795e6d06c46735de7850"
+      }
+    },
+    "fast": {
+      "model": "qwen3-vl:2b",
+      "retrieval_first": true,
+      "compact_generation": true,
+      "verification_model": "deepseek-r1:8b",
+      "warmup_ms": 3593.49,
+      "n": 6,
+      "passed": 6,
+      "median_ms": 44267.08,
+      "p95_ms": 53691.74,
+      "meets_5_second_p95": false,
+      "cases": [
+        {
+          "case": "single",
+          "repeat": 0,
+          "elapsed_ms": 43514.12,
+          "passed": true,
+          "verified": true,
+          "source_ok": true,
+          "fact_checks_ok": true,
+          "answer": "先查看录制设置，确认\"录制音频\"默认关闭，再手动勾选并重新授权麦克风。",
+          "citations": [
+            "[1]"
+          ],
+          "nodes": [
+            {
+              "node": "retrieve",
+              "elapsed_ms": 415,
+              "token_usage": {},
+              "retrieved": 1
+            },
+            {
+              "node": "intent",
+              "elapsed_ms": 3949,
+              "token_usage": {
+                "prompt": 195,
+                "completion": 7
+              }
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 5095,
+              "token_usage": {
+                "prompt": 330,
+                "completion": 33
+              }
+            },
+            {
+              "node": "verify",
+              "elapsed_ms": 34044,
+              "token_usage": {
+                "prompt": 526,
+                "completion": 90
+              },
+              "passed": true,
+              "checked": 1
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [
+              {
+                "stage": "intent",
+                "model": "qwen3-vl:2b",
+                "elapsed_ms": 3948.63,
+                "prompt_tokens": 213,
+                "completion_tokens": 22,
+                "load_ms": 4.3,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer",
+                "model": "qwen3-vl:2b",
+                "elapsed_ms": 5095.37,
+                "prompt_tokens": 301,
+                "completion_tokens": 41,
+                "load_ms": 4.2,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "verify",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 34043.62,
+                "prompt_tokens": 437,
+                "completion_tokens": 80,
+                "load_ms": 7454.45,
+                "done_reason": "stop"
+              }
+            ],
+            "prompt_tokens": 951,
+            "completion_tokens": 143,
+            "model_ms": 43087.62,
+            "load_ms": 7462.95,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        },
+        {
+          "case": "cross",
+          "repeat": 0,
+          "elapsed_ms": 51430.4,
+          "passed": true,
+          "verified": true,
+          "source_ok": true,
+          "fact_checks_ok": true,
+          "answer": "问题 1 [1]\n先查看录制设置，确认\"录制音频\"默认关闭，再手动勾选并重新授权麦克风。\n\n问题 2 [2]\n历史版单段最长30秒",
+          "citations": [
+            "[1]",
+            "[2]"
+          ],
+          "nodes": [
+            {
+              "node": "retrieve",
+              "elapsed_ms": 679,
+              "token_usage": {},
+              "retrieved": 2
+            },
+            {
+              "node": "intent",
+              "elapsed_ms": 7571,
+              "token_usage": {
+                "prompt": 208,
+                "completion": 7
+              }
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 5091,
+              "token_usage": {
+                "prompt": 327,
+                "completion": 33
+              },
+              "part": 1
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 4140,
+              "token_usage": {
+                "prompt": 315,
+                "completion": 12
+              },
+              "part": 2
+            },
+            {
+              "node": "verify",
+              "elapsed_ms": 33944,
+              "token_usage": {
+                "prompt": 663,
+                "completion": 88
+              },
+              "passed": true,
+              "checked": 1
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [
+              {
+                "stage": "intent",
+                "model": "qwen3-vl:2b",
+                "elapsed_ms": 7569.28,
+                "prompt_tokens": 230,
+                "completion_tokens": 22,
+                "load_ms": 3404.5,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer",
+                "model": "qwen3-vl:2b",
+                "elapsed_ms": 5090.46,
+                "prompt_tokens": 298,
+                "completion_tokens": 41,
+                "load_ms": 4.22,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer",
+                "model": "qwen3-vl:2b",
+                "elapsed_ms": 4140.22,
+                "prompt_tokens": 302,
+                "completion_tokens": 27,
+                "load_ms": 3.71,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "verify",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 33943.37,
+                "prompt_tokens": 588,
+                "completion_tokens": 75,
+                "load_ms": 7446.55,
+                "done_reason": "stop"
+              }
+            ],
+            "prompt_tokens": 1418,
+            "completion_tokens": 165,
+            "model_ms": 50743.33,
+            "load_ms": 10858.98,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        },
+        {
+          "case": "missing",
+          "repeat": 0,
+          "elapsed_ms": 643.3,
+          "passed": true,
+          "verified": false,
+          "source_ok": true,
+          "fact_checks_ok": true,
+          "answer": "当前未获得足够的规范依据，请核对规范名称、版本或联系值班人员人工复核。",
+          "citations": [],
+          "nodes": [
+            {
+              "node": "retrieve",
+              "elapsed_ms": 640,
+              "token_usage": {},
+              "retrieved": 0
+            },
+            {
+              "node": "fallback",
+              "elapsed_ms": 0,
+              "token_usage": {}
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [],
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "model_ms": 0,
+            "load_ms": 0,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        },
+        {
+          "case": "single",
+          "repeat": 1,
+          "elapsed_ms": 45020.04,
+          "passed": true,
+          "verified": true,
+          "source_ok": true,
+          "fact_checks_ok": true,
+          "answer": "先查看录制设置，确认\"录制音频\"默认关闭，再手动勾选并重新授权麦克风。",
+          "citations": [
+            "[1]"
+          ],
+          "nodes": [
+            {
+              "node": "retrieve",
+              "elapsed_ms": 386,
+              "token_usage": {},
+              "retrieved": 1
+            },
+            {
+              "node": "intent",
+              "elapsed_ms": 7581,
+              "token_usage": {
+                "prompt": 195,
+                "completion": 7
+              }
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 5176,
+              "token_usage": {
+                "prompt": 330,
+                "completion": 33
+              }
+            },
+            {
+              "node": "verify",
+              "elapsed_ms": 31871,
+              "token_usage": {
+                "prompt": 526,
+                "completion": 90
+              },
+              "passed": true,
+              "checked": 1
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [
+              {
+                "stage": "intent",
+                "model": "qwen3-vl:2b",
+                "elapsed_ms": 7581.15,
+                "prompt_tokens": 213,
+                "completion_tokens": 22,
+                "load_ms": 3408.21,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer",
+                "model": "qwen3-vl:2b",
+                "elapsed_ms": 5174.58,
+                "prompt_tokens": 301,
+                "completion_tokens": 41,
+                "load_ms": 3.67,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "verify",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 31870.29,
+                "prompt_tokens": 437,
+                "completion_tokens": 80,
+                "load_ms": 7193.36,
+                "done_reason": "stop"
+              }
+            ],
+            "prompt_tokens": 951,
+            "completion_tokens": 143,
+            "model_ms": 44626.02,
+            "load_ms": 10605.24,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        },
+        {
+          "case": "cross",
+          "repeat": 1,
+          "elapsed_ms": 53691.74,
+          "passed": true,
+          "verified": true,
+          "source_ok": true,
+          "fact_checks_ok": true,
+          "answer": "问题 1 [1]\n先查看录制设置，确认\"录制音频\"默认关闭，再手动勾选并重新授权麦克风。\n\n问题 2 [2]\n历史版单段最长30秒",
+          "citations": [
+            "[1]",
+            "[2]"
+          ],
+          "nodes": [
+            {
+              "node": "retrieve",
+              "elapsed_ms": 659,
+              "token_usage": {},
+              "retrieved": 2
+            },
+            {
+              "node": "intent",
+              "elapsed_ms": 7783,
+              "token_usage": {
+                "prompt": 208,
+                "completion": 7
+              }
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 5231,
+              "token_usage": {
+                "prompt": 327,
+                "completion": 33
+              },
+              "part": 1
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 3961,
+              "token_usage": {
+                "prompt": 315,
+                "completion": 12
+              },
+              "part": 2
+            },
+            {
+              "node": "verify",
+              "elapsed_ms": 36051,
+              "token_usage": {
+                "prompt": 663,
+                "completion": 88
+              },
+              "passed": true,
+              "checked": 1
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [
+              {
+                "stage": "intent",
+                "model": "qwen3-vl:2b",
+                "elapsed_ms": 7781.34,
+                "prompt_tokens": 230,
+                "completion_tokens": 22,
+                "load_ms": 3388.37,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer",
+                "model": "qwen3-vl:2b",
+                "elapsed_ms": 5229.79,
+                "prompt_tokens": 298,
+                "completion_tokens": 41,
+                "load_ms": 4.0,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer",
+                "model": "qwen3-vl:2b",
+                "elapsed_ms": 3960.73,
+                "prompt_tokens": 302,
+                "completion_tokens": 27,
+                "load_ms": 4.31,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "verify",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 36050.72,
+                "prompt_tokens": 588,
+                "completion_tokens": 75,
+                "load_ms": 7465.76,
+                "done_reason": "stop"
+              }
+            ],
+            "prompt_tokens": 1418,
+            "completion_tokens": 165,
+            "model_ms": 53022.58,
+            "load_ms": 10862.44,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        },
+        {
+          "case": "missing",
+          "repeat": 1,
+          "elapsed_ms": 666.35,
+          "passed": true,
+          "verified": false,
+          "source_ok": true,
+          "fact_checks_ok": true,
+          "answer": "当前未获得足够的规范依据，请核对规范名称、版本或联系值班人员人工复核。",
+          "citations": [],
+          "nodes": [
+            {
+              "node": "retrieve",
+              "elapsed_ms": 663,
+              "token_usage": {},
+              "retrieved": 0
+            },
+            {
+              "node": "fallback",
+              "elapsed_ms": 0,
+              "token_usage": {}
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [],
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "model_ms": 0,
+            "load_ms": 0,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        }
+      ],
+      "prompt_sha256": {
+        "answer.md": "ed0660aa4bb679a3dfe683adcd337672da940d76d71e83986d5a3debeb7050e4",
+        "compress.md": "c1eeb51197d0a1ce49efa98981765639407ce5a84d7ea4cb2db9a3ccb08a261c",
+        "fallback.md": "b6337fdc20525bf8f9a7fb9cc289bb9881d1740c502dba40e4cc4aef4dc1709c",
+        "intent.md": "8e1d16220c8e759ce7ff7528bbf600bc539f7224e5666d6c4a882b676979763d",
+        "rewrite.md": "cce1dc6d1c6caacd66e0520d936ab94eddc8c6e902dd795e6d06c46735de7850",
+        "verify.md": "75b6982cba2dffce6c27ee62c4d1d7a1b5db41b1dcd97537d8a8e9b2ed301866"
+      }
+    }
+  },
+  "scope": "Three known synthetic questions, repeated. No answer cache. Not a general accuracy estimate.",
+  "model_loading": "Initial generator and retrieval warm-up excluded; per-request verifier loading and all later model switches included in elapsed_ms and provider.load_ms.",
+  "comparison": {
+    "median_reduction_percent": 9.58,
+    "p95_reduction_percent": 0.45
+  },
+  "rejected_profile": {
+    "description": "Initial all-Qwen3-VL 2B trial; normal generation budget, intent-first, self-verification. Rejected before rollout.",
+    "n": 6,
+    "passed": 4,
+    "reason": "Both cross-document requests degraded after self-verifier false negatives.",
+    "cases": [
+      {
+        "model": "qwen3-vl:2b",
+        "repeat": 0,
+        "case": "single",
+        "question": "根据 XR01503，回放没有声音时该先检查什么？",
+        "elapsed_ms": 30801,
+        "passed": true,
+        "verify_passed": true,
+        "route": "done",
+        "answer": "先查看录制设置，确认\"录制音频\"默认关闭，再手动勾选并重新授权麦克风。",
+        "citations": [
+          "[1]"
+        ],
+        "calls": [
+          {
+            "stage": "intent",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 4088.06,
+            "prompt_tokens": 213,
+            "completion_tokens": 22,
+            "load_ms": 4.23,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "answer",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 5711.48,
+            "prompt_tokens": 301,
+            "completion_tokens": 41,
+            "load_ms": 5.27,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "verify",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 10178.51,
+            "prompt_tokens": 324,
+            "completion_tokens": 125,
+            "load_ms": 5.05,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "answer",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 4497.21,
+            "prompt_tokens": 301,
+            "completion_tokens": 41,
+            "load_ms": 4.44,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "verify",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 5874.3,
+            "prompt_tokens": 324,
+            "completion_tokens": 67,
+            "load_ms": 8.37,
+            "done_reason": "stop"
+          }
+        ],
+        "nodes": [
+          {
+            "node": "intent",
+            "elapsed_ms": 4088,
+            "token_usage": {
+              "prompt": 195,
+              "completion": 7
+            }
+          },
+          {
+            "node": "retrieve",
+            "elapsed_ms": 441,
+            "token_usage": {},
+            "retrieved": 1
+          },
+          {
+            "node": "generate",
+            "elapsed_ms": 5712,
+            "token_usage": {
+              "prompt": 330,
+              "completion": 33
+            }
+          },
+          {
+            "node": "verify",
+            "elapsed_ms": 10179,
+            "token_usage": {
+              "prompt": 344,
+              "completion": 164
+            },
+            "retry": true
+          },
+          {
+            "node": "generate",
+            "elapsed_ms": 4497,
+            "token_usage": {
+              "prompt": 330,
+              "completion": 33
+            }
+          },
+          {
+            "node": "verify",
+            "elapsed_ms": 5874,
+            "token_usage": {
+              "prompt": 344,
+              "completion": 73
+            },
+            "passed": true
+          }
+        ],
+        "load_ms": 3853
+      },
+      {
+        "model": "qwen3-vl:2b",
+        "repeat": 0,
+        "case": "cross",
+        "question": "根据 XR01503，回放无声应先检查什么？另外，XR05504 记录的历史版单段最长多少秒？",
+        "elapsed_ms": 40002,
+        "passed": false,
+        "verify_passed": false,
+        "route": "done",
+        "answer": "XR01503 默认无声被误判为麦克风故障。测试员录制一段口型与合成提示音同步的30秒样本，回放时听不到声音。先查看录制设置，确认“录制音频”默认关闭，再手动勾选并重新授权麦克风。修复验收是勾选后的新录像有音轨，旧样本仍保持无声，不自动补录或改写。\nXR05504 历史版时长阈值。用历史版1.0回放31秒演练录像时，上传提示超出30秒；同一脚本在现行演示版可录到60秒。切换到现行演示版，重新录制31秒并手动下载保存，再拖入浏览器工作台；若只有旧录像，截取前30秒并注明缺尾段。",
+        "citations": [],
+        "calls": [
+          {
+            "stage": "intent",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 4009.92,
+            "prompt_tokens": 230,
+            "completion_tokens": 22,
+            "load_ms": 5.23,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "answer",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 4752.87,
+            "prompt_tokens": 298,
+            "completion_tokens": 41,
+            "load_ms": 5.41,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "answer",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 4583.05,
+            "prompt_tokens": 302,
+            "completion_tokens": 27,
+            "load_ms": 3.7,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "verify",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 8091.01,
+            "prompt_tokens": 475,
+            "completion_tokens": 71,
+            "load_ms": 4.21,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "answer",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 4818.94,
+            "prompt_tokens": 298,
+            "completion_tokens": 41,
+            "load_ms": 4.25,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "answer",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 4110.1,
+            "prompt_tokens": 302,
+            "completion_tokens": 27,
+            "load_ms": 4.25,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "verify",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 8747.91,
+            "prompt_tokens": 475,
+            "completion_tokens": 133,
+            "load_ms": 4.43,
+            "done_reason": "stop"
+          }
+        ],
+        "nodes": [
+          {
+            "node": "intent",
+            "elapsed_ms": 4010,
+            "token_usage": {
+              "prompt": 208,
+              "completion": 7
+            }
+          },
+          {
+            "node": "retrieve",
+            "elapsed_ms": 877,
+            "token_usage": {},
+            "retrieved": 2
+          },
+          {
+            "node": "generate",
+            "elapsed_ms": 4753,
+            "token_usage": {
+              "prompt": 327,
+              "completion": 33
+            },
+            "part": 1
+          },
+          {
+            "node": "generate",
+            "elapsed_ms": 4583,
+            "token_usage": {
+              "prompt": 315,
+              "completion": 12
+            },
+            "part": 2
+          },
+          {
+            "node": "verify",
+            "elapsed_ms": 8091,
+            "token_usage": {
+              "prompt": 481,
+              "completion": 66
+            },
+            "retry": true
+          },
+          {
+            "node": "generate",
+            "elapsed_ms": 4819,
+            "token_usage": {
+              "prompt": 327,
+              "completion": 33
+            },
+            "part": 1
+          },
+          {
+            "node": "generate",
+            "elapsed_ms": 4110,
+            "token_usage": {
+              "prompt": 315,
+              "completion": 12
+            },
+            "part": 2
+          },
+          {
+            "node": "verify",
+            "elapsed_ms": 8748,
+            "token_usage": {
+              "prompt": 481,
+              "completion": 149
+            },
+            "degraded": true
+          }
+        ],
+        "load_ms": 3853
+      },
+      {
+        "model": "qwen3-vl:2b",
+        "repeat": 0,
+        "case": "missing",
+        "question": "XR99999 的处理步骤是什么？",
+        "elapsed_ms": 4637,
+        "passed": true,
+        "verify_passed": false,
+        "route": "done",
+        "answer": "当前未获得足够的规范依据，请核对规范名称、版本或联系值班人员人工复核。",
+        "citations": [],
+        "calls": [
+          {
+            "stage": "intent",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 3811.16,
+            "prompt_tokens": 206,
+            "completion_tokens": 22,
+            "load_ms": 4.18,
+            "done_reason": "stop"
+          }
+        ],
+        "nodes": [
+          {
+            "node": "intent",
+            "elapsed_ms": 3811,
+            "token_usage": {
+              "prompt": 188,
+              "completion": 7
+            }
+          },
+          {
+            "node": "retrieve",
+            "elapsed_ms": 822,
+            "token_usage": {},
+            "retrieved": 0
+          },
+          {
+            "node": "fallback",
+            "elapsed_ms": 0,
+            "token_usage": {}
+          }
+        ],
+        "load_ms": 3853
+      },
+      {
+        "model": "qwen3-vl:2b",
+        "repeat": 1,
+        "case": "single",
+        "question": "根据 XR01503，回放没有声音时该先检查什么？",
+        "elapsed_ms": 28383,
+        "passed": true,
+        "verify_passed": true,
+        "route": "done",
+        "answer": "先查看录制设置，确认\"录制音频\"默认关闭，再手动勾选并重新授权麦克风。",
+        "citations": [
+          "[1]"
+        ],
+        "calls": [
+          {
+            "stage": "intent",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 3713.93,
+            "prompt_tokens": 213,
+            "completion_tokens": 22,
+            "load_ms": 4.23,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "answer",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 5006.37,
+            "prompt_tokens": 301,
+            "completion_tokens": 41,
+            "load_ms": 5.05,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "verify",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 9559.44,
+            "prompt_tokens": 324,
+            "completion_tokens": 125,
+            "load_ms": 3.66,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "answer",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 4347.09,
+            "prompt_tokens": 301,
+            "completion_tokens": 41,
+            "load_ms": 6.89,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "verify",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 5283.74,
+            "prompt_tokens": 324,
+            "completion_tokens": 67,
+            "load_ms": 4.22,
+            "done_reason": "stop"
+          }
+        ],
+        "nodes": [
+          {
+            "node": "intent",
+            "elapsed_ms": 3714,
+            "token_usage": {
+              "prompt": 195,
+              "completion": 7
+            }
+          },
+          {
+            "node": "retrieve",
+            "elapsed_ms": 462,
+            "token_usage": {},
+            "retrieved": 1
+          },
+          {
+            "node": "generate",
+            "elapsed_ms": 5007,
+            "token_usage": {
+              "prompt": 330,
+              "completion": 33
+            }
+          },
+          {
+            "node": "verify",
+            "elapsed_ms": 9560,
+            "token_usage": {
+              "prompt": 344,
+              "completion": 164
+            },
+            "retry": true
+          },
+          {
+            "node": "generate",
+            "elapsed_ms": 4347,
+            "token_usage": {
+              "prompt": 330,
+              "completion": 33
+            }
+          },
+          {
+            "node": "verify",
+            "elapsed_ms": 5284,
+            "token_usage": {
+              "prompt": 344,
+              "completion": 73
+            },
+            "passed": true
+          }
+        ],
+        "load_ms": 3853
+      },
+      {
+        "model": "qwen3-vl:2b",
+        "repeat": 1,
+        "case": "cross",
+        "question": "根据 XR01503，回放无声应先检查什么？另外，XR05504 记录的历史版单段最长多少秒？",
+        "elapsed_ms": 37064,
+        "passed": false,
+        "verify_passed": false,
+        "route": "done",
+        "answer": "XR01503 默认无声被误判为麦克风故障。测试员录制一段口型与合成提示音同步的30秒样本，回放时听不到声音。先查看录制设置，确认“录制音频”默认关闭，再手动勾选并重新授权麦克风。修复验收是勾选后的新录像有音轨，旧样本仍保持无声，不自动补录或改写。\nXR05504 历史版时长阈值。用历史版1.0回放31秒演练录像时，上传提示超出30秒；同一脚本在现行演示版可录到60秒。切换到现行演示版，重新录制31秒并手动下载保存，再拖入浏览器工作台；若只有旧录像，截取前30秒并注明缺尾段。",
+        "citations": [],
+        "calls": [
+          {
+            "stage": "intent",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 3812.8,
+            "prompt_tokens": 230,
+            "completion_tokens": 22,
+            "load_ms": 4.45,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "answer",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 4103.97,
+            "prompt_tokens": 298,
+            "completion_tokens": 41,
+            "load_ms": 4.22,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "answer",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 3993.47,
+            "prompt_tokens": 302,
+            "completion_tokens": 27,
+            "load_ms": 4.26,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "verify",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 6941.48,
+            "prompt_tokens": 475,
+            "completion_tokens": 71,
+            "load_ms": 4.38,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "answer",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 4803.04,
+            "prompt_tokens": 298,
+            "completion_tokens": 41,
+            "load_ms": 4.44,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "answer",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 4040.56,
+            "prompt_tokens": 302,
+            "completion_tokens": 27,
+            "load_ms": 4.23,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "verify",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 8506.93,
+            "prompt_tokens": 475,
+            "completion_tokens": 133,
+            "load_ms": 4.21,
+            "done_reason": "stop"
+          }
+        ],
+        "nodes": [
+          {
+            "node": "intent",
+            "elapsed_ms": 3813,
+            "token_usage": {
+              "prompt": 208,
+              "completion": 7
+            }
+          },
+          {
+            "node": "retrieve",
+            "elapsed_ms": 852,
+            "token_usage": {},
+            "retrieved": 2
+          },
+          {
+            "node": "generate",
+            "elapsed_ms": 4104,
+            "token_usage": {
+              "prompt": 327,
+              "completion": 33
+            },
+            "part": 1
+          },
+          {
+            "node": "generate",
+            "elapsed_ms": 3994,
+            "token_usage": {
+              "prompt": 315,
+              "completion": 12
+            },
+            "part": 2
+          },
+          {
+            "node": "verify",
+            "elapsed_ms": 6942,
+            "token_usage": {
+              "prompt": 481,
+              "completion": 66
+            },
+            "retry": true
+          },
+          {
+            "node": "generate",
+            "elapsed_ms": 4803,
+            "token_usage": {
+              "prompt": 327,
+              "completion": 33
+            },
+            "part": 1
+          },
+          {
+            "node": "generate",
+            "elapsed_ms": 4040,
+            "token_usage": {
+              "prompt": 315,
+              "completion": 12
+            },
+            "part": 2
+          },
+          {
+            "node": "verify",
+            "elapsed_ms": 8507,
+            "token_usage": {
+              "prompt": 481,
+              "completion": 149
+            },
+            "degraded": true
+          }
+        ],
+        "load_ms": 3853
+      },
+      {
+        "model": "qwen3-vl:2b",
+        "repeat": 1,
+        "case": "missing",
+        "question": "XR99999 的处理步骤是什么？",
+        "elapsed_ms": 4096,
+        "passed": true,
+        "verify_passed": false,
+        "route": "done",
+        "answer": "当前未获得足够的规范依据，请核对规范名称、版本或联系值班人员人工复核。",
+        "citations": [],
+        "calls": [
+          {
+            "stage": "intent",
+            "model": "qwen3-vl:2b",
+            "elapsed_ms": 3498.35,
+            "prompt_tokens": 206,
+            "completion_tokens": 22,
+            "load_ms": 4.78,
+            "done_reason": "stop"
+          }
+        ],
+        "nodes": [
+          {
+            "node": "intent",
+            "elapsed_ms": 3498,
+            "token_usage": {
+              "prompt": 188,
+              "completion": 7
+            }
+          },
+          {
+            "node": "retrieve",
+            "elapsed_ms": 594,
+            "token_usage": {},
+            "retrieved": 0
+          },
+          {
+            "node": "fallback",
+            "elapsed_ms": 0,
+            "token_usage": {}
+          }
+        ],
+        "load_ms": 3853
+      }
+    ]
+  },
+  "notes": [
+    "Windows CPU, 16 GB machine; CPU load not isolated. Timing samples are descriptive, not a statistical guarantee.",
+    "Three known synthetic cases repeated twice per profile. Not the 50-question retrieval regression and not an unseen QA accuracy benchmark.",
+    "Initial generator warmup excluded. The single-loaded-model limit causes measured load time for every generator/judge switch.",
+    "No answer caching; no changes to pass/fail thresholds. Candidate evidence preview is separate from final verified answer.",
+    "Baseline predates the stricter version/condition verification prompt; optimized results include that correctness change. Prompt hashes identify both variants. Re-running both profiles on current code uses the stricter prompt for both."
+  ],
+  "rejected_small_verifier_calibration": "qa-small-calibration.json"
+}

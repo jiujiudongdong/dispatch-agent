@@ -1,0 +1,62 @@
+{
+  "case": "single",
+  "scope": "One real browser request with warm retrieval, model switching included",
+  "candidate_evidence_ms": 1646.8,
+  "complete_ms": 36156.2,
+  "trace_id": "ba6d349d14a14bcc90d471db81463c0f",
+  "route": "done",
+  "provider": {
+    "available": true,
+    "calls": [
+      {
+        "stage": "intent",
+        "model": "qwen3-vl:2b",
+        "elapsed_ms": 1238.41,
+        "prompt_tokens": 213,
+        "completion_tokens": 22,
+        "load_ms": 3.67,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "answer",
+        "model": "qwen3-vl:2b",
+        "elapsed_ms": 2207.81,
+        "prompt_tokens": 301,
+        "completion_tokens": 41,
+        "load_ms": 5.24,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 32283.76,
+        "prompt_tokens": 437,
+        "completion_tokens": 80,
+        "load_ms": 7736.85,
+        "done_reason": "stop"
+      }
+    ],
+    "prompt_tokens": 951,
+    "completion_tokens": 143,
+    "model_ms": 35729.98,
+    "load_ms": 7745.76,
+    "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+  },
+  "checks": [
+    "candidates_visible_while_pending",
+    "no_unverified_answer",
+    "both_real_models",
+    "usage_visible",
+    "no_browser_error"
+  ],
+  "missing": {
+    "elapsed_ms": 600.28,
+    "route": "no_match",
+    "model_calls": 0
+  },
+  "policy": {
+    "route": "pending_review",
+    "model_calls": 0,
+    "candidate_evidence": false
+  }
+}

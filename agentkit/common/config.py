@@ -42,13 +42,17 @@ class RunConfig:
     """
 
     # retrieval
+    retrieval_first: bool = field(default_factory=lambda: _env_bool("RETRIEVAL_FIRST"))
     local_retrieval: bool = field(default_factory=lambda: _env_bool("LOCAL_RETRIEVAL"))
     top_k: int = field(default_factory=lambda: _env_int("TOP_K", 5))
     threshold: float = field(default_factory=lambda: _env_float("THRESHOLD", 0.5))
 
     structured_output: bool = field(default_factory=lambda: _env_bool("STRUCTURED_OUTPUT"))
 
+    verification_model: str | None = field(default_factory=lambda: _env("VERIFY_MODEL_NAME", None))
+
     # generation
+    compact_generation: bool = field(default_factory=lambda: _env_bool("COMPACT_GENERATION"))
     temperature: float = field(default_factory=lambda: _env_float("TEMPERATURE", 0.7))
     seed: int = field(default_factory=lambda: _env_int("SEED", 42))
 
@@ -84,6 +88,9 @@ class RunConfig:
         return {
             "LOCAL_RETRIEVAL": str(self.local_retrieval),
             "STRUCTURED_OUTPUT": str(self.structured_output),
+            "RETRIEVAL_FIRST": str(self.retrieval_first),
+            "COMPACT_GENERATION": str(self.compact_generation),
+            "VERIFY_MODEL_NAME": self.verification_model or "",
             "TOP_K": str(self.top_k),
             "THRESHOLD": str(self.threshold),
             "TEMPERATURE": str(self.temperature),

@@ -245,6 +245,11 @@ function showEvidence(data){
   put(card,"small",[e.page?"第 "+e.page+" 页":"",e.block?"解析段落 "+e.block:"",e.clause,e.chunk,e.version].filter(Boolean).join(" · "));
   if(["search","evidence_only"].includes(data.route)&&e.number===1)card.open=true;
  }
+ if(data.generation?.available){
+  const g=data.generation;
+  const textGeneration="模型调用 "+g.calls.length+" 次 · 输入 "+g.prompt_tokens+" token · 输出 "+g.completion_tokens+" token · 加载 "+(g.load_ms/1000).toFixed(1)+"s";
+  put(root,"small",textGeneration);
+ }
  if(data.retrieval_steps?.length){
   const log=put(root,"details","");put(log,"summary","检索过程 · "+data.trace_id.slice(0,8));
   const labels={snapshot:"加载快照",hybrid:"向量与 BM25 融合",rerank:"交叉编码器重排",supplement:"补检",coverage:"证据覆盖检查"};
@@ -297,6 +302,10 @@ $("ask").onclick=async()=>{
     if(name==="event: node"){
      progress.push((names[data.node]||data.node)+" "+(data.elapsed_ms/1000).toFixed(1)+"s");
      $("answer").textContent="已完成　"+progress.join(" · ")+"\n正在处理，请稍候…";
+    }
+    if(name==="event: evidence"){
+     showEvidence(data);
+     const note=document.createElement("small");note.textContent="候选原文已找到，回答正在生成和核验。";$("evidence").prepend(note);
     }
     if(name==="event: answer")answer+=data.delta;
     if(name==="event: error")answer=data.message;

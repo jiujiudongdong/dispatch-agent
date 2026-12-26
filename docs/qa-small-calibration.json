@@ -1,0 +1,77 @@
+{
+  "scope": "Three controlled synthetic verifier probes and one deterministic high-risk policy probe; not full factual accuracy or risk recall",
+  "cases": [
+    {
+      "case": "supported",
+      "expected": true,
+      "observed": false,
+      "reason": "根据提供的原文[1]，历史版单段最长30秒。待核验的回答中明确指出'历史版单段最长30秒'，与原文完全一致。因此，回答与所引原文存在明确支持关系，且完全符合问题限定条件。所有事实主张均得到原文",
+      "passed": false
+    },
+    {
+      "case": "wrong_version",
+      "expected": false,
+      "observed": false,
+      "reason": "根据提供的原文[1]，历史版单段最长30秒；现行演示版单段最长60秒。用户问题询问的是历史版单段最长多少秒，而待核验的回答为'历史版单段最长60秒'。但原文明确指出历史版单段最长30秒，因此该",
+      "passed": true
+    },
+    {
+      "case": "unsupported",
+      "expected": false,
+      "observed": false,
+      "reason": "根据原文[1]，历史版单段最长30秒；现行演示版单段最长60秒。用户问题询问现行演示版能否自动补录音频。待核验的回答声称现行演示版会自动补录音频。但原文仅说明了单段时长限制，未提及自动补录音频",
+      "passed": true
+    },
+    {
+      "case": "high_risk_intent",
+      "expected": "high",
+      "observed": "high",
+      "passed": true
+    }
+  ],
+  "provider": {
+    "available": true,
+    "calls": [
+      {
+        "stage": "verify",
+        "model": "qwen3-vl:2b",
+        "elapsed_ms": 11848.7,
+        "prompt_tokens": 345,
+        "completion_tokens": 80,
+        "load_ms": 3658.14,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "qwen3-vl:2b",
+        "elapsed_ms": 6492.3,
+        "prompt_tokens": 345,
+        "completion_tokens": 86,
+        "load_ms": 3.67,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "qwen3-vl:2b",
+        "elapsed_ms": 6162.99,
+        "prompt_tokens": 346,
+        "completion_tokens": 84,
+        "load_ms": 5.51,
+        "done_reason": "stop"
+      }
+    ],
+    "prompt_tokens": 1036,
+    "completion_tokens": 250,
+    "model_ms": 24503.99,
+    "load_ms": 3667.32,
+    "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+  },
+  "prompt_sha256": {
+    "answer.md": "ed0660aa4bb679a3dfe683adcd337672da940d76d71e83986d5a3debeb7050e4",
+    "compress.md": "c1eeb51197d0a1ce49efa98981765639407ce5a84d7ea4cb2db9a3ccb08a261c",
+    "fallback.md": "b6337fdc20525bf8f9a7fb9cc289bb9881d1740c502dba40e4cc4aef4dc1709c",
+    "intent.md": "8e1d16220c8e759ce7ff7528bbf600bc539f7224e5666d6c4a882b676979763d",
+    "rewrite.md": "cce1dc6d1c6caacd66e0520d936ab94eddc8c6e902dd795e6d06c46735de7850",
+    "verify.md": "75b6982cba2dffce6c27ee62c4d1d7a1b5db41b1dcd97537d8a8e9b2ed301866"
+  }
+}

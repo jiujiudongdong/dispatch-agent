@@ -29,42 +29,43 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     answer = state.get("answer") or ""
     docs = state.get("docs") or []
     evidence = evidence_for(docs, state.get("citations") or [])
-    context = "\n\n".join(f"[{e['number']}] 来源：{e['file']}\n{e['text']}" for e in evidence)
-
-    prompt = render(
-        load_prompt("verify", run_config.prompt_version),
-        question=question,
-        answer=answer,
-        citations=str(state.get("citations") or []),
-        context=context,
-    )
-    raw = ""
-    passed = False
-    reason = "verify failed"
-    try:
-        raw = llm(prompt) or ""
-        payload = parse_json_object(raw)
-        passed = payload.get("pass") is True
-        reason = str(payload.get("reason") or "")
-    except Exception as exc:  # noqa: BLE001 - 自检失败按不通过处理
-        logger.warning("verify llm failed, treat as not passed", error=repr(exc))
-
-    usage = token_usage(prompt, raw)
-    elapsed = int((time.perf_counter() - started) * 1000)
-
-    # 即使模型声称自检通过，也要求逐条引用可追溯到本轮检索结果。
     required = {n for doc in docs for n in doc.get("metadata", {}).get("parts", [])}
     covered = {n for item in evidence for n in item["parts"]}
-    if not evidence or not required.issubset(covered):
-        passed = False
-        reason = "引用缺失、歧义或未覆盖全部子问题"
+    passed = bool(evidence) and required.issubset(covered)
+    reason = "引用缺失、歧义或未覆盖全部子问题" if not passed else ""
+    usage = {"prompt": 0, "completion": 0}
+    checked = 0
     if passed:
-        logger.info("node done", elapsed_ms=elapsed, token_usage=usage, passed=True)
+        context = "\n\n".join(f"[{e['number']}] 来源：{e['file']}\n{e['text']}" for e in evidence)
+        prompt = render(
+            load_prompt("verify", run_config.prompt_version),
+            question=question,
+            answer=answer,
+            citations=str(state.get("citations") or []),
+            context=context,
+        )
+        raw = ""
+        try:
+            raw = llm(prompt) or ""
+            payload = parse_json_object(raw)
+            passed = payload.get("pass") is True
+            reason = str(payload.get("reason") or "")
+        except Exception as exc:
+            logger.warning("verify llm failed, treat as not passed", error=repr(exc))
+            passed = False
+            reason = "verify failed"
+        usage = token_usage(prompt, raw)
+        checked = 1
+    elapsed = int((time.perf_counter() - started) * 1000)
+    if passed:
+        logger.info(
+            "node done", elapsed_ms=elapsed, token_usage=usage, passed=True, checked=checked
+        )
         return {
             "verify_passed": True,
             "verify_reason": reason,
             "route": "done",
-            "history": [history_entry("verify", elapsed, usage, passed=True)],
+            "history": [history_entry("verify", elapsed, usage, passed=True, checked=checked)],
         }
 
     if retry_count < MAX_RETRY:
