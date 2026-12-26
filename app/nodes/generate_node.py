@@ -7,6 +7,7 @@ import re
 import time
 
 from agentkit.common.config import RunConfig
+from agentkit.data_platform.chunker import extract_nums
 from app.llm import LLM
 from app.nodes.common import (
     context_from_docs,
@@ -141,6 +142,44 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
         }
         for n, part in enumerate(parts, 1)
     ]
+    repair = bool(
+        state.get("retry_count")
+        and state.get("history")
+        and state["history"][-1].get("issue") == "verification_failed"
+        and any(h.get("focused") for h in state["history"])
+    )
+    focused = False
+    if (
+        run_config.compact_refs
+        and run_config.local_retrieval
+        and not run_config.quote_selection
+        and (not state.get("retry_count") or repair)
+        and callable(getattr(llm, "answer_by_span", None))
+        and all(
+            len(p) <= 64
+            and not extract_nums(p.upper())
+            and not re.search(
+                r"对比|比较|分别|异同|综合|所有|各自|汇总|列举|区别|差异|共同点|各版本|逐一", p
+            )
+            for p in parts
+        )
+        and any(len(t["allowed_citations"]) > 1 for t in tasks)
+    ):
+        primary = [
+            [
+                f"[{i}]"
+                for i, doc in enumerate(docs, 1)
+                if n in doc["metadata"].get("primary_parts", [])
+                and f"[{i}]" in task["allowed_citations"]
+            ]
+            for n, task in enumerate(tasks, 1)
+        ]
+        if all(len(labels) == 1 for labels in primary) and len(
+            {labels[0] for labels in primary}
+        ) == len(tasks):
+            focused = True
+            for task, labels in zip(tasks, primary, strict=True):
+                task["allowed_citations"] = labels
     allowed = {task["id"]: task["allowed_citations"] for task in tasks}
     spans = {
         f"{n}.{k}": {"citation": f"[{n}]", "text": text}
@@ -159,13 +198,14 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
             if span["citation"] == f"[{n}]"
         )
         for n, doc in enumerate(docs, 1)
+        if not focused or any(f"[{n}]" in labels for labels in allowed.values())
     )
     if state.get("retry_count"):
         for task in tasks:
             task["retry"] = True
     compact = (
         run_config.compact_refs
-        and not state.get("retry_count")
+        and (not state.get("retry_count") or (focused and repair))
         and callable(getattr(llm, "answer_by_span", None))
         and all(len(labels) == 1 for labels in allowed.values())
     )
@@ -176,12 +216,17 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
         and any(len(labels) > 1 for labels in allowed.values())
     )
     template = "answer_quotes" if quote else "answer_span" if compact else "answer_batch"
+    if focused:
+        template = "answer_focused"
     prompt = render(
         load_prompt(template, run_config.prompt_version),
         context=context,
         tasks=json.dumps(tasks, ensure_ascii=False),
     )
-    if state.get("retry_count"):
+    if focused and repair:
+        # Never inject a free-text judge explanation back as possible evidence.
+        prompt += "\n\n" + load_prompt("repair_focused", run_config.prompt_version).body
+    elif state.get("retry_count"):
         prompt += "\n\n" + load_prompt("answer_retry", run_config.prompt_version).body
     raw = ""
     answers, refs = [], []
@@ -283,6 +328,7 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
                 elapsed,
                 token_usage(prompt, raw),
                 batched=True,
+                focused=focused,
                 parts=len(parts),
                 failed=failed,
                 issue=issue if failed else "",

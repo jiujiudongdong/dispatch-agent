@@ -64,7 +64,7 @@ main>section,main>div{min-width:0}
 <div class="pad" id="qa">
 <h2>从文档里找答案，展开来源核对原文</h2>
 <p class="muted">首次体验可直接查示例 PDF。跨文件问答需先在 <a href="/demo/">文档与评测 ↗</a> 导入示例知识库。请勿输入个人身份信息。</p>
-<div class="row" id="examples"><button id="sample">查示例 PDF · 免模型</button><button id="find">试试查原文</button><button id="cross">试试跨文件问答</button></div>
+<div class="row" id="examples"><button id="sample">查示例 PDF · 免模型</button><button id="find">试试查原文</button><button id="natural">无编号跨文件问答</button><button id="cross">按编号跨文件问答</button></div>
 <details id="runtime"><summary id="availability">正在检查本机配置…</summary><small id="settings"></small> <button id="refresh">重新检测</button></details>
 <label class="block" for="mode">查询方式</label>
 <select id="mode"><option value="chat">已入库规范问答</option><option value="search">已入库资料 · 只检索原文</option><option value="local">单份文件查原文 · 离线</option></select>
@@ -250,10 +250,16 @@ function showEvidence(data){
  const root=$("evidence"),opened=new Set(Array.from(root.querySelectorAll("details[data-source-key][open]"),d=>d.dataset.sourceKey));root.replaceChildren();
  const put=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
  for(const [i,part] of (data.parts||[]).entries())put(root,"small","问题 "+(i+1)+" · "+part+(data.missing?.includes(i+1)?"　依据不足":""));
+ const preview=data.route==="pending_verification"&&data.parts?.length>1&&!data.parts.some(q=>/\bXR\d+\b/i.test(q));
+ const shown=new Set();
  for(const e of data.evidence||[]){
   const card=put(root,"details","");
   card.dataset.sourceKey=JSON.stringify([e.chunk,e.file,e.block,e.version,e.number]);
   card.open=opened.has(card.dataset.sourceKey);
+  if(preview&&e.parts?.some(n=>!shown.has(n))){
+   card.open=true;
+   for(const n of e.parts)shown.add(n);
+  }
   put(card,"summary","["+e.number+"] "+(e.file||e.chunk)+(e.parts?.length?"　问题 "+e.parts.join("、"):""));
   put(card,"p",e.text);
   put(card,"small",[e.page?"第 "+e.page+" 页":"",e.block?"解析段落 "+e.block:"",e.clause,e.chunk,e.version].filter(Boolean).join(" · "));
@@ -330,10 +336,10 @@ async function refreshStatus(){
  finally{$("refresh").disabled=false}
 }
 $("refresh").onclick=refreshStatus;refreshStatus();
-for(const id of ["find","cross"])$(id).onclick=()=>{
+for(const id of ["find","cross","natural"])$(id).onclick=()=>{
  if($("ask").disabled)return;
  $("qaTab").click();$("mode").value=id==="find"?"search":"chat";modeChanged();
- $("question").value=id==="find"?"XR01503 回放无声应先检查什么？":"根据 XR01503，回放无声应先检查什么？另外，XR05504 记录的历史版单段最长多少秒？";
+ $("question").value=id==="natural"?"这段声音为啥比拍手早一点？另外，为什么拍的静帧在云项目里找不到？":id==="find"?"XR01503 回放无声应先检查什么？":"根据 XR01503，回放无声应先检查什么？另外，XR05504 记录的历史版单段最长多少秒？";
  $("ask").click()
 };
 $("sample").onclick=async()=>{
@@ -386,7 +392,7 @@ $("ask").onclick=async()=>{
     }
     if(name==="event: evidence"){
      showEvidence(data);
-     const note=document.createElement("small");note.textContent="候选原文已找到，回答正在生成和核验。";$("evidence").prepend(note);
+     const note=document.createElement("small");note.textContent="候选原文已找到，回答正在生成和核验。可先查看原文，候选内容尚未核验。";$("evidence").prepend(note);
     }
     if(name==="event: answer")answer+=data.delta;
     if(name==="event: error")answer=data.message;

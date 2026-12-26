@@ -1,0 +1,321 @@
+[
+  {
+    "case": "lab-01-09",
+    "elapsed_ms": 33636,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 1460
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 3703
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 20939
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 7489
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 1.38,
+        "chunks": 997
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 30.79,
+        "part": 1,
+        "expansion_terms": 2,
+        "candidates": 44,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 369.9,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 9
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 336.48,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 19
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 34.03,
+        "part": 2,
+        "expansion_terms": 2,
+        "candidates": 50,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 297.34,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 12
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 387.26,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 24
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.18,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "output_tokens": 166,
+    "expected": 2,
+    "candidate_hits": 1,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR17504"
+      ],
+      [
+        "XR02504"
+      ]
+    ],
+    "answer": "问题 1 [1]\n回放无声音是因为现行演示版默认无声，且录像文件本就不含音轨，需在播放时检查音轨信息并确认默认无声标记。\n\n问题 2 [2]\n开了云视觉并不自动发连拍，若误开启连拍会将多张静帧加入发送队列，需先清空队列再重试，且主动启用不等于授权连续发送。",
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-02-09",
+    "elapsed_ms": 27181,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 1548
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 3977
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 15740
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 5874
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 1.86,
+        "chunks": 997
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 32.09,
+        "part": 1,
+        "expansion_terms": 3,
+        "candidates": 46,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 378.54,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 11
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 338.36,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 20
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 33.08,
+        "part": 2,
+        "expansion_terms": 4,
+        "candidates": 54,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 361.09,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 3
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 400.92,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 4
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.13,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "output_tokens": 146,
+    "expected": 2,
+    "candidate_hits": 1,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR17504"
+      ],
+      [
+        "XR03505"
+      ]
+    ],
+    "answer": "问题 1 [1]\n回放没声音不是设备故障，而是演示版默认无声，需检查播放器音轨信息并确认‘默认无声’标记。\n\n问题 2 [2]\n录的段不在共享文件夹里是因为演示版不会自动下载，需手动下载并校验文件，否则无法在本地离线播放。",
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-03-09",
+    "elapsed_ms": 38825,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 2054
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 4049
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 23489
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 9186
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.0,
+        "chunks": 997
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 25.19,
+        "part": 1,
+        "expansion_terms": 0,
+        "candidates": 58,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 405.14,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 2
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 409.87,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 4
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 52.12,
+        "part": 2,
+        "expansion_terms": 6,
+        "candidates": 52,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 366.11,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 11
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 364.39,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 19
+      },
+      {
+        "node": "rephrase",
+        "elapsed_ms": 426.51,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 20
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.15,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "output_tokens": 163,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 2,
+    "cited": [
+      [
+        "XR03501"
+      ],
+      [
+        "XR05504"
+      ]
+    ],
+    "answer": "问题 1 [1]\n通过查看片段所属卷与来源标签来确认归属，若仍混淆可使用‘仅显示本卷片段’过滤，不删除原文件。\n\n问题 2 [2]\n历史版1.0时长限制为30秒，旧版无法上传超过30秒的录像，需在现行演示版重新录制或截取前30秒并注明缺尾段。",
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  }
+]

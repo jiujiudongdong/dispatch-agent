@@ -373,3 +373,77 @@ def test_quote_selection_cannot_skip_verification():
     ).invoke(initial_state("question", trace_id="quotes"), graph_config("quotes"))
     assert len(llm.verifications) == 2 and llm.batch_calls == 1
     assert result["degraded"] and not result["verify_passed"]
+
+
+@pytest.mark.parametrize(
+    "mode", ["first", "repair", "compare", "id", "standard", "duplicate", "invalid", "missing"]
+)
+def test_only_focus_distinct_ranked_sources_and_preserve_global_labels(mode):
+    from dataclasses import replace
+
+    current = state()
+    current["docs"].insert(
+        0, {"content": "unrelated", "doc_id": "extra", "metadata": {"parts": [1, 2]}}
+    )
+    for i, doc in enumerate(current["docs"][1:], 1):
+        doc["metadata"]["primary_parts"] = [i]
+    if mode == "repair":
+        current.update(
+            retry_count=1,
+            verify_reason="需要确认条件",
+            history=[
+                {"node": "generate", "focused": True},
+                {"node": "verify", "issue": "verification_failed"},
+            ],
+        )
+    if mode == "compare":
+        current["query_parts"][0] = "比较两份文件中的声音设置"
+    if mode == "standard":
+        current["query_parts"][0] = "GB/T 19001-2016 和 GB/T 19001-2008 的更新内容"
+    if mode == "id":
+        current["query_parts"][1] = "XR23456 的时长"
+    if mode == "duplicate":
+        current["docs"][0]["metadata"]["primary_parts"] = [1]
+    if mode == "missing":
+        current["docs"][1]["metadata"]["primary_parts"] = []
+
+    class FocusModel(BatchLLM):
+        def answer_by_span(self, prompt, choices):
+            assert mode in {"first", "invalid", "repair"}
+            assert choices == {"1": ["2.1"], "2": ["3.1"]}
+            assert "unrelated" not in prompt
+            assert "需要确认条件" not in prompt
+            assert ("重新逐题提取" in prompt) == (mode == "repair")
+            return json.dumps(
+                {
+                    "1": {"answer": "需要手动开启", "ref": "1.1" if mode == "invalid" else "2.1"},
+                    "2": {"answer": "最长30秒", "ref": "3.1"},
+                }
+            )
+
+        def answer_many(self, prompt, allowed, *, support_choices=None):
+            assert mode not in {"first", "repair", "invalid"}
+            assert allowed == {"1": ["[1]", "[2]"], "2": ["[1]", "[3]"]}
+            data = response()
+            for key, n in [("1", 2), ("2", 3)]:
+                data[key].update(support=f"{n}.1", citations=[f"[{n}]"])
+            return json.dumps(data)
+
+    out = generate_node(current, llm=FocusModel(), run_config=replace(CONFIG, compact_refs=True))
+    assert out["history"][-1]["focused"] == (mode in {"first", "repair", "invalid"})
+    if mode == "invalid":
+        assert not out["answer"] and not out["citations"]
+    else:
+        assert out["route"] == "verify" and out["citations"] == ["[2]", "[3]"]
+
+
+def test_attribution_requires_right_subquestion_and_distinct_sources():
+    from scripts.check_unanchored_qa import attributed_hits
+
+    groups = [["XR00001", "XR00003"], ["XR00002"]]
+    refs = [{"number": 4, "text": "XR00003 音频"}, {"number": 2, "text": "XR00002 时长"}]
+    assert attributed_hits("问题 1 [4]\n设置\n\n问题 2 [2]\n三秒", groups, refs) == 2
+    assert attributed_hits("问题 1 [2]\n时长\n\n问题 2 [4]\n设置", groups, refs) == 0
+    assert attributed_hits("问题 1 [4]\n时长", groups, refs) == 0
+    refs[0]["text"] += " XR00002"
+    assert attributed_hits("问题 1 [4]\n设置\n\n问题 2 [4]\n时长", groups, refs) == 1

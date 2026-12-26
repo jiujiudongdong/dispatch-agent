@@ -8,6 +8,11 @@ from playwright.sync_api import sync_playwright
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--channel", default="chromium")
+    parser.add_argument(
+        "--chat",
+        action="store_true",
+        help="Also exercise uncached natural QA and check both cited sources",
+    )
     args = parser.parse_args()
     with sync_playwright() as p:
         browser = p.chromium.launch(channel=args.channel, args=["--no-proxy-server"])
@@ -39,6 +44,20 @@ def main():
         assert all(code in question for code in codes)
         assert all(part in question for part in parts)
         assert len(requests) == 1 and not errors, errors
+        if args.chat:
+            page.check("#refreshAnswer")
+            page.click("#natural")
+            page.locator("#evidence").filter(has_text="候选原文已找到").wait_for(timeout=150000)
+            assert all(part in page.input_value("#question") for part in parts)
+            assert "XR" not in page.input_value("#question")
+            assert page.locator("#evidence details[data-source-key][open]").count() >= 2
+            page.locator("#ask:enabled").wait_for(timeout=240000)
+            answer = page.locator("#answer").inner_text()
+            assert "模型核验通过" in answer and "问题 2" in answer, answer
+            cited = page.locator("#evidence").inner_text()
+            assert all(code in cited for code in ["XR04501", "XR13503"]), cited
+            assert len(requests) == 2 and not errors
+            print("PASS: natural QA, visible sources before final verification, both references")
         browser.close()
         print("PASS: both choices required, question editable, no automatic submission")
 

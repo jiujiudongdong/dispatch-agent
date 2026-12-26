@@ -476,3 +476,29 @@ def test_explicit_action_bonus_distinguishes_transfer_from_recording():
     assert action_bonus(query, "上传时长限制") > 0
     assert action_bonus("照片导不出来", "导入照片") == 0
     assert action_bonus("照片导不出来", "导出照片") > 0
+
+
+@pytest.mark.parametrize(
+    ("question", "opposite", "related"),
+    [
+        ("声音怎么比画面早", "动作比声音早一秒", "音轨比画面早一秒"),
+        ("画面比音轨晚了", "音频明显滞后", "画面比声音晚一秒"),
+        ("音频比字幕晚", "声音比画面早", "视频比声音早"),
+        ("为什么播放到后半就停了", "只记录了开头", "后半记录故障"),
+    ],
+)
+def test_direction_of_comparison_matters(question, opposite, related):
+    assert local_search.context_bonus(question, opposite) < local_search.context_bonus(
+        question, related
+    )
+
+
+def test_primary_mapping_survives_shared_secondary_matches(client, monkeypatch):
+    client.post("/ingest/batch", files=batch())
+    monkeypatch.setattr(local_search, "rerank", lambda q, ts: [4 if q[:2] in t else -1 for t in ts])
+    search = local_search.LocalSearch()
+    hit = search("录像怎么保存？相机如何开启？", main.make_config())
+    assert len(hit) == 2
+    for n, d in enumerate(hit, 1):
+        assert d.metadata["primary_parts"] == [n]
+        assert d.metadata["parts"] == [1, 2]

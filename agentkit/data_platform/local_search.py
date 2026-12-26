@@ -130,6 +130,62 @@ def _snapshot(path, tenant, version):
         client.close()
 
 
+def context_bonus(question, text):
+    """Prefer evidence for the stated symptom, including direction and counterexamples."""
+    # The order of the two signals matters. "A precedes B" is inconsistent
+    # with "B precedes A", even when both contain the word "early".
+    sound = r"(?:声音|音频|音轨|音声|旁白)"
+    visual = r"(?:画面|视频|动作|拍手|口型|字幕|图像)"
+
+    def direction(value):
+        for left, right, sign in ((sound, visual, 1), (visual, sound, -1)):
+            for word, delta in ((r"早|提前|超前", 1), (r"晚|滞后|落后", -1)):
+                if re.search(left + r"[^，。；！？]{0,6}比" + right + r".{0,3}" + word, value):
+                    return sign * delta
+        return 0
+
+    expected = direction(question)
+    if expected:
+        if direction(text) == -expected:
+            return -6.0
+        if re.search(
+            sound
+            + r"(?:明显|有些|稍有|逐渐)?"
+            + (r"(?:滞后|落后)" if expected > 0 else r"(?:提前|超前)"),
+            text,
+        ):
+            return -4.0
+    bonus = 0.0
+    for earlier, later in (
+        (r"提前|早了|早一|过早|偏早", r"滞后|偏晚|延后|晚了|晚一"),
+        (r"前半|开头|前面", r"后半|末尾|结尾"),
+    ):
+        for same, opposite in ((earlier, later), (later, earlier)):
+            if re.search(same, question) and not re.search(opposite, question):
+                if re.search(opposite, text) and not re.search(same, text):
+                    bonus -= 2.5
+    for cue in ("拍手", "合并", "暂停", "断网", "缓存", "共享", "麦克风", "标记", "缩略图"):
+        if cue in question and cue in text:
+            bonus += 1.5
+    if re.search(r"怎么|为啥|为什么|是不是|坏了|没录|故障", question):
+        # Distinguish observed behavior from the user's assumed diagnosis.
+        if re.search(r"并非|并不代表|不等于|不能.{0,10}(?:判断|认定|当作)|实际触发条件", text):
+            bonus += 2.0
+        if re.search(r"例外|若仍|如果仍|另行|需单独", text):
+            bonus += 1.0
+    # For an unspecified version, do not silently diagnose it as a legacy-only case.
+    if re.search(r"\d+秒", question) and not re.search(
+        r"旧|历史|老版|以前|现行|版本|哪版", question
+    ):
+        if re.search(r"现行|当前版|新版", text) and re.search(r"历史|旧版|老版", text):
+            bonus += 1.0
+        if re.search(
+            r"^(?:.{0,10})(?:历史版|旧版|老版)", text.split("。", 1)[-1]
+        ) and not re.search(r"误判|是不是", question):
+            bonus -= 1.5
+    return max(-3.0, min(4.5, bonus))
+
+
 def action_bonus(question, text):
     """Prefer the specific operation over a generic symptom after relevance checks."""
     actions = (
@@ -271,6 +327,23 @@ class LocalSearch:
                     if durations
                     else []
                 )
+                # Duration observations often express a boundary error without the
+                # vocabulary of a manual. Include secondary matches from the title.
+                secondary = []
+                if multi and not required and durations and expansion:
+                    secondary = sorted(
+                        (
+                            i
+                            for i in range(len(rows))
+                            if duration_hits(i)
+                            and re.search(
+                                r"误判|误按|混淆|误解|故障|失效|异常|中断|截断",
+                                rows[i]["text"].split("。", 1)[0],
+                            )
+                        ),
+                        key=anchor_rank,
+                        reverse=True,
+                    )[:6]
                 pool = list(dict.fromkeys(exact + anchored + [i for i, _ in fused.most_common()]))
                 if required:
                     pool = [i for i in pool if i in exact]
@@ -280,6 +353,7 @@ class LocalSearch:
                     pool = list(
                         dict.fromkeys(
                             anchored
+                            + secondary
                             + np.argsort(-sim)[:7].tolist()
                             + [i for i, _ in lexical.most_common(6)]
                             + np.argsort(-semantic)[:8].tolist()
@@ -324,12 +398,12 @@ class LocalSearch:
                 scores[i] += 5 * float(semantic[i] - sim[i]) + sum(
                     0.65 for word in expansion if word in rows[i]["text"]
                 )
-            if expansion and (not scores or max(logit_history, default=-10) < 0):
+            if expansion and (secondary or not scores or max(logit_history, default=-10) < 0):
                 # Re-rank the paraphrase separately, rather than lowering either gate.
                 with self.node("rephrase", part=index) as log:
                     batch = [
                         i
-                        for i in pool[:24]
+                        for i in dict.fromkeys(secondary + pool[:24])
                         if semantic[i] >= config.threshold
                         and all(term in rows[i]["text"] for term in conditions)
                     ][:12]
@@ -363,7 +437,9 @@ class LocalSearch:
                     log.update(pairs=len(batch), accepted=len(scores))
             if multi and not required:
                 for i in scores:
-                    scores[i] += action_bonus(part, rows[i]["text"])
+                    scores[i] += action_bonus(part, rows[i]["text"]) + context_bonus(
+                        part, rows[i]["text"]
+                    )
             lane = sorted(scores, key=scores.get, reverse=True)
             if not lane:
                 self.missing.append(index)
@@ -404,7 +480,11 @@ class LocalSearch:
                     content=rows[i]["text"],
                     score=round(confidence[i], 4),
                     doc_id=rows[i]["chunk_id"],
-                    metadata={**rows[i], "parts": parts},
+                    metadata={
+                        **rows[i],
+                        "parts": parts,
+                        "primary_parts": [n for n in parts if lanes[n - 1][0] == i],
+                    },
                 )
                 for i, parts in selected.items()
             ]
