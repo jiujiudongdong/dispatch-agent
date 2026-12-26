@@ -13,6 +13,9 @@ def main():
         action="store_true",
         help="Also exercise uncached natural QA and check both cited sources",
     )
+    parser.add_argument(
+        "--summary", action="store_true", help="Also test summary and cache separation"
+    )
     args = parser.parse_args()
     with sync_playwright() as p:
         browser = p.chromium.launch(channel=args.channel, args=["--no-proxy-server"])
@@ -58,6 +61,17 @@ def main():
             assert all(code in cited for code in ["XR04501", "XR13503"]), cited
             assert len(requests) == 2 and not errors
             print("PASS: natural QA, visible sources before final verification, both references")
+        if args.summary:
+            page.check("#summaryOnly")
+            page.uncheck("#refreshAnswer")
+            page.click("#natural")
+            page.locator("#ask:enabled").wait_for(timeout=240000)
+            answer = page.inner_text("#answer")
+            assert (
+                "案例原文摘答" not in answer and "问题 2" in answer and "模型核验通过" in answer
+            ), answer
+            assert not errors, errors
+            print("PASS: summary toggle, fresh verification")
         browser.close()
         print("PASS: both choices required, question editable, no automatic submission")
 

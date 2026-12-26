@@ -1,0 +1,968 @@
+[
+  {
+    "case": "lab-01-09",
+    "elapsed_ms": 27633,
+    "preview_ms": 7640,
+    "route": "evidence_only",
+    "issue": "verification_failed",
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 2020
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 5588
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 3512
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 4794
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 8274
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 3380
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.31,
+        "chunks": 997
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 43.03,
+        "part": 1,
+        "expansion_terms": 2,
+        "candidates": 44,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 483.06,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 9
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 558.88,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 18
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 28.31,
+        "part": 2,
+        "expansion_terms": 2,
+        "candidates": 50,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 414.87,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 12
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 479.46,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 24
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.12,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 2886,
+    "mode": "unverified",
+    "output_tokens": 206,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 0,
+    "cited": [],
+    "answer": "生成或引用核验未通过。以下仅展示候选原文，请人工核对。回答未通过原文核对，请检查问题中的条件或版本。",
+    "attributed_hits": 0,
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify",
+      "answer_batch",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen2.5:1.5b-instruct-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-02-09",
+    "elapsed_ms": 11042,
+    "preview_ms": 4274,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 2113
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 2136
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 2550
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 4191
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.57,
+        "chunks": 997
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 39.68,
+        "part": 1,
+        "expansion_terms": 3,
+        "candidates": 46,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 490.74,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 11
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 582.72,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 19
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 40.52,
+        "part": 2,
+        "expansion_terms": 4,
+        "candidates": 54,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 446.46,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 3
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 505.53,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 15
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.18,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 1527,
+    "mode": "extractive",
+    "output_tokens": 59,
+    "expected": 2,
+    "candidate_hits": 1,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR17504"
+      ],
+      [
+        "XR03505"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「XR17504 默认无声被当成麦克风故障。」\n「现场演练录像回放没有声音，测试员先检查音量并重启原型，仍无音频波形，一度判定拾音异常。」\n「实际触发条件是现行演示版默认无声，录像文件本就不含音轨。」\n\n问题 2 [2]\n案例原文摘答\n「现场演练看起来顺利，录像也保存在浏览器样本库，但复核共享文件夹时找不到“柜台布局走查”。」\n「触发条件是演示版不会自动下载为本地文件。」\n「操作顺序为回到录像片段管理，选中该60秒段，点“手动下载”，选择虚构演示目录，再校验文件可离线播放。」",
+    "attributed_hits": 1,
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen2.5:1.5b-instruct-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-03-09",
+    "elapsed_ms": 28124,
+    "preview_ms": 5238,
+    "route": "evidence_only",
+    "issue": "verification_failed",
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 3133
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 2083
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 3291
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 5653
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 10399
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 3514
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.05,
+        "chunks": 997
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 27.01,
+        "part": 1,
+        "expansion_terms": 0,
+        "candidates": 58,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 497.32,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 2
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 514.55,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 4
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 58.37,
+        "part": 2,
+        "expansion_terms": 6,
+        "candidates": 52,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 475.29,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 11
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 489.95,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 19
+      },
+      {
+        "node": "rephrase",
+        "elapsed_ms": 508.26,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 20
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 556.26,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 23
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.13,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 2665,
+    "mode": "unverified",
+    "output_tokens": 245,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 0,
+    "cited": [],
+    "answer": "生成或引用核验未通过。以下仅展示候选原文，请人工核对。回答未通过原文核对，请检查问题中的条件或版本。",
+    "attributed_hits": 0,
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify",
+      "answer_batch",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen2.5:1.5b-instruct-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-04-09",
+    "elapsed_ms": 23297,
+    "preview_ms": 4622,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 2557
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 2038
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 2881
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 4580
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 8053
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 3134
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.69,
+        "chunks": 997
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 35.63,
+        "part": 1,
+        "expansion_terms": 4,
+        "candidates": 51,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 555.76,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 1
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 488.16,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 2
+      },
+      {
+        "node": "rephrase",
+        "elapsed_ms": 556.32,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 5
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 32.28,
+        "part": 2,
+        "expansion_terms": 3,
+        "candidates": 62,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 418.8,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 10
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 461.66,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 21
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.15,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 2439,
+    "mode": "summary",
+    "output_tokens": 216,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 2,
+    "cited": [
+      [
+        "XR04501"
+      ],
+      [
+        "XR13503"
+      ]
+    ],
+    "answer": "问题 1 [1]\n浏览器保存片段少了开头两帧，音轨却从第零帧起播。\n\n问题 2 [2]\n拍摄仅保存在当前浏览器，未手动下载且未主动启用云视觉发送所选静帧时，刷新后无法在云项目中找到，需重新拍摄并下载到本地演练夹。",
+    "attributed_hits": 2,
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify",
+      "answer_batch",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen2.5:1.5b-instruct-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-13-09",
+    "elapsed_ms": 22477,
+    "preview_ms": 4474,
+    "route": "evidence_only",
+    "issue": "verification_failed",
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 2592
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1860
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 3066
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 5171
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 6760
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 2978
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.15,
+        "chunks": 997
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 45.57,
+        "part": 1,
+        "expansion_terms": 2,
+        "candidates": 57,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 487.27,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 8
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 420.58,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 9
+      },
+      {
+        "node": "rephrase",
+        "elapsed_ms": 551.48,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 11
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 36.95,
+        "part": 2,
+        "expansion_terms": 3,
+        "candidates": 38,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 490.43,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 12
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 554.82,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 18
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.1,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 2630,
+    "mode": "unverified",
+    "output_tokens": 184,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 0,
+    "cited": [],
+    "answer": "生成或引用核验未通过。以下仅展示候选原文，请人工核对。回答未通过原文核对，请检查问题中的条件或版本。",
+    "attributed_hits": 0,
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify",
+      "answer_batch",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen2.5:1.5b-instruct-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-17-09",
+    "elapsed_ms": 12878,
+    "preview_ms": 4908,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 2917
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1963
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 3279
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 4667
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 1.97,
+        "chunks": 997
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 62.69,
+        "part": 1,
+        "expansion_terms": 6,
+        "candidates": 62,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 503.06,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 11
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 404.43,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 22
+      },
+      {
+        "node": "rephrase",
+        "elapsed_ms": 532.49,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 23
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 23.61,
+        "part": 2,
+        "expansion_terms": 5,
+        "candidates": 35,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 443.88,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 4
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 437.62,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 8
+      },
+      {
+        "node": "rephrase",
+        "elapsed_ms": 502.74,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 15
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.14,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 1431,
+    "mode": "extractive",
+    "output_tokens": 66,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 2,
+    "cited": [
+      [
+        "XR17502"
+      ],
+      [
+        "XR20503"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「XR17502 旧版30秒素材误判。」\n「复核员打开历史版1.0留下的异常工单录像，素材实际只有30秒，却按现行60秒口径判断后20秒缺失。」\n「操作顺序是先看版本标签，再核对时长。」\n\n问题 2 [2]\n案例原文摘答\n「测试员默认无声录制，复盘时配了口头讲解却在回放中找不到声音，怀疑麦克风故障；」\n「反例是另开外部录音也未进入浏览器文件。」\n「修复验收为回放确认无音轨提示，并在脚本中标注“后期配音”，例外是演示版仍不承诺采集系统声。」",
+    "attributed_hits": 2,
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen2.5:1.5b-instruct-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-20-09",
+    "elapsed_ms": 24901,
+    "preview_ms": 4170,
+    "route": "evidence_only",
+    "issue": "verification_failed",
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 2268
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 1877
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 3037
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 5395
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 8835
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 3433
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.12,
+        "chunks": 997
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 27.37,
+        "part": 1,
+        "expansion_terms": 5,
+        "candidates": 63,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 430.04,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 4
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 374.83,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 6
+      },
+      {
+        "node": "rephrase",
+        "elapsed_ms": 459.5,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 8
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 33.0,
+        "part": 2,
+        "expansion_terms": 5,
+        "candidates": 57,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 423.95,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 8
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 513.4,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 16
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.21,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 2373,
+    "mode": "unverified",
+    "output_tokens": 251,
+    "expected": 2,
+    "candidate_hits": 1,
+    "citation_hits": 0,
+    "cited": [],
+    "answer": "生成或引用核验未通过。以下仅展示候选原文，请人工核对。回答未通过原文核对，请检查问题中的条件或版本。",
+    "attributed_hits": 0,
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify",
+      "answer_batch",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen2.5:1.5b-instruct-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-09-09",
+    "elapsed_ms": 11629,
+    "preview_ms": 4249,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 2216
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 2006
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 3166
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 4191
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.91,
+        "chunks": 997
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 45.79,
+        "part": 1,
+        "expansion_terms": 5,
+        "candidates": 46,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 392.21,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 9
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 338.83,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 9
+      },
+      {
+        "node": "rephrase",
+        "elapsed_ms": 449.52,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 11
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 37.81,
+        "part": 2,
+        "expansion_terms": 4,
+        "candidates": 56,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 508.0,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 6
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 437.15,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 6
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.12,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 1423,
+    "mode": "extractive",
+    "output_tokens": 60,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 2,
+    "cited": [
+      [
+        "XR09501"
+      ],
+      [
+        "XR04506"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「XR09501 单段录像上限误按旧版。」\n「演示测试员复盘时先在AR眼镜浏览器原型打开同一段虚构演练脚本，录制到31秒后页面停止，原以为是卡顿，重试仍复现。」\n「核查演示版参数才确认现行单段最长60秒，历史版1.0才是30秒；」\n\n问题 2 [2]\n案例原文摘答\n「测试员为稳妥把同一段35秒演练录成前后重叠两段，第二段从20秒开始；」\n「同步合并时重叠区保留两份拍手声，听感像回声。」\n「按时间码只保留第一段0至20秒、第二段20至35秒，重叠点放一次拍掌；」",
+    "attributed_hits": 2,
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen2.5:1.5b-instruct-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  }
+]

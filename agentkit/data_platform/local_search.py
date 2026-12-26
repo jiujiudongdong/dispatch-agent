@@ -20,7 +20,10 @@ from agentkit.common.result import RetrievalResult
 from agentkit.data_platform.chunker import extract_nums
 from agentkit.data_platform.query_plan import (
     alternate_action_query,
+    detail_score,
     grams,
+    operation_query,
+    operation_score,
     split_query,
     symptom_terms,
 )
@@ -286,14 +289,17 @@ class LocalSearch:
                         lanes.append(pool)
                         lane_scores.append({pool[0]: 1.0})
                         continue
-                sim = matrix @ np.asarray(embed([part])[0], dtype=np.float32)
+                operation, cues = operation_query(part) if multi and not required else ("", ())
                 expansion = symptom_terms(part) if multi and not required else []
                 expanded = part + " " + " ".join(expansion)
-                semantic = (
-                    (matrix @ np.asarray(embed([expanded])[0], dtype=np.float32))
-                    if expansion
-                    else sim
-                )
+                variants = list(dict.fromkeys(filter(None, (part, expanded.strip(), operation))))
+                vectors = embed(variants)
+                similarities = {
+                    q: matrix @ np.asarray(v, dtype=np.float32)
+                    for q, v in zip(variants, vectors, strict=True)
+                }
+                sim = similarities[part]
+                semantic = similarities.get(expanded, sim)
                 terms = set(grams(part))
                 lexical = Counter()
                 for i, doc in enumerate(tokens):
@@ -369,16 +375,23 @@ class LocalSearch:
                 if not batch:
                     break
                 with self.node("rerank" if turn == 1 else "supplement", part=index) as log:
+                    # Don't run the CPU cross-encoder on pairs which cannot pass
+                    # the original gate. Keep the same two windows and ID exception.
+                    eligible = [
+                        i
+                        for i in batch
+                        if (i in exact or (not required and sim[i] >= config.threshold))
+                        and all(term in rows[i]["text"] for term in conditions)
+                    ]
+                    log.update(skipped=len(batch) - len(eligible))
+                    if not eligible:
+                        log.update(pairs=0, accepted=len(scores))
+                        continue
+                    batch = eligible
                     logits = rerank(part, [rows[i]["text"] for i in batch])
                     logit_history.extend(logits)
                     for i, value in zip(batch, logits, strict=True):
-                        if not all(term in rows[i]["text"] for term in conditions):
-                            continue
-                        if i in exact or (
-                            not required
-                            and sim[i] >= config.threshold
-                            and value >= MIN_RERANK_LOGIT
-                        ):
+                        if i in exact or value >= MIN_RERANK_LOGIT:
                             confidence[i] = max(confidence.get(i, 0), float(sim[i]))
                             scores[i] = (
                                 value
@@ -388,6 +401,8 @@ class LocalSearch:
                                 + 2.5 * duration_hits(i)
                             )
                     log.update(pairs=len(batch), accepted=len(scores))
+                if multi and operation and scores and not secondary and max(logits) >= 0:
+                    break
                 if (
                     scores
                     and (required.issubset({num for i in scores for num in rows[i]["nums"]}))
@@ -398,7 +413,9 @@ class LocalSearch:
                 scores[i] += 5 * float(semantic[i] - sim[i]) + sum(
                     0.65 for word in expansion if word in rows[i]["text"]
                 )
-            if expansion and (secondary or not scores or max(logit_history, default=-10) < 0):
+            if expansion and (
+                secondary or not scores or (not operation and max(logit_history, default=-10) < 0)
+            ):
                 # Re-rank the paraphrase separately, rather than lowering either gate.
                 with self.node("rephrase", part=index) as log:
                     batch = [
@@ -417,6 +434,37 @@ class LocalSearch:
                             confidence[i] = max(confidence.get(i, 0), float(semantic[i]))
                             scores[i] = max(scores.get(i, float("-inf")), score)
                     log.update(pairs=len(batch), accepted=len(scores))
+            if operation:
+                with self.node("operation", part=index) as log:
+                    op_sim = similarities[operation]
+                    weights = {
+                        i: operation_score(row["text"], cues)
+                        + 0.6 * detail_score(part, row["text"])
+                        for i, row in enumerate(rows)
+                        if op_sim[i] >= config.threshold
+                        and all(t in row["text"] for t in conditions)
+                    }
+                    shortlist = sorted(
+                        weights,
+                        key=lambda i: (
+                            12 * float(op_sim[i])
+                            + 4 * float(sim[i])
+                            + weights[i]
+                            + 2 * duration_hits(i)
+                        ),
+                        reverse=True,
+                    )[:12]
+                    if shortlist:
+                        extra = rerank(operation, [rows[i]["text"] for i in shortlist])
+                        for i, value in zip(shortlist, extra, strict=True):
+                            if value < MIN_RERANK_LOGIT:
+                                continue
+                            score = value + 12 * float(op_sim[i]) + 2.5 * duration_hits(i)
+                            confidence[i] = max(confidence.get(i, 0), float(op_sim[i]))
+                            scores[i] = max(scores.get(i, float("-inf")), score)
+                    for i in scores:
+                        scores[i] += 1.35 * weights.get(i, 0)
+                    log.update(pairs=len(shortlist), accepted=len(scores))
             # Retry only missed short action clauses. Keep both thresholds and the
             # original question; unrelated neighbouring questions must not lend evidence.
             alternative = alternate_action_query(part) if not scores and not required else None
@@ -437,8 +485,10 @@ class LocalSearch:
                     log.update(pairs=len(batch), accepted=len(scores))
             if multi and not required:
                 for i in scores:
-                    scores[i] += action_bonus(part, rows[i]["text"]) + context_bonus(
-                        part, rows[i]["text"]
+                    scores[i] += (
+                        detail_score(part, rows[i]["text"])
+                        + action_bonus(part, rows[i]["text"])
+                        + context_bonus(part, rows[i]["text"])
                     )
             lane = sorted(scores, key=scores.get, reverse=True)
             if not lane:

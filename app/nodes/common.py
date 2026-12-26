@@ -110,3 +110,27 @@ def citations_text(docs: list[dict[str, Any]], limit: int = 3) -> str:
         if content:
             parts.append(content)
     return "\n".join(parts)
+
+
+def support_spans(text):
+    """Source-only choices keep quotation spelling out of the generative task."""
+    sentences = re.split(r"(?<=[。！？；])", text)
+    return [
+        sentence[start : start + 160]
+        for sentence in sentences
+        for start in range(0, len(sentence), 160)
+        if sentence[start : start + 160].strip()
+    ][:48]
+
+
+def focused_context(evidence):
+    """Identical ordered evidence for local prefix reuse, rebuilt from each node's inputs."""
+    blocks = []
+    for item in sorted(evidence, key=lambda e: e["number"]):
+        n = item["number"]
+        text = item["text"]
+        # Neutralize embedded routing tokens before the trusted task marker.
+        text = re.sub(r"\[(intent|answer_batch|answer|verify|rewrite)\]", r"［\1］", text)
+        numbered = [f"{n}.{k} {span}" for k, span in enumerate(support_spans(text), 1)]
+        blocks.append(f"[{n}]\n" + "\n".join(numbered))
+    return "\n\n".join(blocks)

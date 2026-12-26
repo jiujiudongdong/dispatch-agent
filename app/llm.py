@@ -81,7 +81,7 @@ def _local_json(config, prompt, options, metrics=None):
         prompt = (
             "<|im_start|>user\n" + safe + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n"
         )
-    elif config.model_name.lower().startswith("qwen3:4b-instruct"):
+    elif config.model_name.lower().startswith(("qwen3:4b-instruct", "qwen2.5:1.5b-instruct")):
         safe = prompt.replace("<|", "＜｜").replace("|>", "｜＞")
         prompt = "<|im_start|>user\n" + safe + "<|im_end|>\n<|im_start|>assistant\n"
     started = time.perf_counter()
@@ -149,6 +149,31 @@ class OllamaLLM:
         grounded["required"] = ["citations", "answer"]
         options["format"] = {"anyOf": [grounded, {"const": {"citations": [], "answer": ""}}]}
         return _local_json(self._config, prompt, options, self.calls)
+
+    def select_anchor(self, prompt, choices):
+        """One local sentence per task, or abstain. The caller checks each selection again."""
+        if (
+            not self._config.structured_output
+            or not 2 <= len(choices) <= 5
+            or not all(choices.values())
+        ):
+            raise ValueError("Expected grounded questions")
+        return _local_json(
+            self._config,
+            prompt,
+            {
+                "format": {
+                    "type": "object",
+                    "properties": {
+                        k: {"type": "string", "enum": [*ids, ""]} for k, ids in choices.items()
+                    },
+                    "required": list(choices),
+                    "additionalProperties": False,
+                },
+                "num_predict": 24 * len(choices),
+            },
+            self.calls,
+        )
 
     def select_quotes(self, prompt, choices):
         """Select original evidence, with a different span whitelist per question."""

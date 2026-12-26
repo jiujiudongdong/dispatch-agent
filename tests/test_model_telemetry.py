@@ -3,6 +3,7 @@
 from types import SimpleNamespace
 
 import httpx
+import pytest
 
 from agentkit.common.config import RunConfig
 from app.llm import OllamaLLM
@@ -85,9 +86,10 @@ def test_model_routes_verification_to_configured_judge(monkeypatch):
     assert [c["model"] for c in model_summary(llm)["calls"]] == requests
 
 
-def test_text_instruct_uses_chat_roles_without_thinking_prefix(monkeypatch):
+@pytest.mark.parametrize("name", ["qwen3:4b-instruct-2507-q4_K_M", "qwen2.5:1.5b-instruct-q4_K_M"])
+def test_text_instruct_uses_chat_roles_without_thinking_prefix(monkeypatch, name):
     config = RunConfig(
-        model_name="qwen3:4b-instruct-2507-q4_K_M",
+        model_name=name,
         structured_output=True,
         compact_generation=True,
         brief_verification=True,

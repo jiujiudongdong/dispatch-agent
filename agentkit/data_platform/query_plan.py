@@ -113,3 +113,142 @@ def symptom_terms(part):
         if term not in part
     ]
     return list(dict.fromkeys([*terms, *(t for t in context if t not in part)]))[:6]
+
+
+# Additional vocabulary for ambiguous operations in the recording workbench.
+# Each entry is a trigger, an alternate search phrase and independent evidence cues.
+# Never substitute an alternate into the user's request or a generated answer.
+_OPERATIONS = (
+    (
+        r"(?:音|声).{0,4}(?:没有|听不见)|没(?:有)?声音|听不到|不出声|无声|没声",
+        "回放听不到声音 默认无声 音轨",
+        (r"无声|静音", r"回放", r"听不到|没有声音|没录上", r"音轨|音频"),
+    ),
+    (
+        r"解说|旁白|讲解",
+        "解说 音轨 旁白",
+        (r"解说|旁白|讲解", r"音轨", r"解说|旁白", r"误标|误判|误认为"),
+    ),
+    (
+        r"旧版|历史版|老版|以前|历史模式",
+        "历史版 旧版 录像 时长限制",
+        (
+            r"旧版|历史版|老版",
+            r"当前|现行|新版",
+            r"限制|上限|截断|自动停止",
+            r"自动.{0,2}(?:停止|截断)|单段仅",
+            r"录制|录像",
+        ),
+    ),
+    (
+        r"放不了|播不全|播放不完整|打不开|无法播放",
+        "播放不完整 导入 无法载入 兼容",
+        (r"载入|导入|兼容", r"播放|打开|预览", r"无法|不完整|损坏"),
+    ),
+    (
+        r"(?<![不未])关(?:了|闭)?(?:页面|标签页|网页|浏览器)(?!之?前)",
+        "关闭页面 浏览器 保存 手动下载",
+        (r"关闭页面|关闭标签页", r"浏览器", r"手动下载", r"暂存|保存在"),
+    ),
+    (r"拍的图|照片|拍照|截图|抓拍", "拍摄 截图 静帧", (r"截图|静帧|照片|拍照", r"拍摄|抓拍")),
+    (
+        r"哪张|哪一张|发.{0,6}图|图.{0,5}发出",
+        "静帧 发送范围 所选 图片",
+        (r"所选|已发送|选中|选择", r"范围|计数", r"发送范围|已发送", r"静帧", r"发送"),
+    ),
+    (
+        r"(一直|连续|自动|不停).{0,14}(?:发|传)",
+        "云视觉 连续发送 录像 静帧",
+        (
+            r"连续|持续|一直",
+            r"连续(?:发送|上传)|持续(?:发送|上传)",
+            r"发送|外发",
+            r"所选|勾选|选中",
+            r"录像|视频",
+        ),
+    ),
+    (
+        r"(?:识别|分析).{0,3}(?:结果|没反应)|没有返回",
+        "云视觉 未启用 识别 无返回",
+        (r"识别|分析", r"未启用|未主动|主动启用", r"返回|无结果|没有结果"),
+    ),
+    (
+        r"后改|修改|改的|没保住|被覆盖",
+        "修改 暂存 同步 旧值覆盖 新值",
+        (r"修改|编辑", r"覆盖|丢失", r"暂存|提交", r"同步|冲突"),
+    ),
+)
+
+
+def operation_query(part):
+    """Bounded query expansion and context clues for short multi-intent requests."""
+    if len(part) > 64:
+        return "", ()
+    phrases, cues = [], []
+    for trigger, phrase, patterns in _OPERATIONS:
+        if re.search(trigger, part):
+            phrases.append(phrase)
+            cues.extend(patterns)
+    if re.search(r"文件夹|电脑|本机", part) and re.search(r"哪|不在|没有|找不到|没了", part):
+        phrases.append("浏览器 保存 手动下载 本机")
+        cues.extend((r"浏览器", r"下载", r"保存", r"本机|本地"))
+    times = re.findall(r"(?<!\d)(\d{1,4}|一|半)\s*分钟", part)
+    for value in times:
+        seconds = 30 if value == "半" else 60 if value == "一" else int(value) * 60
+        phrases.append(f"{seconds}秒")
+        cues.append(rf"(?<!\d){seconds}秒")
+    if times and len(phrases) == len(times):
+        return "", ()
+    if re.search(r"以前|旧版|老版|历史", part) and re.search(r"没了|找不到|不见|消失", part):
+        phrases.append("历史版本 覆盖 旧版")
+        cues.extend((r"版本|新版", r"覆盖|折叠", r"保留|恢复"))
+    if (
+        re.search(r"一直|连续|不停", part)
+        and re.search(r"录像|视频", part)
+        and re.search(r"传|发", part)
+    ):
+        cues.extend(
+            (
+                r"(?:连续|持续)(?:上传|发送)(?:视频|录像)",
+                r"录像.{0,4}(?:上传|发送)|(?:上传|发送).{0,4}录像",
+            )
+        )
+    if not phrases:
+        return "", ()
+    return part + " " + " ".join(dict.fromkeys(" ".join(phrases).split())), tuple(
+        dict.fromkeys(cues)
+    )
+
+
+def operation_score(text, cues):
+    """Count distinct matches, with a small preference for the subject of the passage."""
+    title = text[:36].split("。", 1)[0]
+    return sum(1 + 0.4 * bool(re.search(cue, title)) for cue in cues if re.search(cue, text))
+
+
+def detail_score(part, text):
+    """Prefer explicit constraints over generic examples that share only a topic."""
+    bonus = 0
+    for trigger, evidence in (
+        (r"传不上|上传失败", r"上传"),
+        (r"放不了|播不全|播放不完整", r"无法载入|无法播放|不完整|兼容"),
+        (r"(?<![不未])关(?:了|闭)?页面(?!之?前)", r"关闭页面"),
+        (r"解说|旁白|讲解", r"解说|旁白|讲解"),
+        (r"解说", r"解说"),
+        (r"一直|连续|不停", r"连续发送|连续上传|持续发送|持续上传"),
+        (r"哪张|哪一张", r"发送范围|已发送"),
+        (r"只剩|却只有|只留", r"只(?:保留|有|剩)|仅保留"),
+        (r"声音.{0,3}没有|听不到", r"听不到|没有声音"),
+        (r"麦克风.{0,4}坏", r"麦克风.{0,3}(?:失灵|故障|坏)"),
+        (r"缓存", r"浏览器缓存"),
+    ):
+        if re.search(trigger, part) and re.search(evidence, text):
+            bonus += 2.5
+    if (
+        re.search(r"录像|视频", part)
+        and re.search(r"一直|连续|不停", part)
+        and re.search(r"传|发", part)
+        and re.search(r"(?:连续|持续)(?:上传|发送)(?:视频|录像)", text)
+    ):
+        bonus += 2.5
+    return min(5, bonus)

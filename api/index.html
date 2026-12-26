@@ -76,7 +76,8 @@ main>section,main>div{min-width:0}
 <label class="block" id="prompt" for="question">问题</label>
 <textarea id="question" rows="3" placeholder="例如，示例规范对记录留存有何要求？"></textarea>
 <button class="primary" id="ask">查询依据</button>
-<label id="fresh"><input type="checkbox" id="refreshAnswer"> 重新生成，跳过已核验回答缓存</label>
+<div id="fresh"><label><input type="checkbox" id="refreshAnswer"> 重新生成，跳过已核验回答缓存</label>
+<label id="styleChoice" hidden><input type="checkbox" id="summaryOnly"> 生成摘要，跳过原文摘答（耗时较长）</label></div>
 <div id="answer" role="status">回答会显示可核对的来源。</div><div id="evidence"></div>
 </div>
 </section>
@@ -325,6 +326,7 @@ async function refreshStatus(){
   const res=await fetch("/field/qa-status",{cache:"no-store"});
   if(!res.ok)throw Error();
   const s=await res.json();
+  $("styleChoice").hidden=!s.extractive_first;
   const note={installed:"Ollama 已安装所需模型",missing:"缺少模型 "+s.missing?.join("、"),unavailable:"无法读取本机 Ollama 模型列表",unchecked:"未探测外部模型服务"};
   const warm={loading:" · 检索预热中，首次查询可能需等待",unavailable:" · 启动预热失败，请检查索引及模型",ready:" · 启动预热完成"};
   $("availability").textContent=(s.indexed?"已有知识库版本":"尚未入库")+(warm[s.preload]||"")+" · "+note[s.provider];
@@ -374,7 +376,7 @@ $("ask").onclick=async()=>{
    $("answer").textContent=file.name+"\n\n"+(parts.join("\n\n")||"未找到同时包含这些关键词的正文段落。请更换关键词或核对原件。");
    return
   }
-  const r=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,mode:$("mode").value,refresh:$("refreshAnswer").checked})});
+  const r=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,mode:$("mode").value,refresh:$("refreshAnswer").checked,summary_only:$("summaryOnly").checked})});
   if(!r.ok)throw Error((await r.json()).error?.message||"提问失败");
   let answer="",buffer="",finished=false;
   const names={intent:"意图判断",rewrite:"问题改写",retrieve:"检索",generate:"生成候选回答",verify:"引用核验",fallback:"回退",human:"转人工"};

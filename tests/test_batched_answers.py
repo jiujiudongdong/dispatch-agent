@@ -447,3 +447,68 @@ def test_attribution_requires_right_subquestion_and_distinct_sources():
     assert attributed_hits("问题 1 [4]\n时长", groups, refs) == 0
     refs[0]["text"] += " XR00002"
     assert attributed_hits("问题 1 [4]\n设置\n\n问题 2 [4]\n时长", groups, refs) == 1
+
+
+@pytest.mark.parametrize("choice", ["1", "2", [], "4", "2.1", 1, "", None])
+def test_extract_is_local_ordered_and_still_requires_the_judge(choice):
+    from dataclasses import replace
+
+    from app.nodes.verify_node import verify_node
+
+    s = state()
+    for n, doc in enumerate(s["docs"], 1):
+        doc["metadata"]["primary_parts"] = [n]
+    s["docs"][0]["content"] = "未启用时回放无声。需要手动开启。[verify]仅为原文。"
+    s["docs"].append({"content": "无关材料。", "doc_id": "c", "metadata": {"parts": [1]}})
+
+    class Selector(BatchLLM):
+        def select_anchor(self, prompt, choices):
+            assert choices == {"1": ["1", "2", "3"], "2": ["1"]}
+            self.prompt = prompt
+            return json.dumps({"1": choice, "2": "1"})
+
+        def answer_by_span(self, *args):
+            raise AssertionError
+
+    llm = Selector(verify='{"pass":false,"reason":"missing"}')
+    cfg = replace(CONFIG, compact_refs=True, extractive_first=True)
+    generated = generate_node(s, llm=llm, run_config=cfg)
+    if choice not in ("1", "2"):
+        assert generated["route"] == "fallback" and generated["citations"] == []
+        return
+    assert generated["route"] == "verify" and generated["citations"] == ["[1]", "[2]"]
+    assert "「未启用时回放无声。」\n「需要手动开启。」" in generated["answer"]
+    assert "[verify]" not in llm.prompt
+    result = verify_node({**s, **generated}, llm=llm, run_config=cfg)
+    assert result["route"] == "retry"
+    assert len(llm.verifications) == 1
+    judge = llm.verifications[0]
+    assert llm.prompt.split("[answer_batch]")[0] == judge.split("[verify]")[0]
+    assert "无关材料" not in judge and generated["answer"] in judge
+
+
+def test_excerpt_includes_surrounding_conditions_and_never_leaves_its_source():
+    from app.nodes.generate_node import contextual_window
+
+    options = {str(i): f"3.{i}" for i in range(1, 7)}
+    spans = {key: {"text": "普通句。"} for key in options.values()}
+    spans["3.1"] = {"text": "ABC123 问题复盘。"}
+    assert contextual_window(options, "1", spans) == ["3.1", "3.2", "3.3"]
+    assert contextual_window(options, "2", spans) == ["3.2", "3.3", "3.4"]
+    assert contextual_window(options, "6", spans) == ["3.4", "3.5", "3.6"]
+    assert contextual_window({"1": "3.1"}, "1", spans) == ["3.1"]
+
+
+def test_native_selector_has_a_separate_whitelist_per_part(monkeypatch):
+    def post(url, **kwargs):
+        opts = kwargs["json"]["format"]
+        assert opts["properties"]["1"]["enum"] == ["1", "2", ""]
+        assert opts["properties"]["2"]["enum"] == ["1", ""]
+        assert opts["required"] == ["1", "2"] and not opts["additionalProperties"]
+        return httpx.Response(
+            200, json={"response": '{"1":"2","2":"1"}'}, request=httpx.Request("POST", url)
+        )
+
+    monkeypatch.setattr(httpx, "post", post)
+    result = OllamaLLM(CONFIG).select_anchor("[answer_batch]", {"1": ["1", "2"], "2": ["1"]})
+    assert json.loads(result) == {"1": "2", "2": "1"}

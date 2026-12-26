@@ -12,9 +12,11 @@ from app.llm import LLM
 from app.nodes.common import (
     context_from_docs,
     evidence_for,
+    focused_context,
     history_entry,
     node_logger,
     parse_json_object,
+    support_spans,
     token_usage,
 )
 from app.prompts.loader import load_prompt, render
@@ -145,7 +147,7 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
     repair = bool(
         state.get("retry_count")
         and state.get("history")
-        and state["history"][-1].get("issue") == "verification_failed"
+        and state["history"][-1].get("issue") in {"verification_failed", "invalid_citations"}
         and any(h.get("focused") for h in state["history"])
     )
     focused = False
@@ -174,9 +176,11 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
             ]
             for n, task in enumerate(tasks, 1)
         ]
-        if all(len(labels) == 1 for labels in primary) and len(
-            {labels[0] for labels in primary}
-        ) == len(tasks):
+        if (
+            all("".join(support_spans(d["content"])).strip() == d["content"].strip() for d in docs)
+            and all(len(labels) == 1 for labels in primary)
+            and len({labels[0] for labels in primary}) == len(tasks)
+        ):
             focused = True
             for task, labels in zip(tasks, primary, strict=True):
                 task["allowed_citations"] = labels
@@ -184,7 +188,7 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
     spans = {
         f"{n}.{k}": {"citation": f"[{n}]", "text": text}
         for n, doc in enumerate(docs, 1)
-        for k, text in enumerate(_support_spans(doc["content"]), 1)
+        for k, text in enumerate(support_spans(doc["content"]), 1)
     }
     support_choices = {
         ident: [key for key, span in spans.items() if span["citation"] in labels]
@@ -215,13 +219,33 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
         and callable(getattr(llm, "select_quotes", None))
         and any(len(labels) > 1 for labels in allowed.values())
     )
+    extractive = (
+        focused
+        and run_config.extractive_first
+        and not state.get("retry_count")
+        and callable(getattr(llm, "select_anchor", None))
+        and all(
+            len(spans[key]["text"].strip()) <= 95 for ids in support_choices.values() for key in ids
+        )
+    )
     template = "answer_quotes" if quote else "answer_span" if compact else "answer_batch"
     if focused:
-        template = "answer_focused"
+        template = "select_focused" if extractive else "answer_focused"
+        context = focused_context(
+            [
+                {"number": n, "text": doc["content"]}
+                for n, doc in enumerate(docs, 1)
+                if any(f"[{n}]" in labels for labels in allowed.values())
+            ]
+        )
     prompt = render(
         load_prompt(template, run_config.prompt_version),
         context=context,
-        tasks=json.dumps(tasks, ensure_ascii=False),
+        tasks=(
+            "\n".join(f"{t['id']} 用{t['allowed_citations'][0]}回答 {t['question']}" for t in tasks)
+            if focused
+            else json.dumps(tasks, ensure_ascii=False)
+        ),
     )
     if focused and repair:
         # Never inject a free-text judge explanation back as possible evidence.
@@ -236,7 +260,15 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
         if not 2 <= len(parts) <= 5 or any(not labels for labels in allowed.values()):
             raise ValueError("Missing per-question evidence")
         issue = "model_error"
-        if quote:
+        if extractive:
+            # The model must explicitly select from this subquestion's allowed
+            # sentences. A local ordinal is never a document number.
+            ordinals = {
+                ident: {key.split(".")[1]: key for key in ids}
+                for ident, ids in support_choices.items()
+            }
+            raw = llm.select_anchor(prompt, {ident: list(opts) for ident, opts in ordinals.items()})
+        elif quote:
             raw = llm.select_quotes(prompt, support_choices)
         elif compact:
             raw = llm.answer_by_span(prompt, support_choices)
@@ -249,6 +281,17 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
         for ident, labels in allowed.items():
             issue = "invalid_response"
             item = payload[ident]
+            if extractive:
+                issue = "invalid_citations"
+                options = ordinals[ident]
+                if not isinstance(item, str) or item not in options:
+                    raise ValueError("Missing or unsupported selection")
+                selected = contextual_window(options, item, spans)
+                item = {
+                    "ref": options[item],
+                    "answer": "案例原文摘答\n"
+                    + "\n".join("「" + spans[key]["text"].strip() + "」" for key in selected),
+                }
             if quote:
                 issue = "invalid_citations"
                 if (
@@ -329,6 +372,7 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
                 token_usage(prompt, raw),
                 batched=True,
                 focused=focused,
+                extractive=extractive,
                 parts=len(parts),
                 failed=failed,
                 issue=issue if failed else "",
@@ -337,12 +381,17 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
     }
 
 
-def _support_spans(text):
-    """Source-only choices keep quotation spelling out of the generative task."""
-    sentences = re.split(r"(?<=[。！？；])", text)
-    return [
-        sentence[start : start + 160]
-        for sentence in sentences
-        for start in range(0, len(sentence), 160)
-        if sentence[start : start + 160].strip()
-    ][:48]
+def contextual_window(options, anchor, spans):
+    """Expand a selected sentence within its authorized source, preserving order."""
+    keys = list(options.values())
+    center = keys.index(options[anchor])
+    # Heading-like fragments need the following explanation. Prefer the surrounding
+    # condition and remedy over repeating an identifier when the anchor is in the body.
+    start = max(0, center - 1)
+    first = spans[keys[0]]["text"].strip()
+    if len(keys) > 3 and len(first) < 32 and re.match(r"^[A-Za-z]+\d+\s", first):
+        if center == 0:
+            return keys[:3]
+        start = max(1, start)
+    start = min(start, max(0, len(keys) - 3))
+    return keys[start : start + 3]

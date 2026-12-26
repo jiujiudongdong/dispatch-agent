@@ -32,15 +32,21 @@ def attributed_hits(answer, groups, refs):
 
 def evaluate(client, case):
     started = time.perf_counter()
-    response = client.post(
-        "/chat", json={"mode": "chat", "question": case["question"], "refresh": True}
-    )
-    response.raise_for_status()
-    events = [
-        (name[7:], json.loads(data[6:]))
-        for block in response.text.strip().split("\n\n")
-        for name, data in [block.split("\n", 1)]
-    ]
+    events = []
+    preview_ms = None
+    with client.stream(
+        "POST", "/chat", json={"mode": "chat", "question": case["question"], "refresh": True}
+    ) as response:
+        response.raise_for_status()
+        name = ""
+        for line in response.iter_lines():
+            if line.startswith("event: "):
+                name = line[7:]
+            elif name and line.startswith("data: "):
+                events.append((name, json.loads(line[6:])))
+                if name == "evidence" and preview_ms is None:
+                    preview_ms = round(1000 * (time.perf_counter() - started))
+                name = ""
     done = next(data for event, data in events if event == "done")
     if done.get("cached") or done["route"] not in {"done", "evidence_only", "no_match"}:
         raise RuntimeError(f"Unexpected QA outcome for {case['case_id']}: {done['route']}")
@@ -54,11 +60,18 @@ def evaluate(client, case):
     return {
         "case": case["case_id"],
         "elapsed_ms": round((time.perf_counter() - started) * 1000),
+        "preview_ms": preview_ms,
         "route": done["route"],
         "issue": done.get("issue"),
         "cached": done.get("cached", False),
         "nodes": [data for event, data in events if event == "node"],
         "retrieval_steps": done.get("retrieval_steps", []),
+        "input_tokens": done["generation"].get("prompt_tokens"),
+        "mode": "extractive"
+        if "案例原文摘答" in answer and refs
+        else "summary"
+        if refs
+        else "unverified",
         "output_tokens": done["generation"].get("completion_tokens"),
         "expected": len(case["source_groups"]),
         "candidate_hits": coverage(case["source_groups"], codes(preview)),
@@ -67,6 +80,7 @@ def evaluate(client, case):
         "answer": answer,
         "attributed_hits": attributed_hits(answer, case["source_groups"], refs),
         "models": [call["stage"] for call in done["generation"]["calls"]],
+        "model_ids": sorted({call["model"] for call in done["generation"]["calls"]}),
         "versions": sorted({item["version"] for item in preview}),
     }
 

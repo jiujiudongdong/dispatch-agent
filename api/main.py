@@ -131,6 +131,14 @@ def qa_status():
         if cfg.structured_output and cfg.verification_model
         else cfg.model_name,
         "structured": cfg.structured_output,
+        "extractive_first": bool(
+            cfg.local_retrieval
+            and cfg.structured_output
+            and cfg.batch_generation
+            and cfg.compact_refs
+            and cfg.extractive_first
+            and not cfg.quote_selection
+        ),
         "provider": "unchecked",
     }
     try:
@@ -324,6 +332,7 @@ class ChatRequest(BaseModel):
     question: str
     mode: Literal["chat", "search"] = "chat"
     refresh: bool = False
+    summary_only: bool = False
     session_id: str = "default"
     trace_id: str | None = None
 
@@ -345,6 +354,9 @@ def _steps(retriever):
 @app.post("/chat")
 def chat(request: Request, req: ChatRequest):
     config = make_config()
+    if req.summary_only:
+        config.extractive_first = False
+        config.quote_selection = False
     ledger = Ledger(config.sqlite_path)
     trace_id = generate_trace_id()
     try:

@@ -14,11 +14,13 @@ TEMPLATE_NAMES = (
     "answer_batch",
     "answer_span",
     "answer_focused",
+    "select_focused",
     "repair_focused",
     "answer_quotes",
     "answer_retry",
     "verify",
     "verify_brief",
+    "verify_focused",
     "fallback",
     "compress",
 )

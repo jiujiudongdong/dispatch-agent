@@ -9,6 +9,7 @@ from app.llm import LLM
 from app.nodes.common import (
     citations_text,
     evidence_for,
+    focused_context,
     history_entry,
     node_logger,
     parse_json_object,
@@ -38,9 +39,19 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     checked = 0
     if passed:
         context = "\n\n".join(f"[{e['number']}] 来源：{e['file']}\n{e['text']}" for e in evidence)
+        last = (state.get("history") or [{}])[-1]
+        focused = (
+            run_config.brief_verification and last.get("node") == "generate" and last.get("focused")
+        )
+        if focused:
+            context = focused_context(evidence)
         prompt = render(
             load_prompt(
-                "verify_brief" if run_config.brief_verification else "verify",
+                "verify_focused"
+                if focused
+                else "verify_brief"
+                if run_config.brief_verification
+                else "verify",
                 run_config.prompt_version,
             ),
             question=question,

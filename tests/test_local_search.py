@@ -502,3 +502,76 @@ def test_primary_mapping_survives_shared_secondary_matches(client, monkeypatch):
     for n, d in enumerate(hit, 1):
         assert d.metadata["primary_parts"] == [n]
         assert d.metadata["parts"] == [1, 2]
+
+
+def test_operation_recall_never_weakens_source_or_relevance_gates(client, monkeypatch):
+    client.post("/ingest/batch", files=batch())
+
+    def rank(q, texts):
+        return [2 if "历史版" in q and "录像" in t else -9 for t in texts]
+
+    monkeypatch.setattr(local_search, "rerank", rank)
+    question = "老版支持录两段一分钟的视频吗？相机 XR20002 如何开启？"
+    done = query(client, question)
+    assert done["route"] == "search"
+    assert done["parts"][0] == "老版支持录两段一分钟的视频吗"
+    assert any(x["node"] == "operation" and x["part"] == 1 for x in done["retrieval_steps"])
+    assert query(client, question.replace("老版", "老版授权费"))["route"] == "no_match"
+    assert query(client, question.replace("XR20002", "XR99999"))["route"] == "no_match"
+    monkeypatch.setattr(local_search, "rerank", lambda q, ts: [-9] * len(ts))
+    assert query(client, question)["route"] == "no_match"
+
+
+def test_operation_expansion_keeps_duration_and_separates_transfer_type():
+    from agentkit.data_platform.query_plan import detail_score, operation_query
+
+    rewritten, cues = operation_query("老版放不了两段一分钟的录像")
+    assert "60秒" in rewritten and "兼容" in rewritten and cues
+    assert operation_query("一" * 65) == ("", ())
+    q = "会不停把视频发出去吗"
+    assert detail_score(q, "连续上传录像") > detail_score(q, "发送单张静帧")
+
+
+def test_request_can_choose_summary_without_reusing_extractive_cache(client, monkeypatch):
+    for key in (
+        "RETRIEVAL_FIRST",
+        "STRUCTURED_OUTPUT",
+        "BATCH_GENERATION",
+        "COMPACT_REFS",
+        "VERIFIED_CACHE",
+        "EXTRACTIVE_FIRST",
+    ):
+        monkeypatch.setenv(key, "true")
+    monkeypatch.setenv("TEMPERATURE", "0")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "https://example.org/v1")
+    assert client.get("/field/qa-status").json()["extractive_first"]
+    client.post("/ingest/batch", files=batch())
+    modes = []
+
+    def model(config):
+        modes.append(config.extractive_first)
+        return FakeLLM(answer='{"answer":"需要授权","citations":["[1]"]}')
+
+    monkeypatch.setattr(main, "make_llm", model)
+
+    def send(summary):
+        text = client.post(
+            "/chat", json={"question": "XR20002 操作要求是什么？", "summary_only": summary}
+        ).text
+        return json.loads(text.strip().split("data: ")[-1])["cached"]
+
+    assert not send(False)
+    assert not send(True)
+    assert send(False)
+    assert send(True)
+    assert modes == [True, False, True, False]
+
+
+def test_skip_rejected_pairs_before_cpu_reranking(client, monkeypatch):
+    client.post("/ingest/batch", files=batch())
+    monkeypatch.setattr(local_search, "embed", lambda texts: [[0.0, 1.0] for t in texts])
+    monkeypatch.setattr(local_search, "rerank", lambda *_: pytest.fail("below-threshold rerank"))
+    done = query(client, "设备如何操作")
+    assert done["route"] == "no_match"
+    assert any(n.get("skipped") == 2 and n["pairs"] == 0 for n in done["retrieval_steps"])
+    assert query(client, "XR10001")["route"] == "search"

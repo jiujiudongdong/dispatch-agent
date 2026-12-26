@@ -1,0 +1,349 @@
+[
+  {
+    "case": "lab-01-09",
+    "elapsed_ms": 38812,
+    "preview_ms": 16643,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 2478
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 14130
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 11570
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 10562
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 1.9,
+        "chunks": 997
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 54.93,
+        "part": 1,
+        "expansion_terms": 2,
+        "candidates": 44,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 610.37,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 9
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 681.56,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 18
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 27.53,
+        "part": 2,
+        "expansion_terms": 2,
+        "candidates": 50,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 488.36,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 12
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 602.35,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 24
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.17,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 1540,
+    "mode": "extractive",
+    "output_tokens": 53,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR17504"
+      ],
+      [
+        "XR02504"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「XR17504 默认无声被当成麦克风故障。」\n「现场演练录像回放没有声音，测试员先检查音量并重启原型，仍无音频波形，一度判定拾音异常。」\n「实际触发条件是现行演示版默认无声，录像文件本就不含音轨。」\n\n问题 2 [2]\n案例原文摘答\n「反例发生在“主动启用”被误解为授权连续发送。」\n「操作顺序：打开云视觉面板、只勾选当前一张、确认缩略图后发送；」\n「若队列出现多张，先清空再重试。」",
+    "attributed_hits": 1,
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-02-09",
+    "elapsed_ms": 27384,
+    "preview_ms": 8189,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 2555
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 5606
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 7549
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 11619
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 2.39,
+        "chunks": 997
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 42.91,
+        "part": 1,
+        "expansion_terms": 3,
+        "candidates": 46,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 617.16,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 11
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 713.61,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 19
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 50.1,
+        "part": 2,
+        "expansion_terms": 4,
+        "candidates": 54,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 593.04,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 3
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 532.78,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 15
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.14,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 1525,
+    "mode": "extractive",
+    "output_tokens": 51,
+    "expected": 2,
+    "candidate_hits": 1,
+    "citation_hits": 1,
+    "cited": [
+      [
+        "XR17504"
+      ],
+      [
+        "XR03505"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「现场演练录像回放没有声音，测试员先检查音量并重启原型，仍无音频波形，一度判定拾音异常。」\n「实际触发条件是现行演示版默认无声，录像文件本就不含音轨。」\n「操作顺序是打开播放器音轨信息，查看“默认无声”标记，再检查录制设置。」\n\n问题 2 [2]\n案例原文摘答\n「触发条件是演示版不会自动下载为本地文件。」\n「操作顺序为回到录像片段管理，选中该60秒段，点“手动下载”，选择虚构演示目录，再校验文件可离线播放。」\n「下载列表出现对应文件，大小与720p时长估算相符；」",
+    "attributed_hits": 1,
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  },
+  {
+    "case": "lab-03-09",
+    "elapsed_ms": 29895,
+    "preview_ms": 9770,
+    "route": "done",
+    "issue": null,
+    "cached": false,
+    "nodes": [
+      {
+        "node": "retrieve",
+        "elapsed_ms": 3339
+      },
+      {
+        "node": "intent",
+        "elapsed_ms": 6406
+      },
+      {
+        "node": "generate",
+        "elapsed_ms": 9701
+      },
+      {
+        "node": "verify",
+        "elapsed_ms": 10396
+      }
+    ],
+    "retrieval_steps": [
+      {
+        "node": "snapshot",
+        "elapsed_ms": 3.25,
+        "chunks": 997
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 37.55,
+        "part": 1,
+        "expansion_terms": 0,
+        "candidates": 58,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 528.46,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 2
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 533.92,
+        "part": 1,
+        "pairs": 12,
+        "accepted": 4
+      },
+      {
+        "node": "hybrid",
+        "elapsed_ms": 42.83,
+        "part": 2,
+        "expansion_terms": 6,
+        "candidates": 52,
+        "exact": 0
+      },
+      {
+        "node": "rerank",
+        "elapsed_ms": 496.85,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 11
+      },
+      {
+        "node": "supplement",
+        "elapsed_ms": 458.79,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 19
+      },
+      {
+        "node": "rephrase",
+        "elapsed_ms": 552.25,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 20
+      },
+      {
+        "node": "operation",
+        "elapsed_ms": 680.74,
+        "part": 2,
+        "pairs": 12,
+        "accepted": 23
+      },
+      {
+        "node": "coverage",
+        "elapsed_ms": 0.13,
+        "parts": 2,
+        "missing": 0,
+        "selected": 5
+      }
+    ],
+    "input_tokens": 1427,
+    "mode": "extractive",
+    "output_tokens": 54,
+    "expected": 2,
+    "candidate_hits": 2,
+    "citation_hits": 2,
+    "cited": [
+      [
+        "XR03501"
+      ],
+      [
+        "XR05504"
+      ]
+    ],
+    "answer": "问题 1 [1]\n案例原文摘答\n「操作顺序为先按录像时长筛出60秒段，再播放第12秒，核对旁白标记后改回海岸卷。」\n「列表立即显示所属卷与来源标签；」\n「若仍混淆，用“仅显示本卷片段”过滤，不删除原文件。」\n\n问题 2 [2]\n案例原文摘答\n「同一脚本在现行演示版可录到60秒。」\n「切换到现行演示版，重新录制31秒并手动下载保存，再拖入浏览器工作台；」\n「若只有旧录像，截取前30秒并注明缺尾段。」",
+    "attributed_hits": 2,
+    "models": [
+      "intent",
+      "answer_batch",
+      "verify"
+    ],
+    "model_ids": [
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "versions": [
+      "v20261226_0912"
+    ]
+  }
+]

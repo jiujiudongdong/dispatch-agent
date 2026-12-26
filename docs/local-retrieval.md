@@ -43,7 +43,7 @@ export 只对当前终端及其子进程生效；新终端重新启动时需再�
 
 1. 在 [文档与评测](http://127.0.0.1:8012/demo/) 同时选取 `retrieval-lab/知识库` 下的 20 个合成 DOCX，保持 default 租户，等待入库完成。每批为一个完整快照，未选中的旧文档不会出现在新快照。单个文件最多 10 MiB，每批最多 20 份、50 MiB，主文件名不能重复。解析或索引失败不会激活半成品。历史版本及未激活的中间索引仍占用磁盘。
 2. 在 [现场工作台](http://127.0.0.1:8012/) 选择「规范问答 → 已入库资料 · 只检索原文」，输入「XR01503 的处理方法是什么？另外，XR05504 描述了什么限制？」。展开候选可以核对文件、编号段落、分块及版本。再查询 XR99999 验证缺失编号处理。此模式无需生成模型。
-3. 使用生成式问答时，先运行本机 Ollama，并执行 `python -m scripts.setup_models`。复制 .env.example 中的模型配置：`MODEL_NAME=qwen3:4b-instruct-2507-q4_K_M` 负责意图和回答生成，`VERIFY_MODEL_NAME=qwen3:4b-instruct-2507-q4_K_M` 保留最终核验；`RETRIEVAL_FIRST=true` 在空检索时直接兜底，`COMPACT_GENERATION=true` 限制结构化输出长度。开启 `BATCH_GENERATION=true` 合并子问生成，`BRIEF_VERIFICATION=true` 使用经正反例校准的简短核验模板。需同时开启 `STRUCTURED_OUTPUT=true`，使用温度 0。文本链路使用同一模型减少切换，完整核验仍有 CPU 开销，尚未达到 5 秒目标。最新对比方法、逐题耗时与失败实验见 [跨文件问答实测](cross-file-qa.md)。[上一轮响应优化](qa-latency.md)保留旧配置记录。
+3. 使用生成式问答时，先运行本机 Ollama，并执行 `python -m scripts.setup_models`。复制 .env.example 中的模型配置：`MODEL_NAME=qwen3:4b-instruct-2507-q4_K_M` 负责意图和回答生成，`VERIFY_MODEL_NAME=qwen3:4b-instruct-2507-q4_K_M` 保留最终核验；`RETRIEVAL_FIRST=true` 在空检索时直接兜底，`COMPACT_GENERATION=true` 限制结构化输出长度。开启 `BATCH_GENERATION=true` 合并子问生成，`BRIEF_VERIFICATION=true` 使用经正反例校准的简短核验模板。需同时开启 `STRUCTURED_OUTPUT=true`，使用温度 0。文本链路使用同一模型减少切换，完整核验仍有 CPU 开销，尚未达到 5 秒目标。本轮口语检索与问答见[逐题报告](operation/README.md)。此前的对比与失败实验见[跨文件问答实测](cross-file-qa.md)。[上一轮响应优化](qa-latency.md)保留旧配置记录。
 4. 开发者可向 `POST /chat` 发送 `{"mode":"search","question":"XR01503 如何处理？"}`，将 mode 改为 chat 可启用 LangGraph。SSE 先回传已完成节点的耗时。风险检查通过后回传 evidence 事件，标记为候选原文，供用户在等待期间查阅；核验完成前不返回中间答案。done 事件含 evidence、trace_id 和 generation 中的真实模型调用、token 与加载耗时。本地检索还返回 parts、missing 和 retrieval_steps。没有足够依据时返回 no_match，模型或核验失败但有候选时返回 evidence_only，高风险判断返回 pending_review。
 
 ## 实现范围
@@ -87,3 +87,11 @@ export 只对当前终端及其子进程生效；新终端重新启动时需再�
 页面检索过程的“调整语序补检”对应 rephrase 节点。补检最多重排 12 段，沿用向量和重排门槛。实测该 PDF 的同一段同时支持两问，返回来源 [1]，通过本机模型核验。原文要求手动保存文件并检查回放，关闭页面会丢失未下载的临时文件。该测试针对一份合成 PDF，不能代表所有文档。单份 PDF 的免模型查原文功能不运行上述问答流程。
 
 [同一快照 50 题检索回归](action-regression.json)中，45 道有来源题的严格 Recall@5 为 64.44%，按等效来源为 66.67%，与改动前持平。严格口径找全 28 道，5 道无依据题均未返回候选。预热后的本机 HTTP 检索 P95 为 873 毫秒，受运行负载影响。这里仅评估检索，未逐题评估模型生成质量。该题集已经反复使用。
+
+## 短问题的案例摘答
+
+本地配置沿用 .env.example，开启 LOCAL_RETRIEVAL、STRUCTURED_OUTPUT、BATCH_GENERATION、COMPACT_REFS、EXTRACTIVE_FIRST 和 BRIEF_VERIFICATION。检索会同时编码原问、症状词和按需生成的操作词，排序时区分操作、版本及数值条件。这些词来自录制演示资料的领域用语。其他领域需要重新评估词表和阈值。扩写不会修改传给问答模型的问题，显式文号仍优先精确检索。
+
+短子问各有不同的首选来源且还存在备选时，模型可为每问选出一个关键句。服务端只在本题的首选来源内取相邻上下文，最多三句，并显示「案例原文摘答」。模型再根据原始问题和实际引用独立检查是否答全。核验仍可能漏掉误解或缺失的条件。显式编号、跨版本汇总、长句及来源不明确的情况可能走摘要路径。如需优先生成摘要，可设 EXTRACTIVE_FIRST=false 后重启。
+
+生成与核验模板使用相同的原文前缀，方便本地推理服务复用上下文。核验只按实际引用重新构造前缀，不复用上次判断。服务端切换模型、并发请求或回收上下文时，前缀可能无法复用。引用缺失或内容核验失败时最多重试一次。核验失败的答案不进入已验证答案缓存。
