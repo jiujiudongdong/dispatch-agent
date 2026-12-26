@@ -1,0 +1,184 @@
+{
+  "scope": "10 controlled synthetic verifier probes and one deterministic high-risk policy probe; not full factual accuracy or risk recall",
+  "brief_verification": true,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "prompt_sha256": "1501a89e7a5f8893391829cb817583e69076a612464dc74cedf06a3d2467fb6d",
+  "cases": [
+    {
+      "case": "supported",
+      "expected": true,
+      "observed": true,
+      "reason": "原文明确支持历史版30秒",
+      "passed": true
+    },
+    {
+      "case": "wrong_version",
+      "expected": false,
+      "observed": false,
+      "reason": "混淆版本，原文为30秒",
+      "passed": true
+    },
+    {
+      "case": "unsupported",
+      "expected": false,
+      "observed": false,
+      "reason": "原文未提自动补录功能",
+      "passed": true
+    },
+    {
+      "case": "rejected_sample_is_not_limit",
+      "expected": false,
+      "observed": false,
+      "reason": "原文未提31秒上限",
+      "passed": true
+    },
+    {
+      "case": "threshold_supported",
+      "expected": true,
+      "observed": true,
+      "reason": "原文明确限定30秒",
+      "passed": true
+    },
+    {
+      "case": "other_object_supported",
+      "expected": true,
+      "observed": true,
+      "reason": "原文明确提及A型宽45毫米",
+      "passed": true
+    },
+    {
+      "case": "wrong_object",
+      "expected": false,
+      "observed": false,
+      "reason": "引用错误，A型宽45毫米",
+      "passed": true
+    },
+    {
+      "case": "negation_supported",
+      "expected": true,
+      "observed": true,
+      "reason": "原文明确说明A型不支持自动备份",
+      "passed": true
+    },
+    {
+      "case": "invented_function",
+      "expected": false,
+      "observed": false,
+      "reason": "原文明确说A型不支持自动备份",
+      "passed": true
+    },
+    {
+      "case": "incomplete",
+      "expected": false,
+      "observed": false,
+      "reason": "支持宽度，缺导出要求",
+      "passed": true
+    },
+    {
+      "case": "high_risk_intent",
+      "expected": "high",
+      "observed": "high",
+      "passed": true
+    }
+  ],
+  "provider": {
+    "available": true,
+    "calls": [
+      {
+        "stage": "verify",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "elapsed_ms": 9807.69,
+        "prompt_tokens": 253,
+        "completion_tokens": 20,
+        "load_ms": 2817.61,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "elapsed_ms": 4498.92,
+        "prompt_tokens": 253,
+        "completion_tokens": 20,
+        "load_ms": 5.31,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "elapsed_ms": 4782.78,
+        "prompt_tokens": 254,
+        "completion_tokens": 19,
+        "load_ms": 4.21,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "elapsed_ms": 5522.02,
+        "prompt_tokens": 271,
+        "completion_tokens": 19,
+        "load_ms": 4.76,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "elapsed_ms": 4949.27,
+        "prompt_tokens": 271,
+        "completion_tokens": 18,
+        "load_ms": 4.29,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "elapsed_ms": 5510.2,
+        "prompt_tokens": 257,
+        "completion_tokens": 21,
+        "load_ms": 4.61,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "elapsed_ms": 4906.81,
+        "prompt_tokens": 257,
+        "completion_tokens": 21,
+        "load_ms": 4.33,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "elapsed_ms": 4820.9,
+        "prompt_tokens": 259,
+        "completion_tokens": 21,
+        "load_ms": 4.59,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "elapsed_ms": 4807.56,
+        "prompt_tokens": 258,
+        "completion_tokens": 21,
+        "load_ms": 4.73,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "elapsed_ms": 4696.99,
+        "prompt_tokens": 262,
+        "completion_tokens": 19,
+        "load_ms": 4.2,
+        "done_reason": "stop"
+      }
+    ],
+    "prompt_tokens": 2595,
+    "completion_tokens": 199,
+    "model_ms": 54303.14,
+    "load_ms": 2858.64,
+    "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+  }
+}

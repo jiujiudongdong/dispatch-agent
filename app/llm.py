@@ -19,7 +19,7 @@ from agentkit.common.config import RunConfig
 LLM = Callable[[str], str]
 
 
-def _output_options(prompt, compact=False):
+def _output_options(prompt, compact=False, brief=False):
     """Constrain the three structured tasks, leaving plain query rewriting alone."""
     schemas = {
         "intent": {
@@ -36,13 +36,13 @@ def _output_options(prompt, compact=False):
         },
         "verify": {"reason": {"type": "string"}, "pass": {"type": "boolean"}},
     }
-    stage = re.search(r"\[(intent|answer|verify|rewrite)\]", prompt)
+    stage = re.search(r"\[(intent|answer_batch|answer|verify|rewrite)\]", prompt)
     if not stage or stage[1] not in schemas:
         return {}
     properties = schemas[stage[1]]
     if compact:
         if stage[1] == "verify":
-            properties["reason"]["maxLength"] = 96
+            properties["reason"]["maxLength"] = 40 if brief else 96
         elif stage[1] == "answer":
             properties["answer"]["maxLength"] = 320
             properties["citations"]["maxItems"] = 5
@@ -56,7 +56,9 @@ def _output_options(prompt, compact=False):
     }
     return {
         "format": schema,
-        "num_predict": (192 if stage[1] == "answer" else 96)
+        "num_predict": (
+            192 if stage[1] == "answer" else 72 if brief and stage[1] == "verify" else 96
+        )
         if compact
         else (384 if stage[1] == "answer" else 160),
     }
@@ -79,6 +81,9 @@ def _local_json(config, prompt, options, metrics=None):
         prompt = (
             "<|im_start|>user\n" + safe + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n"
         )
+    elif config.model_name.lower().startswith("qwen3:4b-instruct"):
+        safe = prompt.replace("<|", "＜｜").replace("|>", "｜＞")
+        prompt = "<|im_start|>user\n" + safe + "<|im_end|>\n<|im_start|>assistant\n"
     started = time.perf_counter()
     response = httpx.post(
         f"http://{base.netloc}/api/generate",
@@ -104,7 +109,7 @@ def _local_json(config, prompt, options, metrics=None):
     if metrics is not None:
         metrics.append(
             {
-                "stage": re.search(r"\[(intent|answer|verify|rewrite)\]", prompt)[1],
+                "stage": re.search(r"\[(intent|answer_batch|answer|verify|rewrite)\]", prompt)[1],
                 "model": config.model_name,
                 "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
                 "prompt_tokens": payload.get("prompt_eval_count", 0),
@@ -127,11 +132,57 @@ class OllamaLLM:
         self.calls = []
         self.telemetry_available = True
 
+    def answer_many(
+        self, prompt: str, allowed: dict[str, list[str]], *, support_choices=None
+    ) -> str:
+        """One native request, with a separate reference enum for every subquestion."""
+        if not self._config.structured_output:
+            raise ValueError("Batched generation requires structured local output")
+        if not 2 <= len(allowed) <= 5 or any(not labels for labels in allowed.values()):
+            raise ValueError("Expected two to five supported subquestions")
+        properties = {
+            ident: {
+                "type": "object",
+                "properties": {
+                    "support": {"type": "string", "maxLength": 16},
+                    "answer": {"type": "string", "maxLength": 320},
+                    "citations": {
+                        "type": "array",
+                        "items": {"type": "string", "enum": labels},
+                        "maxItems": len(labels),
+                    },
+                },
+                "required": ["support", "answer", "citations"],
+                "additionalProperties": False,
+            }
+            for ident, labels in allowed.items()
+        }
+        if (
+            support_choices is None
+            or set(support_choices) != set(allowed)
+            or any(not choices for choices in support_choices.values())
+        ):
+            raise ValueError("Missing original support spans")
+        for ident, choices in support_choices.items():
+            properties[ident]["properties"]["support"]["enum"] = choices
+        options = {
+            "format": {
+                "type": "object",
+                "properties": properties,
+                "required": list(properties),
+                "additionalProperties": False,
+            },
+            "num_predict": min(512, 192 * len(allowed)),
+        }
+        return _local_json(self._config, prompt, options, self.calls)
+
     def __call__(self, prompt: str) -> str:
         if self._config.structured_output and (
-            options := _output_options(prompt, self._config.compact_generation)
+            options := _output_options(
+                prompt, self._config.compact_generation, self._config.brief_verification
+            )
         ):
-            stage = re.search(r"\[(intent|answer|verify|rewrite)\]", prompt)[1]
+            stage = re.search(r"\[(intent|answer_batch|answer|verify|rewrite)\]", prompt)[1]
             config = (
                 replace(self._config, model_name=self._config.verification_model)
                 if stage == "verify" and self._config.verification_model

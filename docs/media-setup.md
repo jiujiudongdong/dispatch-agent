@@ -4,7 +4,7 @@
 
 OCR_ENGINE=auto 在 Windows 上优先尝试系统 OCR，系统 SDK 或语言包不可用时回退到 RapidOCR。明确指定 windows 则保留语言包错误信息。检测框、文字和置信度来自 OCR，视觉模型只判断版面类型、清晰度和区域，不能改写编号与尺寸。
 
-本机需先安装并运行 Ollama，再执行 python -m scripts.setup_models。审图项目会准备 qwen3-vl:2b；规范问答还会准备 DeepSeek-R1 8B 和 nomic-embed-text。已有模型会复用缓存。设置 VISION_MODEL、MODEL_NAME、VERIFY_MODEL_NAME、EMBEDDING_MODEL 可覆盖这些选择。问答模板使用 Qwen3-VL 2B 生成、DeepSeek-R1 8B 核验，详见 [响应优化实测](qa-latency.md)。VISION_TIMEOUT_S 默认 180 秒，首次 CPU 加载可能较慢。工作台只有勾选「本机视觉增强」才会发送当前图片给本机 Ollama。
+本机需先安装并运行 Ollama，再执行 python -m scripts.setup_models。审图项目会准备 qwen3-vl:2b；规范问答还会准备 Qwen3 4B Instruct 2507 Q4_K_M 和 nomic-embed-text。已有模型会复用缓存。设置 VISION_MODEL、MODEL_NAME、VERIFY_MODEL_NAME、EMBEDDING_MODEL 可覆盖这些选择。问答模板用同一个 4B 文本模型执行意图、批量生成和最终核验，详见 [跨文件响应实测](cross-file-qa.md)。此前的 8B 模型不要求删除，可通过配置切回。VISION_TIMEOUT_S 默认 180 秒，首次 CPU 加载可能较慢。工作台只有勾选「本机视觉增强」才会发送当前图片给本机 Ollama。
 
 运行 python -m scripts.check_media_runtime 会通过真实 API 与隔离数据库检查仓库中的固定合成样例，不调用生成模型。加 --vision 会额外请求已准备好的本地视觉模型。--output data/reports/media-runtime.json 可以保存结果。两种运行都没有替换 OCR 或模型。固定样例通过不能说明真实业务图像的平均准确率。
 

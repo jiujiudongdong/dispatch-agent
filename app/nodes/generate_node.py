@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import time
 
@@ -23,6 +24,12 @@ def generate_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     parts = state.get("query_parts") or []
     if len(parts) <= 1:
         return _single(state, llm=llm, run_config=run_config)
+    if (
+        run_config.batch_generation
+        and run_config.structured_output
+        and callable(getattr(llm, "answer_many", None))
+    ):
+        return _batch(state, llm=llm, run_config=run_config)
     docs = state.get("docs", [])[:5]
     history = []
     answers = []
@@ -104,3 +111,116 @@ def _single(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
         "route": route,
         "history": [history_entry("generate", elapsed, usage)],
     }
+
+
+def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
+    logger = node_logger(state, "generate", run_config)
+    logger.info("node start", batched=True)
+    started = time.perf_counter()
+    parts = state["query_parts"]
+    docs = state.get("docs", [])[:5]
+    tasks = [
+        {
+            "id": str(n),
+            "question": part,
+            "allowed_citations": [
+                f"[{i}]"
+                for i, doc in enumerate(docs, 1)
+                if n in doc.get("metadata", {}).get("parts", [])
+            ],
+        }
+        for n, part in enumerate(parts, 1)
+    ]
+    allowed = {task["id"]: task["allowed_citations"] for task in tasks}
+    spans = {
+        f"{n}.{k}": {"citation": f"[{n}]", "text": text}
+        for n, doc in enumerate(docs, 1)
+        for k, text in enumerate(_support_spans(doc["content"]), 1)
+    }
+    support_choices = {
+        ident: [key for key, span in spans.items() if span["citation"] in labels]
+        for ident, labels in allowed.items()
+    }
+    context = "\n\n".join(
+        f"[{n}] 来源：{doc.get('metadata', {}).get('file') or doc.get('doc_id')}\n"
+        + "\n".join(
+            f"片段 {key}: {span['text']}"
+            for key, span in spans.items()
+            if span["citation"] == f"[{n}]"
+        )
+        for n, doc in enumerate(docs, 1)
+    )
+    prompt = render(
+        load_prompt("answer_batch", run_config.prompt_version),
+        context=context,
+        tasks=json.dumps(tasks, ensure_ascii=False),
+    )
+    raw = ""
+    answers, refs = [], []
+    failed = False
+    try:
+        if not 2 <= len(parts) <= 5 or any(not labels for labels in allowed.values()):
+            raise ValueError("Missing per-question evidence")
+        raw = llm.answer_many(prompt, allowed, support_choices=support_choices)
+        payload = parse_json_object(raw)
+        if not isinstance(payload, dict) or set(payload) != set(allowed):
+            raise ValueError("Incomplete or unexpected tasks")
+        for ident, labels in allowed.items():
+            item = payload[ident]
+            if not isinstance(item, dict) or set(item) != {"support", "answer", "citations"}:
+                raise ValueError("Malformed task answer")
+            answer, citations = item["answer"], item["citations"]
+            support = item["support"]
+            if (
+                not isinstance(answer, str)
+                or not answer.strip()
+                or len(answer) > 320
+                or not isinstance(citations, list)
+                or not citations
+                or any(not isinstance(label, str) or label not in labels for label in citations)
+                or any(label not in citations for label in re.findall(r"\[\d+\]", answer))
+            ):
+                raise ValueError("Unsupported answer or reference")
+            if (
+                not isinstance(support, str)
+                or support not in support_choices[ident]
+                or spans[support]["citation"] not in citations
+            ):
+                raise ValueError("Supporting span is not in this task's cited original")
+            citations = list(dict.fromkeys(citations))
+            refs.extend(citations)
+            answers.append(f"问题 {ident} {' '.join(citations)}\n{answer.strip()}")
+    except Exception as exc:
+        failed = True
+        logger.warning(
+            "batch generation rejected",
+            error=str(exc) if isinstance(exc, ValueError) else type(exc).__name__,
+        )
+    elapsed = int((time.perf_counter() - started) * 1000)
+    logger.info("node done", elapsed_ms=elapsed, batched=True, parts=len(parts), failed=failed)
+    return {
+        "answer": None if failed else "\n\n".join(answers),
+        "citations": [] if failed else list(dict.fromkeys(refs)),
+        "route": "fallback" if failed else "verify",
+        "history": [
+            history_entry(
+                "generate",
+                elapsed,
+                token_usage(prompt, raw),
+                batched=True,
+                parts=len(parts),
+                failed=failed,
+            )
+        ],
+    }
+
+
+def _support_spans(text):
+    """Source-only choices keep quotation spelling out of the generative task."""
+    sentences = re.split(r"(?<=[。！？；])", text)
+    return [
+        sentence[start : start + 160]
+        for sentence in sentences
+        for start in range(0, len(sentence), 160)
+        if sentence[start : start + 160].strip()
+    ][:48]

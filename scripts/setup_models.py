@@ -20,8 +20,9 @@ def main():
     if not args.vision_only:
         models.extend(
             [
-                os.environ.get("MODEL_NAME", "qwen3-vl:2b"),
-                os.environ.get("VERIFY_MODEL_NAME", "deepseek-r1:8b"),
+                os.environ.get("MODEL_NAME", "qwen3:4b-instruct-2507-q4_K_M"),
+                os.environ.get("VERIFY_MODEL_NAME")
+                or os.environ.get("MODEL_NAME", "qwen3:4b-instruct-2507-q4_K_M"),
                 os.environ.get("EMBEDDING_MODEL", "nomic-embed-text"),
             ]
         )

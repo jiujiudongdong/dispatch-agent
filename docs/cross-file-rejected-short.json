@@ -1,0 +1,344 @@
+{
+  "status": "Stopped after quality failure",
+  "cases": [
+    {
+      "case": "cross",
+      "question": "根据 XR01503，回放无声应先检查什么？另外，XR05504 记录的历史版单段最长多少秒？",
+      "expectation": {
+        "sources": [
+          "XR01503",
+          "XR05504"
+        ],
+        "facts": [
+          [
+            "录制音频",
+            "录音"
+          ],
+          [
+            "30"
+          ]
+        ],
+        "fact_sections": {
+          "1": [
+            [
+              "录制音频",
+              "录音"
+            ]
+          ],
+          "2": [
+            [
+              "30秒",
+              "30 秒"
+            ]
+          ]
+        }
+      },
+      "repeat": 0,
+      "elapsed_ms": 31022.94,
+      "passed": false,
+      "verified": true,
+      "source_ok": true,
+      "fact_checks_ok": false,
+      "answer": "问题 1 [1]\n录制设置\n\n问题 2 [2]\n30秒",
+      "citations": [
+        "[1]",
+        "[2]"
+      ],
+      "nodes": [
+        {
+          "node": "retrieve",
+          "elapsed_ms": 798,
+          "token_usage": {},
+          "retrieved": 2
+        },
+        {
+          "node": "intent",
+          "elapsed_ms": 5534,
+          "token_usage": {
+            "prompt": 208,
+            "completion": 7
+          }
+        },
+        {
+          "node": "generate",
+          "elapsed_ms": 17393,
+          "token_usage": {
+            "prompt": 532,
+            "completion": 69
+          },
+          "batched": true,
+          "parts": 2,
+          "failed": false
+        },
+        {
+          "node": "verify",
+          "elapsed_ms": 7287,
+          "token_usage": {
+            "prompt": 504,
+            "completion": 10
+          },
+          "passed": true,
+          "checked": 1
+        }
+      ],
+      "provider": {
+        "available": true,
+        "calls": [
+          {
+            "stage": "intent",
+            "model": "qwen3:4b-instruct-2507-q4_K_M",
+            "elapsed_ms": 5533.62,
+            "prompt_tokens": 226,
+            "completion_tokens": 22,
+            "load_ms": 4.48,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "answer_batch",
+            "model": "qwen3:4b-instruct-2507-q4_K_M",
+            "elapsed_ms": 17391.14,
+            "prompt_tokens": 548,
+            "completion_tokens": 110,
+            "load_ms": 5.85,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "verify",
+            "model": "qwen3:4b-instruct-2507-q4_K_M",
+            "elapsed_ms": 7287.24,
+            "prompt_tokens": 481,
+            "completion_tokens": 18,
+            "load_ms": 4.22,
+            "done_reason": "stop"
+          }
+        ],
+        "prompt_tokens": 1255,
+        "completion_tokens": 150,
+        "model_ms": 30212.0,
+        "load_ms": 14.55,
+        "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+      }
+    },
+    {
+      "case": "cross_reversed",
+      "question": "XR05504 的现行演示版能录到多少秒？另外，XR01503 中旧样本在修复后会自动补录声音吗？",
+      "expectation": {
+        "sources": [
+          "XR05504",
+          "XR01503"
+        ],
+        "facts": [
+          [
+            "60"
+          ],
+          [
+            "无声",
+            "不",
+            "不会"
+          ]
+        ],
+        "fact_sections": {
+          "1": [
+            [
+              "60秒",
+              "60 秒"
+            ]
+          ],
+          "2": [
+            [
+              "无声",
+              "不",
+              "不会"
+            ]
+          ]
+        }
+      },
+      "repeat": 0,
+      "elapsed_ms": 22867.18,
+      "passed": false,
+      "verified": false,
+      "source_ok": false,
+      "fact_checks_ok": false,
+      "answer": "当前未获得足够的规范依据，请核对规范名称、版本或联系值班人员人工复核。",
+      "citations": [],
+      "nodes": [
+        {
+          "node": "retrieve",
+          "elapsed_ms": 854,
+          "token_usage": {},
+          "retrieved": 2
+        },
+        {
+          "node": "intent",
+          "elapsed_ms": 5633,
+          "token_usage": {
+            "prompt": 211,
+            "completion": 7
+          }
+        },
+        {
+          "node": "generate",
+          "elapsed_ms": 16373,
+          "token_usage": {
+            "prompt": 535,
+            "completion": 58
+          },
+          "batched": true,
+          "parts": 2,
+          "failed": true
+        },
+        {
+          "node": "fallback",
+          "elapsed_ms": 0,
+          "token_usage": {}
+        }
+      ],
+      "provider": {
+        "available": true,
+        "calls": [
+          {
+            "stage": "intent",
+            "model": "qwen3:4b-instruct-2507-q4_K_M",
+            "elapsed_ms": 5633.44,
+            "prompt_tokens": 228,
+            "completion_tokens": 22,
+            "load_ms": 4.01,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "answer_batch",
+            "model": "qwen3:4b-instruct-2507-q4_K_M",
+            "elapsed_ms": 16372.48,
+            "prompt_tokens": 550,
+            "completion_tokens": 101,
+            "load_ms": 4.31,
+            "done_reason": "stop"
+          }
+        ],
+        "prompt_tokens": 778,
+        "completion_tokens": 123,
+        "model_ms": 22005.92,
+        "load_ms": 8.32,
+        "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+      }
+    },
+    {
+      "case": "cross",
+      "question": "根据 XR01503，回放无声应先检查什么？另外，XR05504 记录的历史版单段最长多少秒？",
+      "expectation": {
+        "sources": [
+          "XR01503",
+          "XR05504"
+        ],
+        "facts": [
+          [
+            "录制音频",
+            "录音"
+          ],
+          [
+            "30"
+          ]
+        ],
+        "fact_sections": {
+          "1": [
+            [
+              "录制音频",
+              "录音"
+            ]
+          ],
+          "2": [
+            [
+              "30秒",
+              "30 秒"
+            ]
+          ]
+        }
+      },
+      "repeat": 1,
+      "elapsed_ms": 31582.92,
+      "passed": false,
+      "verified": true,
+      "source_ok": true,
+      "fact_checks_ok": false,
+      "answer": "问题 1 [1]\n录制设置\n\n问题 2 [2]\n30秒",
+      "citations": [
+        "[1]",
+        "[2]"
+      ],
+      "nodes": [
+        {
+          "node": "retrieve",
+          "elapsed_ms": 792,
+          "token_usage": {},
+          "retrieved": 2
+        },
+        {
+          "node": "intent",
+          "elapsed_ms": 5705,
+          "token_usage": {
+            "prompt": 208,
+            "completion": 7
+          }
+        },
+        {
+          "node": "generate",
+          "elapsed_ms": 17685,
+          "token_usage": {
+            "prompt": 532,
+            "completion": 69
+          },
+          "batched": true,
+          "parts": 2,
+          "failed": false
+        },
+        {
+          "node": "verify",
+          "elapsed_ms": 7395,
+          "token_usage": {
+            "prompt": 504,
+            "completion": 10
+          },
+          "passed": true,
+          "checked": 1
+        }
+      ],
+      "provider": {
+        "available": true,
+        "calls": [
+          {
+            "stage": "intent",
+            "model": "qwen3:4b-instruct-2507-q4_K_M",
+            "elapsed_ms": 5704.9,
+            "prompt_tokens": 226,
+            "completion_tokens": 22,
+            "load_ms": 5.22,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "answer_batch",
+            "model": "qwen3:4b-instruct-2507-q4_K_M",
+            "elapsed_ms": 17684.64,
+            "prompt_tokens": 548,
+            "completion_tokens": 110,
+            "load_ms": 5.27,
+            "done_reason": "stop"
+          },
+          {
+            "stage": "verify",
+            "model": "qwen3:4b-instruct-2507-q4_K_M",
+            "elapsed_ms": 7394.65,
+            "prompt_tokens": 481,
+            "completion_tokens": 18,
+            "load_ms": 7.43,
+            "done_reason": "stop"
+          }
+        ],
+        "prompt_tokens": 1255,
+        "completion_tokens": 150,
+        "model_ms": 30784.19,
+        "load_ms": 17.92,
+        "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+      }
+    }
+  ]
+}

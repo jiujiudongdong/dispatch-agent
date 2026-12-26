@@ -7,7 +7,16 @@ import pytest
 from agentkit.common.errors import PromptError
 from app.prompts.loader import REQUIRED_SECTIONS, load_prompt, render, template_sections
 
-TEMPLATE_NAMES = ("rewrite", "intent", "answer", "verify", "fallback", "compress")
+TEMPLATE_NAMES = (
+    "rewrite",
+    "intent",
+    "answer",
+    "answer_batch",
+    "verify",
+    "verify_brief",
+    "fallback",
+    "compress",
+)
 
 
 @pytest.mark.parametrize("name", TEMPLATE_NAMES)

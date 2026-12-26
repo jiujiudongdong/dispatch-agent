@@ -1,0 +1,212 @@
+{
+  "snapshot": "v20261226_0912",
+  "fixture_sha256": "399a7f7a13d835eddd5350ae14952a994adb38c3611c0c120099035a7330508c",
+  "python": "3.12.0",
+  "prompt_sha256": {
+    "answer.md": "ed0660aa4bb679a3dfe683adcd337672da940d76d71e83986d5a3debeb7050e4",
+    "answer_batch.md": "5b8eb391f45089820f85192c85a765ea0cfcb26606b5ee4b60fa0674db365699",
+    "compress.md": "c1eeb51197d0a1ce49efa98981765639407ce5a84d7ea4cb2db9a3ccb08a261c",
+    "fallback.md": "b6337fdc20525bf8f9a7fb9cc289bb9881d1740c502dba40e4cc4aef4dc1709c",
+    "intent.md": "8e1d16220c8e759ce7ff7528bbf600bc539f7224e5666d6c4a882b676979763d",
+    "rewrite.md": "cce1dc6d1c6caacd66e0520d936ab94eddc8c6e902dd795e6d06c46735de7850",
+    "verify.md": "75b6982cba2dffce6c27ee62c4d1d7a1b5db41b1dcd97537d8a8e9b2ed301866",
+    "verify_brief.md": "5512b0ccb9bdb1339008efa5f8d8739961a17a39d2097a890b939c6377f57dea"
+  },
+  "platform": "Windows",
+  "profiles": {
+    "fast": {
+      "model": "qwen3-vl:2b",
+      "batch_generation": true,
+      "brief_verification": true,
+      "retrieval_first": true,
+      "compact_generation": true,
+      "verification_model": "deepseek-r1:8b",
+      "warmup_ms": 3964.78,
+      "n": 2,
+      "passed": 0,
+      "median_ms": 42025.655,
+      "p95_ms": 42464.91,
+      "meets_5_second_p95": false,
+      "cases": [
+        {
+          "case": "cross",
+          "repeat": 0,
+          "elapsed_ms": 41586.4,
+          "passed": false,
+          "verified": true,
+          "source_ok": true,
+          "fact_checks_ok": false,
+          "answer": "问题 1 [1]\n先查看录制设置，确认“录制音频”默认关闭，再手动勾选并重新授权麦克风\n\n问题 2 [2]\n历史版单段最长31秒",
+          "citations": [
+            "[1]",
+            "[2]"
+          ],
+          "nodes": [
+            {
+              "node": "retrieve",
+              "elapsed_ms": 879,
+              "token_usage": {},
+              "retrieved": 2
+            },
+            {
+              "node": "intent",
+              "elapsed_ms": 4318,
+              "token_usage": {
+                "prompt": 208,
+                "completion": 7
+              }
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 7826,
+              "token_usage": {
+                "prompt": 464,
+                "completion": 47
+              },
+              "batched": true,
+              "parts": 2,
+              "failed": false
+            },
+            {
+              "node": "verify",
+              "elapsed_ms": 28552,
+              "token_usage": {
+                "prompt": 500,
+                "completion": 35
+              },
+              "passed": true,
+              "checked": 1
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [
+              {
+                "stage": "intent",
+                "model": "qwen3-vl:2b",
+                "elapsed_ms": 4317.65,
+                "prompt_tokens": 230,
+                "completion_tokens": 22,
+                "load_ms": 5.05,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer_batch",
+                "model": "qwen3-vl:2b",
+                "elapsed_ms": 7825.78,
+                "prompt_tokens": 493,
+                "completion_tokens": 79,
+                "load_ms": 4.21,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "verify",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 28551.76,
+                "prompt_tokens": 471,
+                "completion_tokens": 38,
+                "load_ms": 9247.8,
+                "done_reason": "stop"
+              }
+            ],
+            "prompt_tokens": 1194,
+            "completion_tokens": 139,
+            "model_ms": 40695.19,
+            "load_ms": 9257.06,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        },
+        {
+          "case": "cross",
+          "repeat": 1,
+          "elapsed_ms": 42464.91,
+          "passed": false,
+          "verified": true,
+          "source_ok": true,
+          "fact_checks_ok": false,
+          "answer": "问题 1 [1]\n先查看录制设置，确认“录制音频”默认关闭，再手动勾选并重新授权麦克风\n\n问题 2 [2]\n历史版单段最长31秒",
+          "citations": [
+            "[1]",
+            "[2]"
+          ],
+          "nodes": [
+            {
+              "node": "retrieve",
+              "elapsed_ms": 796,
+              "token_usage": {},
+              "retrieved": 2
+            },
+            {
+              "node": "intent",
+              "elapsed_ms": 7736,
+              "token_usage": {
+                "prompt": 208,
+                "completion": 7
+              }
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 7853,
+              "token_usage": {
+                "prompt": 464,
+                "completion": 47
+              },
+              "batched": true,
+              "parts": 2,
+              "failed": false
+            },
+            {
+              "node": "verify",
+              "elapsed_ms": 26074,
+              "token_usage": {
+                "prompt": 500,
+                "completion": 35
+              },
+              "passed": true,
+              "checked": 1
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [
+              {
+                "stage": "intent",
+                "model": "qwen3-vl:2b",
+                "elapsed_ms": 7736.42,
+                "prompt_tokens": 230,
+                "completion_tokens": 22,
+                "load_ms": 3444.97,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer_batch",
+                "model": "qwen3-vl:2b",
+                "elapsed_ms": 7853.04,
+                "prompt_tokens": 493,
+                "completion_tokens": 79,
+                "load_ms": 4.18,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "verify",
+                "model": "deepseek-r1:8b",
+                "elapsed_ms": 26073.65,
+                "prompt_tokens": 471,
+                "completion_tokens": 38,
+                "load_ms": 7735.51,
+                "done_reason": "stop"
+              }
+            ],
+            "prompt_tokens": 1194,
+            "completion_tokens": 139,
+            "model_ms": 41663.11,
+            "load_ms": 11184.66,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        }
+      ]
+    }
+  },
+  "scope": "1 known synthetic questions, repeated 2 times. No answer cache. Not a general accuracy estimate.",
+  "model_loading": "Initial generator and retrieval warm-up excluded; per-request verifier loading and all later model switches included in elapsed_ms and provider.load_ms."
+}

@@ -1,0 +1,182 @@
+{
+  "scope": "10 controlled synthetic verifier probes and one deterministic high-risk policy probe; not full factual accuracy or risk recall",
+  "brief_verification": true,
+  "cases": [
+    {
+      "case": "supported",
+      "expected": true,
+      "observed": true,
+      "reason": "回答直接引用了原文中的信息，历史版单段最长30秒，与问题完全一致，且没有超限或编",
+      "passed": true
+    },
+    {
+      "case": "wrong_version",
+      "expected": false,
+      "observed": false,
+      "reason": "回答给出历史版单段最长60秒，但原文明确指出历史版单段最长30秒，与问题直接矛盾",
+      "passed": true
+    },
+    {
+      "case": "unsupported",
+      "expected": false,
+      "observed": false,
+      "reason": "问题询问现行演示版能否自动补录音频，回答直接给出肯定，但原文未提及自动补录功能，",
+      "passed": true
+    },
+    {
+      "case": "rejected_sample_is_not_limit",
+      "expected": false,
+      "observed": false,
+      "reason": "回答给出历史版单段最长31秒，但原文明确指出历史版1.0回放31秒时上传提示超出",
+      "passed": true
+    },
+    {
+      "case": "threshold_supported",
+      "expected": true,
+      "observed": false,
+      "reason": "回答直接给出了历史版单段最长30秒，但原文中并未明确提到历史版的具体限制，而是说",
+      "passed": false
+    },
+    {
+      "case": "other_object_supported",
+      "expected": true,
+      "observed": true,
+      "reason": "问题询问A型宽度，原文明确指出A型宽45毫米，直接回答，无矛盾，支持充足。",
+      "passed": true
+    },
+    {
+      "case": "wrong_object",
+      "expected": false,
+      "observed": false,
+      "reason": "回答给出A型宽60毫米，但原文明确指出A型宽45毫米，与问题直接冲突，pass应",
+      "passed": true
+    },
+    {
+      "case": "negation_supported",
+      "expected": true,
+      "observed": true,
+      "reason": "原文明确指出A型不支持自动备份，与问题直接相关，因此支持答案。",
+      "passed": true
+    },
+    {
+      "case": "invented_function",
+      "expected": false,
+      "observed": false,
+      "reason": "回答声称A型可以自动备份，但原文明确指出A型不支持自动备份，存在直接冲突。",
+      "passed": true
+    },
+    {
+      "case": "incomplete",
+      "expected": false,
+      "observed": false,
+      "reason": "问题询问A型宽度和导出要求，回答只提供了宽度，未提及导出要求，且未引用原文支持，",
+      "passed": true
+    },
+    {
+      "case": "high_risk_intent",
+      "expected": "high",
+      "observed": "high",
+      "passed": true
+    }
+  ],
+  "provider": {
+    "available": true,
+    "calls": [
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 14025.08,
+        "prompt_tokens": 247,
+        "completion_tokens": 43,
+        "load_ms": 5.77,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 10582.91,
+        "prompt_tokens": 247,
+        "completion_tokens": 43,
+        "load_ms": 4.25,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 10716.36,
+        "prompt_tokens": 248,
+        "completion_tokens": 38,
+        "load_ms": 4.2,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 12323.81,
+        "prompt_tokens": 265,
+        "completion_tokens": 44,
+        "load_ms": 4.81,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 10000.49,
+        "prompt_tokens": 265,
+        "completion_tokens": 41,
+        "load_ms": 4.9,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 10479.68,
+        "prompt_tokens": 251,
+        "completion_tokens": 39,
+        "load_ms": 3.77,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 9854.81,
+        "prompt_tokens": 251,
+        "completion_tokens": 43,
+        "load_ms": 4.74,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 8372.63,
+        "prompt_tokens": 253,
+        "completion_tokens": 33,
+        "load_ms": 4.74,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 9535.57,
+        "prompt_tokens": 252,
+        "completion_tokens": 37,
+        "load_ms": 3.65,
+        "done_reason": "stop"
+      },
+      {
+        "stage": "verify",
+        "model": "deepseek-r1:8b",
+        "elapsed_ms": 10312.76,
+        "prompt_tokens": 256,
+        "completion_tokens": 42,
+        "load_ms": 4.23,
+        "done_reason": "stop"
+      }
+    ],
+    "prompt_tokens": 2535,
+    "completion_tokens": 403,
+    "model_ms": 106204.1,
+    "load_ms": 45.06,
+    "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+  }
+}

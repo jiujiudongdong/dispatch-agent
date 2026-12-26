@@ -38,7 +38,10 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     if passed:
         context = "\n\n".join(f"[{e['number']}] 来源：{e['file']}\n{e['text']}" for e in evidence)
         prompt = render(
-            load_prompt("verify", run_config.prompt_version),
+            load_prompt(
+                "verify_brief" if run_config.brief_verification else "verify",
+                run_config.prompt_version,
+            ),
             question=question,
             answer=answer,
             citations=str(state.get("citations") or []),

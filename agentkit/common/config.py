@@ -52,6 +52,8 @@ class RunConfig:
     verification_model: str | None = field(default_factory=lambda: _env("VERIFY_MODEL_NAME", None))
 
     # generation
+    batch_generation: bool = field(default_factory=lambda: _env_bool("BATCH_GENERATION"))
+    brief_verification: bool = field(default_factory=lambda: _env_bool("BRIEF_VERIFICATION"))
     compact_generation: bool = field(default_factory=lambda: _env_bool("COMPACT_GENERATION"))
     temperature: float = field(default_factory=lambda: _env_float("TEMPERATURE", 0.7))
     seed: int = field(default_factory=lambda: _env_int("SEED", 42))
@@ -90,6 +92,8 @@ class RunConfig:
             "STRUCTURED_OUTPUT": str(self.structured_output),
             "RETRIEVAL_FIRST": str(self.retrieval_first),
             "COMPACT_GENERATION": str(self.compact_generation),
+            "BATCH_GENERATION": str(self.batch_generation),
+            "BRIEF_VERIFICATION": str(self.brief_verification),
             "VERIFY_MODEL_NAME": self.verification_model or "",
             "TOP_K": str(self.top_k),
             "THRESHOLD": str(self.threshold),

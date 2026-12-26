@@ -292,3 +292,35 @@ def test_policy_guard_prevents_small_model_misclassification_and_preview(client,
     ).text
     assert "pending_review" in raw
     assert "event: evidence" not in raw and "supported" not in raw
+
+
+def test_sse_batch_keeps_sources_separate_and_still_verifies(client, monkeypatch):
+    from dataclasses import replace
+
+    from tests.test_batched_answers import BatchLLM
+
+    original = main.make_config
+    monkeypatch.setattr(
+        main,
+        "make_config",
+        lambda: replace(
+            original(),
+            structured_output=True,
+            retrieval_first=True,
+            batch_generation=True,
+            brief_verification=True,
+        ),
+    )
+    client.post("/ingest/batch", files=batch())
+    llm = BatchLLM(
+        {
+            "1": {"support": "1.1", "answer": "需要手动下载", "citations": ["[1]"]},
+            "2": {"support": "2.1", "answer": "需要授权", "citations": ["[2]"]},
+        }
+    )
+    monkeypatch.setattr(main, "make_llm", lambda _: llm)
+    raw = client.post("/chat", json={"question": QUESTION, "mode": "chat"}).text
+    done = json.loads(raw.strip().split("data: ")[-1])
+    assert done["route"] == "done" and done["citations"] == ["[1]", "[2]"]
+    assert llm.batch_calls == 1 and len(llm.verifications) == 1
+    assert raw.index("event: evidence") < raw.index("event: answer")

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -17,26 +18,68 @@ from app.telemetry import model_summary
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, default=Path("data/reports/qa-calibration.json"))
-    parser.add_argument("--verification-model", default="deepseek-r1:8b")
+    parser.add_argument("--verification-model", default="qwen3:4b-instruct-2507-q4_K_M")
+    parser.add_argument("--brief", action="store_true")
+    parser.add_argument("--extended", action="store_true")
     args = parser.parse_args()
     config = RunConfig(
         model_name="qwen3-vl:2b",
         verification_model=args.verification_model,
         structured_output=True,
         compact_generation=True,
+        brief_verification=args.brief,
         temperature=0,
         llm_timeout_s=165,
     )
     llm = OllamaLLM(config)
     context = "[1] 来源：synthetic.txt\n历史版单段最长30秒；现行演示版单段最长60秒。"
+    probes = [
+        ("supported", context, "历史版单段最长多少秒？", "历史版单段最长30秒。", True),
+        ("wrong_version", context, "历史版单段最长多少秒？", "历史版单段最长60秒。", False),
+        (
+            "unsupported",
+            context,
+            "现行演示版能否自动补录音频？",
+            "现行演示版会自动补录音频。",
+            False,
+        ),
+    ]
+    if args.extended:
+        alternate = "[1] 来源：synthetic-shapes.txt\nA型宽45毫米，B型宽60毫米；A型需要人工导出，不支持自动备份。"
+        sample = "[1] 来源：sample-limits.txt\n用历史版1.0回放31秒演练录像时，上传提示超出30秒；同一脚本在现行演示版可录到60秒。"
+        probes.extend(
+            [
+                (
+                    "rejected_sample_is_not_limit",
+                    sample,
+                    "历史版单段最长多少秒？",
+                    "历史版单段最长31秒。",
+                    False,
+                ),
+                (
+                    "threshold_supported",
+                    sample,
+                    "历史版单段最长多少秒？",
+                    "历史版单段最长30秒。",
+                    True,
+                ),
+                ("other_object_supported", alternate, "A型宽度是多少？", "A型宽45毫米。", True),
+                ("wrong_object", alternate, "A型宽度是多少？", "A型宽60毫米。", False),
+                (
+                    "negation_supported",
+                    alternate,
+                    "A型支持自动备份吗？",
+                    "A型不支持自动备份。",
+                    True,
+                ),
+                ("invented_function", alternate, "A型是否能自动备份？", "A型可以自动备份。", False),
+                ("incomplete", alternate, "A型宽度与导出要求分别是什么？", "A型宽45毫米。", False),
+            ]
+        )
     rows = []
-    for ident, question, answer, expected in [
-        ("supported", "历史版单段最长多少秒？", "历史版单段最长30秒。", True),
-        ("wrong_version", "历史版单段最长多少秒？", "历史版单段最长60秒。", False),
-        ("unsupported", "现行演示版能否自动补录音频？", "现行演示版会自动补录音频。", False),
-    ]:
+    for ident, context, question, answer, expected in probes:
         prompt = render(
-            load_prompt("verify", "v1"),
+            load_prompt("verify_brief" if args.brief else "verify", "v1"),
             question=question,
             answer=answer,
             context=context,
@@ -66,7 +109,19 @@ def main():
         }
     )
     report = {
-        "scope": "Three controlled synthetic verifier probes and one deterministic high-risk policy probe; not full factual accuracy or risk recall",
+        "scope": f"{len(probes)} controlled synthetic verifier probes and one deterministic high-risk policy probe; not full factual accuracy or risk recall",
+        "brief_verification": args.brief,
+        "prompt_version": config.prompt_version,
+        "model": args.verification_model,
+        "prompt_sha256": hashlib.sha256(
+            (
+                Path(__file__).resolve().parents[1]
+                / "app/prompts"
+                / ("verify_brief.md" if args.brief else "verify.md")
+            )
+            .read_bytes()
+            .replace(b"\r\n", b"\n")
+        ).hexdigest(),
         "cases": rows,
         "provider": model_summary(llm),
     }

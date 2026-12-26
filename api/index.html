@@ -235,11 +235,13 @@ for(const tab of ["check","qa"])$(tab+"Tab").onclick=()=>{
  $("checkTab").setAttribute("aria-pressed",tab==="check");$("qaTab").setAttribute("aria-pressed",tab==="qa")
 };
 function showEvidence(data){
- const root=$("evidence");root.replaceChildren();
+ const root=$("evidence"),opened=new Set(Array.from(root.querySelectorAll("details[data-source-key][open]"),d=>d.dataset.sourceKey));root.replaceChildren();
  const put=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
  for(const [i,part] of (data.parts||[]).entries())put(root,"small","问题 "+(i+1)+" · "+part+(data.missing?.includes(i+1)?"　依据不足":""));
  for(const e of data.evidence||[]){
   const card=put(root,"details","");
+  card.dataset.sourceKey=JSON.stringify([e.chunk,e.file,e.block,e.version,e.number]);
+  card.open=opened.has(card.dataset.sourceKey);
   put(card,"summary","["+e.number+"] "+(e.file||e.chunk)+(e.parts?.length?"　问题 "+e.parts.join("、"):""));
   put(card,"p",e.text);
   put(card,"small",[e.page?"第 "+e.page+" 页":"",e.block?"解析段落 "+e.block:"",e.clause,e.chunk,e.version].filter(Boolean).join(" · "));

@@ -1,0 +1,294 @@
+{
+  "snapshot": "v20261226_0912",
+  "model_inventory": [
+    {
+      "name": "qwen3:4b-instruct-2507-q4_K_M",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "size_bytes": 2497293803,
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 2560,
+        "runner": "ggml"
+      }
+    },
+    {
+      "name": "qwen3-vl:2b",
+      "digest": "0635d9d857d497aeadba3d7d27485746c50554446f9f6ec01ef39788221adbe8",
+      "size_bytes": 1889519687,
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3vl",
+        "families": [
+          "qwen3vl"
+        ],
+        "parameter_size": "2.1B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 2048,
+        "runner": "ggml"
+      }
+    },
+    {
+      "name": "deepseek-r1:8b",
+      "digest": "6995872bfe4c521a67b32da386cd21d5c6e819b6e0d62f79f64ec83be99f5763",
+      "size_bytes": 5225376047,
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "8.2B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 131072,
+        "embedding_length": 4096,
+        "runner": "ggml"
+      }
+    }
+  ],
+  "fixture_sha256": "0cf25fbaec06fcb270e7d3715d8b357764033cd3cd3e22d8553d40fa66d3876e",
+  "python": "3.12.0",
+  "prompt_sha256": {
+    "answer.md": "e56bdb2265c01cd328b900e6f2d470304215a06cb1bf03e2fd0862f62d50b13a",
+    "answer_batch.md": "1c1c5f24d18bfc936868c2ac2c658cb8f7e85d317892cb5f08434b43a3faea7a",
+    "compress.md": "c1eeb51197d0a1ce49efa98981765639407ce5a84d7ea4cb2db9a3ccb08a261c",
+    "fallback.md": "b6337fdc20525bf8f9a7fb9cc289bb9881d1740c502dba40e4cc4aef4dc1709c",
+    "intent.md": "8e1d16220c8e759ce7ff7528bbf600bc539f7224e5666d6c4a882b676979763d",
+    "rewrite.md": "cce1dc6d1c6caacd66e0520d936ab94eddc8c6e902dd795e6d06c46735de7850",
+    "verify.md": "75b6982cba2dffce6c27ee62c4d1d7a1b5db41b1dcd97537d8a8e9b2ed301866",
+    "verify_brief.md": "1501a89e7a5f8893391829cb817583e69076a612464dc74cedf06a3d2467fb6d"
+  },
+  "platform": "Windows",
+  "profiles": {
+    "fast": {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "batch_generation": true,
+      "brief_verification": true,
+      "retrieval_first": true,
+      "compact_generation": true,
+      "verification_model": "qwen3:4b-instruct-2507-q4_K_M",
+      "warmup_ms": 236.84,
+      "n": 2,
+      "passed": 2,
+      "median_ms": 15729.81,
+      "p95_ms": 16963.17,
+      "meets_5_second_p95": false,
+      "cases": [
+        {
+          "case": "single",
+          "question": "根据 XR01503，回放没有声音时该先检查什么？",
+          "expectation": {
+            "sources": [
+              "XR01503"
+            ],
+            "facts": [
+              [
+                "录制音频",
+                "录音"
+              ],
+              [
+                "设置",
+                "确认",
+                "检查"
+              ]
+            ]
+          },
+          "repeat": 0,
+          "elapsed_ms": 16963.17,
+          "passed": true,
+          "verified": true,
+          "source_ok": true,
+          "fact_checks_ok": true,
+          "answer": "先查看录制设置，确认‘录制音频’默认关闭",
+          "citations": [
+            "[1]"
+          ],
+          "nodes": [
+            {
+              "node": "retrieve",
+              "elapsed_ms": 413,
+              "token_usage": {},
+              "retrieved": 1
+            },
+            {
+              "node": "intent",
+              "elapsed_ms": 4304,
+              "token_usage": {
+                "prompt": 195,
+                "completion": 7
+              }
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 8180,
+              "token_usage": {
+                "prompt": 432,
+                "completion": 20
+              }
+            },
+            {
+              "node": "verify",
+              "elapsed_ms": 4055,
+              "token_usage": {
+                "prompt": 387,
+                "completion": 13
+              },
+              "passed": true,
+              "checked": 1
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [
+              {
+                "stage": "intent",
+                "model": "qwen3:4b-instruct-2507-q4_K_M",
+                "elapsed_ms": 4303.98,
+                "prompt_tokens": 209,
+                "completion_tokens": 22,
+                "load_ms": 4.19,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer",
+                "model": "qwen3:4b-instruct-2507-q4_K_M",
+                "elapsed_ms": 8180.43,
+                "prompt_tokens": 375,
+                "completion_tokens": 32,
+                "load_ms": 4.18,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "verify",
+                "model": "qwen3:4b-instruct-2507-q4_K_M",
+                "elapsed_ms": 4055.15,
+                "prompt_tokens": 344,
+                "completion_tokens": 15,
+                "load_ms": 4.23,
+                "done_reason": "stop"
+              }
+            ],
+            "prompt_tokens": 928,
+            "completion_tokens": 69,
+            "model_ms": 16539.56,
+            "load_ms": 12.6,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        },
+        {
+          "case": "single",
+          "question": "根据 XR01503，回放没有声音时该先检查什么？",
+          "expectation": {
+            "sources": [
+              "XR01503"
+            ],
+            "facts": [
+              [
+                "录制音频",
+                "录音"
+              ],
+              [
+                "设置",
+                "确认",
+                "检查"
+              ]
+            ]
+          },
+          "repeat": 1,
+          "elapsed_ms": 14496.45,
+          "passed": true,
+          "verified": true,
+          "source_ok": true,
+          "fact_checks_ok": true,
+          "answer": "先查看录制设置，确认‘录制音频’默认关闭",
+          "citations": [
+            "[1]"
+          ],
+          "nodes": [
+            {
+              "node": "retrieve",
+              "elapsed_ms": 433,
+              "token_usage": {},
+              "retrieved": 1
+            },
+            {
+              "node": "intent",
+              "elapsed_ms": 4356,
+              "token_usage": {
+                "prompt": 195,
+                "completion": 7
+              }
+            },
+            {
+              "node": "generate",
+              "elapsed_ms": 5770,
+              "token_usage": {
+                "prompt": 432,
+                "completion": 20
+              }
+            },
+            {
+              "node": "verify",
+              "elapsed_ms": 3931,
+              "token_usage": {
+                "prompt": 387,
+                "completion": 12
+              },
+              "passed": true,
+              "checked": 1
+            }
+          ],
+          "provider": {
+            "available": true,
+            "calls": [
+              {
+                "stage": "intent",
+                "model": "qwen3:4b-instruct-2507-q4_K_M",
+                "elapsed_ms": 4355.85,
+                "prompt_tokens": 209,
+                "completion_tokens": 22,
+                "load_ms": 4.2,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "answer",
+                "model": "qwen3:4b-instruct-2507-q4_K_M",
+                "elapsed_ms": 5769.81,
+                "prompt_tokens": 375,
+                "completion_tokens": 32,
+                "load_ms": 5.25,
+                "done_reason": "stop"
+              },
+              {
+                "stage": "verify",
+                "model": "qwen3:4b-instruct-2507-q4_K_M",
+                "elapsed_ms": 3931.33,
+                "prompt_tokens": 344,
+                "completion_tokens": 15,
+                "load_ms": 4.21,
+                "done_reason": "stop"
+              }
+            ],
+            "prompt_tokens": 928,
+            "completion_tokens": 69,
+            "model_ms": 14056.99,
+            "load_ms": 13.66,
+            "definition": "Ollama-reported evaluated tokens and client wall times, not a billing estimate"
+          }
+        }
+      ]
+    }
+  },
+  "scope": "1 known synthetic questions, repeated 2 times. No answer cache. Not a general accuracy estimate.",
+  "model_loading": "Initial generator and retrieval warm-up excluded; per-request verifier loading and all later model switches included in elapsed_ms and provider.load_ms."
+}

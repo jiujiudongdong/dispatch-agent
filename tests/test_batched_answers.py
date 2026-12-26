@@ -1,0 +1,226 @@
+"""Batch generation must preserve per-question provenance and the final judge."""
+
+import json
+from dataclasses import asdict
+
+import httpx
+import pytest
+
+from agentkit.common.config import RunConfig
+from agentkit.common.result import RetrievalResult
+from app.graph.agent_state import initial_state
+from app.graph.builder import build_graph, graph_config
+from app.llm import OllamaLLM, _output_options
+from app.nodes.generate_node import generate_node
+from scripts.benchmark_qa import facts_present
+from tests.fakes import FakeLLM
+
+CONFIG = RunConfig(
+    local_retrieval=True,
+    structured_output=True,
+    retrieval_first=True,
+    batch_generation=True,
+    compact_generation=True,
+    brief_verification=True,
+)
+
+
+def documents():
+    return [
+        RetrievalResult(
+            content="录制音频需要手动开启。",
+            doc_id="a",
+            score=1,
+            metadata={"file": "audio.docx", "parts": [1]},
+        ),
+        RetrievalResult(
+            content="历史版最长30秒。",
+            doc_id="b",
+            score=1,
+            metadata={"file": "limit.docx", "parts": [2]},
+        ),
+    ]
+
+
+def response():
+    return {
+        "1": {
+            "support": "1.1",
+            "answer": "手动开启录制音频。",
+            "citations": ["[1]"],
+        },
+        "2": {"support": "2.1", "answer": "历史版最长30秒。", "citations": ["[2]"]},
+    }
+
+
+class BatchLLM(FakeLLM):
+    def __init__(self, payload=None, **kwargs):
+        super().__init__(**kwargs)
+        self.payload = response() if payload is None else payload
+        self.batch_calls = 0
+        self.verifications = []
+
+    def answer_many(self, prompt, allowed, *, support_choices=None):
+        self.batch_calls += 1
+        assert allowed == {"1": ["[1]"], "2": ["[2]"]}
+        assert "[answer_batch]" in prompt
+        assert support_choices and all(support_choices.values())
+        return json.dumps(self.payload, ensure_ascii=False)
+
+    def __call__(self, prompt):
+        if "[verify]" in prompt:
+            self.verifications.append(prompt)
+        return super().__call__(prompt)
+
+
+def state():
+    return {
+        **initial_state("先如何开启声音？另外历史版最长多少秒？", trace_id="batch"),
+        "query_parts": ["如何开启声音？", "历史版最长多少秒？"],
+        "docs": [asdict(d) for d in documents()],
+    }
+
+
+def test_batch_uses_one_request_and_global_references():
+    llm = BatchLLM()
+    out = generate_node(state(), llm=llm, run_config=CONFIG)
+    assert llm.batch_calls == 1 and out["route"] == "verify"
+    assert out["citations"] == ["[1]", "[2]"]
+    assert "问题 2 [2]\n历史版最长30秒" in out["answer"]
+    assert out["history"][0]["batched"] and out["history"][0]["parts"] == 2
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        lambda p: p.pop("2"),
+        lambda p: p.update({"3": p["2"]}),
+        lambda p: p["2"].update(citations=["[1]"]),
+        lambda p: p["2"].update(citations=["[6]"]),
+        lambda p: p["2"].update(citations=[]),
+        lambda p: p["2"].update(citations=[2]),
+        lambda p: p["2"].update(answer=""),
+        lambda p: p["2"].update(answer=True),
+        lambda p: p["2"].update(answer="无依据" * 120),
+        lambda p: p["2"].update(answer="历史版最长30秒 [1]"),
+        lambda p: p["2"].update(extra="unexpected"),
+        lambda p: p["2"].update(support="历史版最长31秒"),
+        lambda p: p["2"].update(support="录制音频需要手动开启。"),
+        lambda p: p["2"].update(support=""),
+    ],
+)
+def test_batch_rejects_incomplete_or_cross_question_references(mutation):
+    payload = response()
+    mutation(payload)
+    out = generate_node(state(), llm=BatchLLM(payload), run_config=CONFIG)
+    assert out["answer"] is None and out["citations"] == [] and out["route"] == "fallback"
+
+
+def test_missing_task_evidence_does_not_call_batch_model():
+    current = state()
+    current["docs"] = current["docs"][:1]
+    llm = BatchLLM()
+    assert generate_node(current, llm=llm, run_config=CONFIG)["route"] == "fallback"
+    assert llm.batch_calls == 0
+
+
+def test_batch_still_retries_once_and_degrades_after_judge_failure():
+    class Retriever:
+        parts = state()["query_parts"]
+
+        def __call__(self, *_args, **_kwargs):
+            return documents()
+
+    llm = BatchLLM(verify='{"reason":"unsupported","pass":false}')
+    result = build_graph(llm, CONFIG, retriever=Retriever()).invoke(
+        initial_state("query", trace_id="retry-batch"), graph_config("retry-batch")
+    )
+    assert result["degraded"] and not result["verify_passed"]
+    assert llm.batch_calls == 2 and len(llm.verifications) == 2
+    assert all(
+        "query" in prompt and "audio.docx" in prompt and "limit.docx" in prompt
+        for prompt in llm.verifications
+    )
+
+
+def test_native_schema_has_independent_reference_enums_and_rejects_truncation(monkeypatch):
+    def post(url, **kwargs):
+        payload = kwargs["json"]
+        slots = payload["format"]["properties"]
+        assert slots["1"]["properties"]["citations"]["items"]["enum"] == ["[1]"]
+        assert slots["2"]["properties"]["citations"]["items"]["enum"] == ["[2]"]
+        assert payload["format"]["required"] == ["1", "2"]
+        assert payload["options"]["num_predict"] <= 512
+        return httpx.Response(
+            200,
+            json={"response": "{}", "done_reason": "length"},
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(httpx, "post", post)
+    llm = OllamaLLM(CONFIG)
+    with pytest.raises(ValueError, match="Truncated"):
+        llm.answer_many(
+            "[answer_batch] test",
+            {"1": ["[1]"], "2": ["[2]"]},
+            support_choices={"1": ["1.1"], "2": ["2.1"]},
+        )
+    assert llm.calls[0]["stage"] == "answer_batch"
+
+
+def test_per_question_fact_check_cannot_borrow_number_from_another_answer():
+    case = {"facts": [["30"]], "fact_sections": {"2": [["30秒"]]}}
+    assert facts_present(case, "问题 1 [1]\n声音样本30秒。\n\n问题 2 [2]\n历史版最长30秒。")
+    assert not facts_present(case, "问题 1 [1]\n声音样本30秒。\n\n问题 2 [2]\n历史版最长60秒。")
+
+
+def test_brief_judge_preserves_reason_then_boolean_schema():
+    options = _output_options("[verify]", compact=True, brief=True)
+    assert list(options["format"]["properties"]) == ["reason", "pass"]
+    assert options["format"]["properties"]["reason"]["maxLength"] == 40
+    assert options["num_predict"] == 72
+
+
+def test_batch_provider_error_falls_back_without_partial_answer():
+    class Unavailable(BatchLLM):
+        def answer_many(self, prompt, allowed, *, support_choices=None):
+            self.batch_calls += 1
+            raise RuntimeError("model unavailable")
+
+    model = Unavailable()
+    result = generate_node(state(), llm=model, run_config=CONFIG)
+    assert result["route"] == "fallback" and result["answer"] is None and result["citations"] == []
+    assert model.batch_calls == 1
+
+
+def test_support_quote_must_come_from_own_citations():
+    current = state()
+    current["docs"][0]["content"] += " 非本问的独有说明"
+    payload = response()
+    payload["2"]["support"] = "非本问的独有说明"
+    assert generate_node(current, llm=BatchLLM(payload), run_config=CONFIG)["route"] == "fallback"
+
+
+def test_native_support_choices_are_source_spans(monkeypatch):
+    def post(url, **kwargs):
+        properties = kwargs["json"]["format"]["properties"]
+        assert properties["1"]["properties"]["support"]["enum"] == ["1.1"]
+        assert properties["2"]["properties"]["support"]["enum"] == ["2.1"]
+        return httpx.Response(
+            200, json={"response": "{}", "done_reason": "stop"}, request=httpx.Request("POST", url)
+        )
+
+    monkeypatch.setattr(httpx, "post", post)
+    model = OllamaLLM(CONFIG)
+    model.answer_many(
+        "[answer_batch]",
+        {"1": ["[1]"], "2": ["[2]"]},
+        support_choices={"1": ["1.1"], "2": ["2.1"]},
+    )
+
+
+def test_batch_native_adapter_requires_original_span_choices():
+    model = OllamaLLM(CONFIG)
+    with pytest.raises(ValueError, match="support spans"):
+        model.answer_many("[answer_batch]", {"1": ["[1]"], "2": ["[2]"]})
+    assert not model.calls

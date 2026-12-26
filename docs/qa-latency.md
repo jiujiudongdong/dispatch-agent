@@ -1,5 +1,7 @@
 # 问答响应优化实测
 
+本页保留上一轮 2B 生成 / 8B 核验的历史配置。最新默认配置与跨文件专项见 [后续实测](cross-file-qa.md)。
+
 本轮优先减少无效模型调用与长回答输出，保留来源覆盖检查、最终核验及失败重试。以下是本机 CPU 实测，不是线上 SLA。
 
 ## 同题对比
@@ -40,8 +42,8 @@
 先按 [本地检索准备](local-retrieval.md)导入完整 20 份合成 DOCX，并准备本机 Ollama 模型。使用 Python 3.12，从仓库根目录执行：
 
 ```powershell
-python -m scripts.benchmark_qa --profile both --repeats 2 --output data/reports/qa-latency.json
-python -m scripts.check_qa_models --output data/reports/qa-calibration.json
+python -m scripts.benchmark_qa --profile both --repeats 2 --fast-model qwen3-vl:2b --fast-verifier deepseek-r1:8b --output data/reports/qa-latency.json
+python -m scripts.check_qa_models --verification-model deepseek-r1:8b --output data/reports/qa-calibration.json
 ```
 
 模型实验需要串行执行，避免与视觉增强或其他生成任务争用 CPU。脚本遇到任一质量检查失败会退出失败；快照在运行中改变也会停止。本机推荐参数位于 .env.example。恢复原方案可设置 MODEL_NAME=deepseek-r1:8b、清空 VERIFY_MODEL_NAME，关闭 RETRIEVAL_FIRST 和 COMPACT_GENERATION。
