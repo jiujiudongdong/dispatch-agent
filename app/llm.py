@@ -132,6 +132,24 @@ class OllamaLLM:
         self.calls = []
         self.telemetry_available = True
 
+    def answer_one(self, prompt: str, source_count: int) -> str:
+        """Only allow visible source IDs, with an explicit abstention alternative."""
+        if not 1 <= source_count <= 5:
+            raise ValueError("Expected one to five visible sources")
+        if not self._config.structured_output:
+            return self(prompt)
+        options = _output_options(prompt, self._config.compact_generation)
+        grounded = options["format"]
+        answer = grounded["properties"]["answer"]
+        answer["minLength"] = 1
+        citations = grounded["properties"]["citations"]
+        citations.update(minItems=1, maxItems=source_count)
+        citations["items"]["enum"] = [f"[{i}]" for i in range(1, source_count + 1)]
+        grounded["properties"] = {"citations": citations, "answer": answer}
+        grounded["required"] = ["citations", "answer"]
+        options["format"] = {"anyOf": [grounded, {"const": {"citations": [], "answer": ""}}]}
+        return _local_json(self._config, prompt, options, self.calls)
+
     def answer_many(
         self, prompt: str, allowed: dict[str, list[str]], *, support_choices=None
     ) -> str:

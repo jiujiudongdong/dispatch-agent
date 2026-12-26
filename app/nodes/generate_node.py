@@ -71,16 +71,20 @@ def _single(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     logger.info("node start")
     started = time.perf_counter()
     question = state.get("question") or state.get("rewritten", "")
-    context = context_from_docs(state.get("docs") or [])
+    docs = (state.get("docs") or [])[:5]
+    context = context_from_docs(docs)
 
     prompt = render(
         load_prompt("answer", run_config.prompt_version),
         question=question,
         context=context,
+        allowed=json.dumps([f"[{i}]" for i in range(1, len(docs) + 1)]),
+        attempt=str(1 + int(state.get("retry_count") or 0)),
     )
     raw = ""
     try:
-        raw = llm(prompt) or ""
+        generate = getattr(llm, "answer_one", None)
+        raw = (generate(prompt, len(docs)) if callable(generate) else llm(prompt)) or ""
     except Exception as exc:  # noqa: BLE001 - 生成失败走 fallback，不抛 500
         logger.error("generate failed, route fallback", error=repr(exc))
         usage = token_usage(prompt, "")
@@ -89,18 +93,24 @@ def _single(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
             "answer": None,
             "citations": [],
             "route": "fallback",
-            "history": [history_entry("generate", elapsed, usage, failed=True)],
+            "history": [
+                history_entry("generate", elapsed, usage, failed=True, issue="model_error")
+            ],
         }
 
     payload = parse_json_object(raw)
-    if payload:
-        answer = str(payload.get("answer") or "").strip()
-        refs = payload.get("citations")
-        citations = [str(c) for c in refs] if isinstance(refs, list) else []
-    else:
-        answer = raw.strip()
+    text = payload.get("answer")
+    answer = text.strip() if isinstance(text, str) else ""
+    refs = payload.get("citations")
+    citations = refs if isinstance(refs, list) and all(isinstance(c, str) for c in refs) else []
+    sources = evidence_for(docs, citations)
+    visible = {f"[{item['number']}]" for item in sources}
+    issue = ""
+    if not answer:
+        issue = "abstained" if text == "" and refs == [] else "invalid_response"
+    elif not sources or any(label not in visible for label in re.findall(r"\[\d+\]", answer)):
+        issue = "invalid_citations"
         citations = []
-
     route = "verify" if answer else "fallback"
     usage = token_usage(prompt, raw)
     elapsed = int((time.perf_counter() - started) * 1000)
@@ -109,7 +119,7 @@ def _single(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
         "answer": answer or None,
         "citations": citations,
         "route": route,
-        "history": [history_entry("generate", elapsed, usage)],
+        "history": [history_entry("generate", elapsed, usage, issue=issue)],
     }
 
 
@@ -150,32 +160,44 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
         )
         for n, doc in enumerate(docs, 1)
     )
+    if state.get("retry_count"):
+        for task in tasks:
+            task["retry"] = True
     prompt = render(
         load_prompt("answer_batch", run_config.prompt_version),
         context=context,
         tasks=json.dumps(tasks, ensure_ascii=False),
     )
+    if state.get("retry_count"):
+        prompt += "\n\n" + load_prompt("answer_retry", run_config.prompt_version).body
     raw = ""
     answers, refs = [], []
     failed = False
+    issue = "invalid_response"
     try:
         if not 2 <= len(parts) <= 5 or any(not labels for labels in allowed.values()):
             raise ValueError("Missing per-question evidence")
+        issue = "model_error"
         raw = llm.answer_many(prompt, allowed, support_choices=support_choices)
+        issue = "invalid_response"
         payload = parse_json_object(raw)
         if not isinstance(payload, dict) or set(payload) != set(allowed):
             raise ValueError("Incomplete or unexpected tasks")
         for ident, labels in allowed.items():
+            issue = "invalid_response"
             item = payload[ident]
             if not isinstance(item, dict) or set(item) != {"support", "answer", "citations"}:
                 raise ValueError("Malformed task answer")
             answer, citations = item["answer"], item["citations"]
             support = item["support"]
+            if answer == "" and citations == []:
+                issue = "abstained"
+                raise ValueError("Task has insufficient support")
+            if not isinstance(answer, str) or not answer.strip() or len(answer) > 320:
+                raise ValueError("Invalid task answer")
+            issue = "invalid_citations"
             if (
-                not isinstance(answer, str)
-                or not answer.strip()
-                or len(answer) > 320
-                or not isinstance(citations, list)
+                not isinstance(citations, list)
                 or not citations
                 or any(not isinstance(label, str) or label not in labels for label in citations)
                 or any(label not in citations for label in re.findall(r"\[\d+\]", answer))
@@ -210,6 +232,7 @@ def _batch(state: dict, *, llm, run_config: RunConfig) -> dict:
                 batched=True,
                 parts=len(parts),
                 failed=failed,
+                issue=issue if failed else "",
             )
         ],
     }

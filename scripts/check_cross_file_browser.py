@@ -98,7 +98,11 @@ def main():
                 event["ms"] >= verify["ms"] for event in events if event["event"] == "answer"
             )
             data = done["data"]
-            assert data["route"] == "done"
+            assert data["route"] == "done", (
+                data["route"],
+                data.get("issue"),
+                data.get("generation"),
+            )
             assert all(
                 any(code in ref["text"] for ref in data["evidence"]) for code in case["sources"]
             )

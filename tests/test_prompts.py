@@ -12,6 +12,7 @@ TEMPLATE_NAMES = (
     "intent",
     "answer",
     "answer_batch",
+    "answer_retry",
     "verify",
     "verify_brief",
     "fallback",

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>现场协作 · AR 记录台</title>
+<title>规范问答 · 文档与现场协作</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c151d;color:#eaf1f5;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;--mint:#70e4ce;--border:#2a3c47}
 header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;max-width:1500px;margin:auto;padding:22px 3%}
@@ -34,10 +34,50 @@ footer{max-width:1500px;margin:auto;padding:20px 3%;font-size:13px;color:#96adba
 #evidence summary{cursor:pointer;color:var(--mint);font-weight:550}
 #evidence p{white-space:pre-wrap;line-height:1.65;margin:10px 0;color:#d5e1e7}
 #evidence small{display:block;margin-top:8px;color:#a9bfcd}
+#runtime{margin:16px 0 0;padding:10px 14px;background:#101c26;border-radius:8px;overflow-wrap:anywhere}
+#runtime summary{color:var(--mint);font-size:14px;cursor:pointer}
+#runtime small{display:block;white-space:pre-line;margin:8px 0}
+#examples button,#guides button,#refresh{font-size:13px;padding:7px 10px}
+#qa a{color:var(--mint)}
+main>section,main>div{min-width:0}
 </style>
-<header><h1><svg viewBox="0 0 40 40" width="35" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 16V6h10m12 0h10v10M4 24v10h10m12 0h10V24"/><circle cx="20" cy="20" r="7"/></svg>现场协作 <span class="badge">AR 浏览器原型</span></h1>
+<header><h1><svg viewBox="0 0 40 40" width="35" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 16V6h10m12 0h10v10M4 24v10h10m12 0h10V24"/><circle cx="20" cy="20" r="7"/></svg>规范问答 <span class="badge">现场协作</span></h1>
 <div><a href="/demo/">文档与评测</a><a href="/platform">中台记录 ↗</a></div></header>
 <main>
+<section>
+<nav><button id="qaTab" aria-pressed="true">规范问答</button><button id="checkTab" aria-pressed="false">线索核验</button></nav>
+<div class="pad" id="checks" hidden>
+<div class="row"><h2>核对原始标识</h2><span id="source" class="badge">检查名单来源中</span></div>
+<p id="help" class="muted">仅按编号或车牌精确比对，不根据外貌判断人员。</p>
+<button id="scan" disabled>识别当前照片</button>
+<label><input type="checkbox" id="vision"> 本机视觉增强</label>
+<div id="candidates"></div><div id="scanInfo" role="status" class="muted"></div>
+<div class="rule"></div>
+<label class="block" for="kind">核验对象</label><select id="kind"><option value="person">人员编号</option><option value="vehicle">车辆号牌</option></select>
+<label class="block" for="value">人工录入或修正候选</label>
+<input id="value" autocomplete="off" maxlength="32" placeholder="输入编号">
+<p><label><input type="checkbox" id="confirm"> 我已核对原始编号及本次查询授权</label></p>
+<button id="lookup" class="primary" disabled>提交核验</button>
+<div id="result" role="status">等待人工核对。系统不自动作出处置决定。</div>
+</div>
+<div class="pad" id="qa">
+<h2>从文档里找答案，展开来源核对原文</h2>
+<p class="muted">首次体验可直接查示例 PDF。跨文件问答需先在 <a href="/demo/">文档与评测 ↗</a> 导入示例知识库。请勿输入个人身份信息。</p>
+<div class="row" id="examples"><button id="sample">查示例 PDF · 免模型</button><button id="find">试试查原文</button><button id="cross">试试跨文件问答</button></div>
+<details id="runtime"><summary id="availability">正在检查本机配置…</summary><small id="settings"></small> <button id="refresh">重新检测</button></details>
+<label class="block" for="mode">查询方式</label>
+<select id="mode"><option value="chat">已入库规范问答</option><option value="search">已入库资料 · 只检索原文</option><option value="local">单份文件查原文 · 离线</option></select>
+<div id="local" hidden>
+<label class="block" for="reference">选择 PDF 文字版或 DOCX</label>
+<input id="reference" type="file" accept=".pdf,.docx">
+<small>单次查询发到本机，文件不入知识库。查找正文段落，最多显示前 5 处，不含表格。请对照原件。</small>
+</div>
+<label class="block" id="prompt" for="question">问题</label>
+<textarea id="question" rows="3" placeholder="例如，示例规范对记录留存有何要求？"></textarea>
+<button class="primary" id="ask">查询依据</button>
+<div id="answer" role="status">回答会显示可核对的来源。</div><div id="evidence"></div>
+</div>
+</section>
 <div>
 <section>
 <div class="stage">
@@ -52,40 +92,10 @@ footer{max-width:1500px;margin:auto;padding:20px 3%;font-size:13px;color:#96adba
 </div>
 <div id="files"><strong>本次采集</strong>　<small>请及时保存，关闭页面后临时文件会丢失。</small>
 <div id="items"></div></div>
-</section>
-</div>
-<section>
-<nav><button id="checkTab" aria-pressed="true">线索核验</button><button id="qaTab" aria-pressed="false">规范问答</button></nav>
-<div class="pad" id="checks">
-<div class="row"><h2>核对原始标识</h2><span id="source" class="badge">检查名单来源中</span></div>
-<p id="help" class="muted">仅按编号或车牌精确比对，不根据外貌判断人员。</p>
-<button id="scan" disabled>识别当前照片</button>
-<label><input type="checkbox" id="vision"> 本机视觉增强</label>
-<div id="candidates"></div><div id="scanInfo" role="status" class="muted"></div>
-<div class="rule"></div>
-<label class="block" for="kind">核验对象</label><select id="kind"><option value="person">人员编号</option><option value="vehicle">车辆号牌</option></select>
-<label class="block" for="value">人工录入或修正候选</label>
-<input id="value" autocomplete="off" maxlength="32" placeholder="输入编号">
-<p><label><input type="checkbox" id="confirm"> 我已核对原始编号及本次查询授权</label></p>
-<button id="lookup" class="primary" disabled>提交核验</button>
-<div id="result" role="status">等待人工核对。系统不自动作出处置决定。</div>
-</div>
-<div class="pad" id="qa" hidden>
-<h2>规范查阅与问答</h2><p class="muted">仅输入通用业务问题，不要粘贴现场身份标识。照片、录像及名单内容不会自动附加到问答。</p>
-<p class="muted">离线操作帮助</p><div id="guides" class="row"><button>如何拍照</button><button>如何保存录像</button><button>如何核验车牌</button><button>如何核验人员编号</button></div><br>
-<label class="block" for="mode">查询方式</label>
-<select id="mode"><option value="chat">已入库规范问答</option><option value="search">已入库资料 · 只检索原文</option><option value="local">单份文件查原文 · 离线</option></select>
-<div id="local" hidden>
-<label class="block" for="reference">选择 PDF 文字版或 DOCX</label>
-<input id="reference" type="file" accept=".pdf,.docx">
-<small>单次查询发到本机，文件不入知识库。查找正文段落，最多显示前 5 处，不含表格。请对照原件。</small>
-</div>
-<label class="block" id="prompt" for="question">问题</label>
-<textarea id="question" rows="3" placeholder="例如，示例规范对记录留存有何要求？"></textarea>
-<button class="primary" id="ask">查询依据</button>
-<div id="answer" role="status">回答会显示可核对的来源。</div><div id="evidence"></div>
+<div class="pad"><h2>离线操作帮助</h2><p class="muted">以下为内置指南，照片和名单不会加入问答。</p><div id="guides" class="row"><button>如何拍照</button><button>如何保存录像</button><button>如何核验车牌</button><button>如何核验人员编号</button></div>
 </div>
 </section>
+</div>
 </main>
 <footer>本机演示环境 · 请使用合成数据。采集文件留在浏览器内存中，点识别后才向本机发送静帧。记录摘要不能代替正式执法取证系统。</footer>
 <script>
@@ -271,9 +281,48 @@ function modeChanged(){
  $("answer").textContent=local?"输入关键词查看原文出处。" :$("mode").value==="search"?"只检索原文，不调用生成模型。":"回答会显示可核对的来源。"
 }
 $("mode").onchange=modeChanged;
+let refreshTimer;
+async function refreshStatus(){
+ clearTimeout(refreshTimer);
+ $("refresh").disabled=true;
+ try{
+  const res=await fetch("/field/qa-status",{cache:"no-store"});
+  if(!res.ok)throw Error();
+  const s=await res.json();
+  const note={installed:"Ollama 已安装所需模型",missing:"缺少模型 "+s.missing?.join("、"),unavailable:"无法读取本机 Ollama 模型列表",unchecked:"未探测外部模型服务"};
+  const warm={loading:" · 检索预热中，首次查询可能需等待",unavailable:" · 启动预热失败，请检查索引及模型",ready:" · 启动预热完成"};
+  $("availability").textContent=(s.indexed?"已有知识库版本":"尚未入库")+(warm[s.preload]||"")+" · "+note[s.provider];
+  if(s.preload==="loading")refreshTimer=setTimeout(refreshStatus,3000);
+  $("settings").textContent="检索 "+s.retrieval+"　生成 "+s.model+"　核验 "+s.verifier+"　结构化输出 "+(s.structured?"开启":"关闭")+
+   "\n这里只检查索引登记和本机模型列表。BGE、重排文件和生成效果需通过实际查询确认。"+
+   "\n跨文件示例使用 retrieval-lab/知识库 中的 20 份 DOCX。批量导入会替换当前快照。";
+ }catch{$("availability").textContent="配置读取失败，仍可查示例 PDF";$("settings").textContent=""}
+ finally{$("refresh").disabled=false}
+}
+$("refresh").onclick=refreshStatus;refreshStatus();
+for(const id of ["find","cross"])$(id).onclick=()=>{
+ if($("ask").disabled)return;
+ $("qaTab").click();$("mode").value=id==="find"?"search":"chat";modeChanged();
+ $("question").value=id==="find"?"XR01503 回放无声应先检查什么？":"根据 XR01503，回放无声应先检查什么？另外，XR05504 记录的历史版单段最长多少秒？";
+ $("ask").click()
+};
+$("sample").onclick=async()=>{
+ if($("ask").disabled)return;
+ $("mode").value="local";modeChanged();$("question").value="录像 保存";
+ $("ask").disabled=$("mode").disabled=$("reference").disabled=$("question").disabled=true;
+ try{
+  const res=await fetch("/field/example");
+  if(!res.ok)throw Error();
+  const transfer=new DataTransfer();
+  transfer.items.add(new File([await res.blob()],"reference.pdf",{type:"application/pdf"}));
+  $("reference").files=transfer.files;
+ }catch{$("answer").textContent="无法载入示例，请手动选择 examples/reference.pdf。";return}
+ finally{$("ask").disabled=$("mode").disabled=$("reference").disabled=$("question").disabled=false}
+ $("ask").click()
+};
 $("reference").onchange=()=>{$("answer").textContent="输入关键词查看原文出处。"};
 for(const b of document.querySelectorAll("#guides button")) b.onclick=()=>{
- if(!$("ask").disabled){$("mode").value="chat";modeChanged();$("question").value=b.textContent;$("ask").click()}
+ if(!$("ask").disabled){$("qaTab").click();$("mode").value="chat";modeChanged();$("question").value=b.textContent;$("ask").click()}
 };
 $("ask").onclick=async()=>{
  const question=$("question").value.trim();if(!question)return; $("evidence").replaceChildren();
@@ -313,6 +362,7 @@ $("ask").onclick=async()=>{
     if(name==="event: error")answer=data.message;
     if(name==="event: done"){
      finished=true;showEvidence(data);
+     if(data.route==="done"&&data.citations?.length)answer="已通过引用核验 · 请对照原文\n\n"+answer;
      if(progress.length){const line=document.createElement("small");line.textContent=progress.join(" · ");$("evidence").prepend(line)}
      if(data.route==="pending_review")answer="此问题需要人工核验。";
      if(data.citations?.length)answer+="\n\n来源  "+data.citations.join(" · ")

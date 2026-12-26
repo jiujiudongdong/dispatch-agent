@@ -35,8 +35,15 @@ def route_after_retrieve(state: AgentState) -> str:
 
 
 def route_after_generate(state: AgentState) -> str:
-    """生成失败走兜底，否则进入自检。"""
-    return "fallback" if state.get("route") == "fallback" else "verify"
+    """A missing reference can use the same bounded retry as a failed content check."""
+    if state.get("route") != "fallback":
+        return "verify"
+    history = state.get("history") or []
+    if history and history[-1].get("issue") == "invalid_citations":
+        # All partial answers have been discarded. The deterministic verification
+        # gate handles the retry budget without sending bad drafts to the judge.
+        return "verify"
+    return "fallback"
 
 
 def route_after_verify(state: AgentState) -> str:

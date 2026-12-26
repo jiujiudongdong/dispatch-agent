@@ -224,3 +224,51 @@ def test_batch_native_adapter_requires_original_span_choices():
     with pytest.raises(ValueError, match="support spans"):
         model.answer_many("[answer_batch]", {"1": ["[1]"], "2": ["[2]"]})
     assert not model.calls
+
+
+def test_single_schema_limits_references_and_allows_explicit_abstention(monkeypatch):
+    def post(url, **kwargs):
+        grounded, abstain = kwargs["json"]["format"]["anyOf"]
+        refs = grounded["properties"]["citations"]
+        assert refs["items"]["enum"] == ["[1]", "[2]"] and refs["minItems"] == 1
+        assert abstain == {"const": {"citations": [], "answer": ""}}
+        return httpx.Response(
+            200,
+            json={"response": '{"citations":[],"answer":""}'},
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(httpx, "post", post)
+    llm = OllamaLLM(CONFIG)
+    with pytest.raises(ValueError):
+        llm.answer_one("[answer]", 0)
+    llm.answer_one("[answer]", 2)
+    assert len(llm.calls) == 1
+
+
+@pytest.mark.parametrize("recover", [True, False])
+def test_missing_batch_citation_gets_one_bounded_retry(recover):
+    class Retriever:
+        parts = state()["query_parts"]
+
+        def __call__(self, *args, **kwargs):
+            return documents()
+
+    class RepairModel(BatchLLM):
+        def answer_many(self, prompt, allowed, *, support_choices=None):
+            assert ('"retry": true' in prompt) == (self.batch_calls == 1)
+            self.payload = response()
+            if not self.batch_calls or not recover:
+                self.payload["2"]["citations"] = []
+            return super().answer_many(prompt, allowed, support_choices=support_choices)
+
+    llm = RepairModel()
+    result = build_graph(llm, CONFIG, retriever=Retriever()).invoke(
+        initial_state("query", trace_id="repair"), graph_config("repair")
+    )
+    assert llm.batch_calls == 2 and len(llm.verifications) == int(recover)
+    assert result["verify_passed"] is recover
+    if recover:
+        assert result["citations"] == ["[1]", "[2]"]
+    else:
+        assert result["degraded"] and not result["citations"]

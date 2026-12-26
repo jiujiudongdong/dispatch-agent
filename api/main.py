@@ -6,13 +6,16 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+import os
 import uuid
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from qdrant_client import QdrantClient
@@ -51,7 +54,39 @@ from app.graph.builder import build_graph, graph_config
 from app.llm import OllamaLLM
 from app.nodes.common import evidence_for
 
-app = FastAPI(title="Dispatch Agent · AR 现场记录与规范问答", version="0.2.0-alpha.1")
+
+def warm_retrieval(config):
+    """Warm a local index and both local model caches; never generate text or ingest files."""
+    try:
+        if not active_version(config):
+            return "no_index"
+        if not local_search.snapshot(config, "default"):
+            return "unavailable"
+        local_search.embed(["文档检索"])
+        local_search.rerank("文档检索", ["本机检索预热"])
+        return "ready"
+    except Exception:
+        return "unavailable"
+
+
+@asynccontextmanager
+async def lifespan(application):
+    cfg = make_config()
+    task = None
+    if cfg.local_retrieval and os.getenv("PRELOAD_RETRIEVAL", "").lower() in {"true", "1", "yes"}:
+        task = asyncio.create_task(asyncio.to_thread(warm_retrieval, cfg))
+    application.state.preload = task
+    try:
+        yield
+    finally:
+        if task is not None:
+            await task
+        application.state.preload = None
+
+
+app = FastAPI(
+    title="Dispatch Agent · AR 现场记录与规范问答", version="0.2.0-alpha.1", lifespan=lifespan
+)
 
 _DEMO_DIR = Path(__file__).resolve().parent.parent / "demo"
 if _DEMO_DIR.exists():
@@ -66,6 +101,56 @@ def make_config() -> RunConfig:
 mount_platform(app, lambda: Ledger(make_config().sqlite_path))
 mount_field(app, lambda: Ledger(make_config().sqlite_path))
 EVAL_DIR = Path(__file__).resolve().parents[1] / "data" / "eval"
+
+
+@app.get("/field/example", include_in_schema=False)
+def example():
+    sample = Path(__file__).resolve().parents[1] / "examples" / "reference.pdf"
+    if not sample.is_file():
+        return _error(404, "未安装示例文件，请选择自己的 PDF 或 DOCX。", generate_trace_id())
+    return FileResponse(sample, filename="reference.pdf")
+
+
+@app.get("/field/qa-status")
+def qa_status():
+    """Report configuration and model presence, without loading models or calling remote hosts."""
+    from urllib.parse import urlsplit
+
+    import httpx
+
+    cfg = make_config()
+    task = getattr(app.state, "preload", None)
+    status = {
+        "preload": "disabled" if task is None else task.result() if task.done() else "loading",
+        "indexed": bool(active_version(cfg)),
+        "retrieval": "BGE + BM25" if cfg.local_retrieval else "Ollama embedding",
+        "model": cfg.model_name,
+        "verifier": cfg.verification_model
+        if cfg.structured_output and cfg.verification_model
+        else cfg.model_name,
+        "structured": cfg.structured_output,
+        "provider": "unchecked",
+    }
+    try:
+        base = urlsplit(cfg.ollama_base_url)
+        if (
+            base.scheme != "http"
+            or base.hostname not in {"localhost", "127.0.0.1", "::1"}
+            or base.username is not None
+            or base.path.rstrip("/") not in {"", "/v1"}
+        ):
+            return status
+        response = httpx.get(f"http://{base.netloc}/api/tags", timeout=1.5, trust_env=False)
+        response.raise_for_status()
+        names = {m["name"].removesuffix(":latest") for m in response.json()["models"]}
+        required = {status["model"], status["verifier"]}
+        if not cfg.local_retrieval:
+            required.add(cfg.embedding_model)
+        status["missing"] = sorted(m for m in required if m.removesuffix(":latest") not in names)
+        status["provider"] = "missing" if status["missing"] else "installed"
+    except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
+        status["provider"] = "unavailable"
+    return status
 
 
 def _deny(ledger, trace, operation, exc):
@@ -385,14 +470,35 @@ def chat(request: Request, req: ChatRequest):
                 )
             answer = result.get("answer") or ""
             docs = result.get("docs") or []
+            issue = ""
+            evidence_labels = result.get("citations") or []
             if docs and (
                 result.get("degraded")
                 or any(h["node"] == "fallback" for h in result.get("history", []))
             ):
                 answer = "生成或引用核验未通过。以下仅展示候选原文，请人工核对。"
                 result["route"] = "evidence_only"
-                result["citations"] = [f"[{n}]" for n in range(1, min(len(docs), 5) + 1)]
-            if not docs and result.get("route") == "done":
+                # Candidate passages are not verified citations.
+                evidence_labels = [f"[{n}]" for n in range(1, min(len(docs), 5) + 1)]
+                result["citations"] = []
+                issue = next(
+                    (h["issue"] for h in reversed(result["history"]) if h.get("issue")),
+                    "verification_failed",
+                )
+                answer += {
+                    "invalid_citations": "模型引用缺失、编号无效或未覆盖全部问题。可分开提问或检查结构化输出设置。",
+                    "abstained": "模型未从资料中找到足够依据，请补充资料或限定问题。",
+                    "model_error": "模型调用失败或输出被截断，请检查服务状态与模型配置。",
+                    "invalid_response": "模型返回格式不完整，请检查结构化输出设置。",
+                    "verification_failed": "回答未通过原文核对，请检查问题中的条件或版本。",
+                }[issue]
+            if not docs and any(
+                h.get("issue") == "retrieval_error" for h in result.get("history", [])
+            ):
+                result["route"] = "error"
+                issue = "retrieval_error"
+                answer = "检索未能完成，请检查索引、向量模型与重排模型配置。"
+            elif not docs and result.get("route") == "done":
                 result["route"] = "no_match"
                 answer = "资料不足，暂不提供结论。请补充资料或联系人工核对。"
             for start in range(0, len(answer), 24):
@@ -403,10 +509,9 @@ def chat(request: Request, req: ChatRequest):
                     "trace_id": trace_id,
                     "route": result.get("route"),
                     "generation": telemetry,
+                    **({"issue": issue} if issue else {}),
                     "citations": result.get("citations", []),
-                    "evidence": redact(
-                        evidence_for(result.get("docs") or [], result.get("citations") or [])
-                    ),
+                    "evidence": redact(evidence_for(result.get("docs") or [], evidence_labels)),
                     **(_steps(retriever) if result.get("route") != "pending_review" else {}),
                 },
             )

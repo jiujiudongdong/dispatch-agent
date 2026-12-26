@@ -286,3 +286,118 @@ def test_candidate_sources_arrive_without_unverified_answers(client):
     assert preview["status"] == "candidates" and preview["evidence"]
     assert "answer" not in preview
     assert positions[0] < next(i for i, (event, _) in enumerate(events) if event == "event: answer")
+
+
+def test_example_is_a_real_searchable_pdf_and_does_not_change_index(client):
+    sample = client.get("/field/example")
+    assert sample.status_code == 200 and sample.content.startswith(b"%PDF")
+    result = client.post(
+        "/field/reference",
+        files={"file": ("reference.pdf", sample.content)},
+        data={"keywords": "录像 保存"},
+    )
+    assert "手动保存" in result.json()["matches"][0]["text"]
+    assert not api_main.active_version(api_main.make_config())
+
+
+def test_model_check_does_not_probe_external_hosts(client, monkeypatch):
+    import httpx
+
+    monkeypatch.setenv("OLLAMA_BASE_URL", "https://example.org/v1")
+    monkeypatch.setattr(httpx, "get", lambda *a, **kw: pytest.fail("external request"))
+    status = client.get("/field/qa-status").json()
+    assert not status["indexed"] and status["provider"] == "unchecked"
+    assert "example.org" not in str(status)
+
+
+def test_local_models_and_unavailable_provider(client, monkeypatch):
+    import httpx
+
+    monkeypatch.setenv("MODEL_NAME", "demo")
+    monkeypatch.setenv("VERIFY_MODEL_NAME", "judge")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434/v1")
+    monkeypatch.setenv("STRUCTURED_OUTPUT", "true")
+    monkeypatch.setenv("LOCAL_RETRIEVAL", "true")
+
+    def get(url, **kw):
+        assert not kw["trust_env"] and url == "http://127.0.0.1:11434/api/tags"
+        return httpx.Response(
+            200, json={"models": [{"name": "demo:latest"}]}, request=httpx.Request("GET", url)
+        )
+
+    monkeypatch.setattr(httpx, "get", get)
+    status = client.get("/field/qa-status").json()
+    assert status["provider"] == "missing" and status["missing"] == ["judge"]
+
+    def offline(*a, **kw):
+        raise httpx.ConnectError("sensitive message")
+
+    monkeypatch.setattr(httpx, "get", offline)
+    status = client.get("/field/qa-status").json()
+    assert status["provider"] == "unavailable" and "sensitive" not in str(status)
+
+
+@pytest.mark.parametrize("refs", [[], ["[5]"], [True], ["[1]"]])
+def test_unverified_answers_never_become_citations(client, monkeypatch, refs):
+    # Even a valid source list cannot support a conflicting inline reference.
+    fake = FakeLLM(answer=json.dumps({"answer": "never expose [5]", "citations": refs}))
+    calls = []
+
+    def model(prompt):
+        calls.append(prompt)
+        return fake(prompt)
+
+    monkeypatch.setattr(api_main, "make_llm", lambda cfg: model)
+    raw = client.post("/chat", json={"question": "资料要求是什么？"}).text
+    data = json.loads(raw.strip().split("data: ")[-1])
+    assert data["route"] == "evidence_only" and data["issue"] == "invalid_citations"
+    assert not data["citations"] and len(data["evidence"]) == 1 and "never expose" not in raw
+    assert len([p for p in calls if "[answer]" in p]) == 2
+    assert not any("[verify]" in p for p in calls)
+
+
+def test_empty_citations_recover_only_after_grounded_retry(client, monkeypatch):
+    prompts = []
+
+    def model(prompt):
+        if "[answer]" in prompt:
+            prompts.append(prompt)
+            if len(prompts) == 1:
+                return '{"answer":"bad draft","citations":[]}'
+            return '{"answer":"valid draft","citations":["[1]"]}'
+        return FakeLLM()(prompt)
+
+    monkeypatch.setattr(api_main, "make_llm", lambda cfg: model)
+    raw = client.post("/chat", json={"question": "资料要求是什么？"}).text
+    data = json.loads(raw.strip().split("data: ")[-1])
+    assert data["route"] == "done" and data["citations"] == ["[1]"]
+    assert "bad draft" not in raw and "valid draft" in raw and "event: evidence" in raw
+    assert len(prompts) == 2 and "第 2 次生成" in prompts[1] and prompts[0] != prompts[1]
+
+
+def test_preload_skips_empty_index_and_checks_both_models(client, monkeypatch):
+    calls = []
+    cfg = api_main.make_config()
+    monkeypatch.setattr(api_main.local_search, "embed", lambda _: calls.append("embed"))
+    monkeypatch.setattr(api_main.local_search, "rerank", lambda *_: calls.append("rerank"))
+    assert api_main.warm_retrieval(cfg) == "no_index" and calls == []
+    monkeypatch.setattr(api_main, "active_version", lambda cfg: "demo")
+    monkeypatch.setattr(api_main.local_search, "snapshot", lambda *_: ("demo",))
+    assert api_main.warm_retrieval(cfg) == "ready" and calls == ["embed", "rerank"]
+
+    def missing(*args):
+        raise FileNotFoundError("private path")
+
+    monkeypatch.setattr(api_main.local_search, "embed", missing)
+    assert api_main.warm_retrieval(cfg) == "unavailable"
+
+
+def test_retrieval_exception_is_not_no_match(client, monkeypatch):
+    def fail(*a, **kw):
+        raise RuntimeError("private path")
+
+    monkeypatch.setattr(api_main, "make_retriever", lambda: fail)
+    raw = client.post("/chat", json={"question": "录像需要做什么？"}).text
+    data = json.loads(raw.strip().split("data: ")[-1])
+    assert data["route"] == "error" and data["issue"] == "retrieval_error"
+    assert "private path" not in raw and "检索未能完成" in raw

@@ -33,6 +33,7 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
     covered = {n for item in evidence for n in item["parts"]}
     passed = bool(evidence) and required.issubset(covered)
     reason = "引用缺失、歧义或未覆盖全部子问题" if not passed else ""
+    issue = "verification_failed" if passed else "invalid_citations"
     usage = {"prompt": 0, "completion": 0}
     checked = 0
     if passed:
@@ -57,6 +58,7 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
             logger.warning("verify llm failed, treat as not passed", error=repr(exc))
             passed = False
             reason = "verify failed"
+            issue = "model_error"
         usage = token_usage(prompt, raw)
         checked = 1
     elapsed = int((time.perf_counter() - started) * 1000)
@@ -72,13 +74,13 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
         }
 
     if retry_count < MAX_RETRY:
-        logger.info("node done", elapsed_ms=elapsed, token_usage=usage, retry=True)
+        logger.info("node done", elapsed_ms=elapsed, token_usage=usage, retry=True, issue=issue)
         return {
             "verify_passed": False,
             "verify_reason": reason,
             "retry_count": retry_count + 1,
             "route": "retry",
-            "history": [history_entry("verify", elapsed, usage, retry=True)],
+            "history": [history_entry("verify", elapsed, usage, retry=True, issue=issue)],
         }
 
     # 两次不通过：降级为仅返回引用原文
@@ -91,5 +93,5 @@ def verify_node(state: dict, *, llm: LLM, run_config: RunConfig) -> dict:
         "citations": [],
         "degraded": True,
         "route": "done",
-        "history": [history_entry("verify", elapsed, usage, degraded=True)],
+        "history": [history_entry("verify", elapsed, usage, degraded=True, issue=issue)],
     }

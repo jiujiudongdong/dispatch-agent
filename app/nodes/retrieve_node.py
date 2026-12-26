@@ -30,6 +30,7 @@ def retrieve_node(
     tenant: str = state.get("tenant") or "default"
 
     docs: list[RetrievalResult] = []
+    issue = ""
     try:
         fn: Retriever = retriever
         if fn is None:
@@ -41,6 +42,7 @@ def retrieve_node(
     except Exception as exc:  # noqa: BLE001 - 检索失败按空召回处理，走 fallback
         logger.error("retrieve failed, route fallback", error=repr(exc))
         docs = []
+        issue = "retrieval_error"
 
     docs_state: list[dict[str, Any]] = docs_to_state(docs)
     check_text(context_from_docs(docs_state, limit=len(docs_state)))
@@ -52,5 +54,7 @@ def retrieve_node(
         "docs": docs_state,
         **({"query_parts": list(getattr(fn, "parts", []))} if run_config.local_retrieval else {}),
         "route": route,
-        "history": [history_entry("retrieve", elapsed, None, retrieved=len(docs_state))],
+        "history": [
+            history_entry("retrieve", elapsed, None, retrieved=len(docs_state), issue=issue)
+        ],
     }
